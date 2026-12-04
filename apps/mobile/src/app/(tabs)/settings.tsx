@@ -1,7 +1,7 @@
 import Constants from 'expo-constants';
 import * as DocumentPicker from 'expo-document-picker';
 import { File, Paths } from 'expo-file-system';
-import { router, useFocusEffect } from 'expo-router';
+import { useFocusEffect } from 'expo-router';
 import * as Sharing from 'expo-sharing';
 import { useCallback, useState } from 'react';
 import { Alert, Linking, Platform, StyleSheet, View } from 'react-native';
@@ -22,25 +22,9 @@ import {
   scheduleTestNotification,
   type PermissionState,
 } from '@/lib/notifications';
-import { isCloudConfigured, signOut } from '@/lib/supabase';
-import {
-  pullRemote,
-  pushDirty,
-  refreshPushRegistration,
-  unregisterDevice,
-} from '@/lib/sync';
 import { todayStr } from '@/lib/datetime';
 import { FONTS, RADIUS } from '@/lib/theme';
-import { useCloud } from '@/store/useCloud';
 import { useStore } from '@/store/useStore';
-
-function timeAgo(iso: string): string {
-  const seconds = Math.max(0, Math.floor((Date.now() - new Date(iso).getTime()) / 1000));
-  if (seconds < 60) return 'just now';
-  if (seconds < 3600) return `${Math.floor(seconds / 60)}m ago`;
-  if (seconds < 86400) return `${Math.floor(seconds / 3600)}h ago`;
-  return `${Math.floor(seconds / 86400)}d ago`;
-}
 
 export default function SettingsScreen() {
   const t = useTheme();
@@ -49,13 +33,6 @@ export default function SettingsScreen() {
   const settings = useStore((s) => s.settings);
   const setSettings = useStore((s) => s.setSettings);
   const importData = useStore((s) => s.importData);
-
-  const session = useCloud((s) => s.session);
-  const status = useCloud((s) => s.status);
-  const message = useCloud((s) => s.message);
-  const lastSyncedAt = useCloud((s) => s.lastSyncedAt);
-  const markSynced = useCloud((s) => s.markSynced);
-  const setStatus = useCloud((s) => s.setStatus);
 
   const [permission, setPermission] = useState<PermissionState | null>(null);
   const [busy, setBusy] = useState<string | null>(null);
@@ -82,7 +59,6 @@ export default function SettingsScreen() {
       if (next.granted) {
         setSettings({ notifications: true });
         await rescheduleFromStore();
-        void refreshPushRegistration();
       } else {
         Alert.alert(
           'Notifications are off',
@@ -147,53 +123,6 @@ export default function SettingsScreen() {
     } finally {
       setBusy(null);
     }
-  };
-
-  const syncNow = async () => {
-    if (!session) return;
-    setBusy('sync');
-    try {
-      await pullRemote(session.user.id);
-      await pushDirty(session.user.id);
-      markSynced();
-    } catch (error) {
-      const text = error instanceof Error ? error.message : 'Could not sync right now.';
-      setStatus('error', text);
-      Alert.alert('Sync failed', text);
-    } finally {
-      setBusy(null);
-    }
-  };
-
-  const confirmSignOut = () => {
-    if (!session) return;
-    Alert.alert('Sign out?', 'Your data stays on this device. Cloud sync will stop until you sign back in.', [
-      { text: 'Cancel', style: 'cancel' },
-      {
-        text: 'Sign out',
-        style: 'destructive',
-        onPress: () => {
-          void (async () => {
-            setBusy('signout');
-            try {
-              await unregisterDevice(session.user.id);
-            } catch {
-              /* best effort */
-            }
-            try {
-              await signOut();
-            } catch (error) {
-              Alert.alert(
-                'Could not sign out',
-                error instanceof Error ? error.message : 'Try again.',
-              );
-            } finally {
-              setBusy(null);
-            }
-          })();
-        },
-      },
-    ]);
   };
 
   const exportBackup = async () => {
@@ -282,19 +211,6 @@ export default function SettingsScreen() {
         ? 'Not enabled yet. Turn on alarms to get reminded on time.'
         : 'Blocked in device settings. In-app reminders still work.';
 
-  const cloudLabel =
-    status === 'synced'
-      ? lastSyncedAt
-        ? `Synced ${timeAgo(lastSyncedAt)}`
-        : 'Up to date'
-      : status === 'syncing'
-        ? 'Syncing…'
-        : status === 'error'
-          ? message || 'Sync error'
-          : status === 'signed-out'
-            ? 'Signed out'
-            : 'Local only';
-
   const liveTasks = tasks.filter((task) => !task.deletedAt).length;
   const liveNotes = notes.filter((note) => !note.deletedAt).length;
   const version = Constants.expoConfig?.version || '1.0.0';
@@ -370,93 +286,20 @@ export default function SettingsScreen() {
         />
       </Panel>
 
-      <SectionLabel>Cloud sync</SectionLabel>
-      <Panel>
-        {!isCloudConfigured ? (
-          <>
-            <View style={styles.row}>
-              <View style={[styles.iconTile, { backgroundColor: t.surface2 }]}>
-                <Icon name="cloud-off" size={17} color={t.ink2} />
-              </View>
-              <View style={styles.rowText}>
-                <AppText variant="bodyStrong">Local-only mode</AppText>
-                <AppText variant="tiny" color={t.ink3} style={{ marginTop: 2 }}>
-                  Everything is stored on this phone. Add Supabase keys and rebuild to sync
-                  between devices.
-                </AppText>
-              </View>
-            </View>
-          </>
-        ) : !session ? (
-          <>
-            <View style={styles.row}>
-              <View style={[styles.iconTile, { backgroundColor: t.surface2 }]}>
-                <Icon name="cloud" size={17} color={t.ink2} />
-              </View>
-              <View style={styles.rowText}>
-                <AppText variant="bodyStrong">Sync across devices</AppText>
-                <AppText variant="tiny" color={t.ink3} style={{ marginTop: 2 }}>
-                  Sign in to keep tasks and notes in step and receive a push when another
-                  device adds one.
-                </AppText>
-              </View>
-            </View>
-            <View style={styles.buttonRow}>
-              <Button
-                label="Sign in"
-                variant="primary"
-                compact
-                onPress={() => router.push('/auth')}
-              />
-            </View>
-          </>
-        ) : (
-          <>
-            <View style={styles.row}>
-              <View style={[styles.iconTile, { backgroundColor: t.accent }]}>
-                <Icon name="cloud" size={17} color={t.onAccent} />
-              </View>
-              <View style={styles.rowText}>
-                <AppText variant="bodyStrong" numberOfLines={1}>
-                  {session.user.email || 'Signed in'}
-                </AppText>
-                <AppText variant="tiny" color={t.ink3} style={{ marginTop: 2 }}>
-                  {cloudLabel}
-                </AppText>
-              </View>
-            </View>
-            <View style={styles.buttonRow}>
-              <Button
-                label={busy === 'sync' ? 'Syncing…' : 'Sync now'}
-                compact
-                disabled={busy !== null}
-                onPress={() => void syncNow()}
-              />
-              <Button
-                label="Sign out"
-                variant="danger"
-                compact
-                disabled={busy !== null}
-                onPress={confirmSignOut}
-              />
-            </View>
-            <View style={[styles.divider, { backgroundColor: t.line }]} />
-            <SwitchRow
-              label="Push new tasks to other devices"
-              description="Send a notification when a task is created here"
-              value={settings.pushSync}
-              onChange={(value) => setSettings({ pushSync: value })}
-            />
-          </>
-        )}
-      </Panel>
-
       <SectionLabel>Data</SectionLabel>
       <Panel>
-        <AppText variant="small" color={t.ink2}>
-          {liveTasks} tasks and {liveNotes} notes are stored on this device.
-        </AppText>
-        <View style={[styles.divider, { backgroundColor: t.line, marginTop: 12 }]} />
+        <View style={styles.row}>
+          <View style={[styles.iconTile, { backgroundColor: t.accent }]}>
+            <Icon name="smartphone" size={17} color={t.onAccent} />
+          </View>
+          <View style={styles.rowText}>
+            <AppText variant="bodyStrong">This device only</AppText>
+            <AppText variant="tiny" color={t.ink3} style={{ marginTop: 2 }}>
+              No account or server. {liveTasks} tasks and {liveNotes} notes are stored locally.
+            </AppText>
+          </View>
+        </View>
+        <View style={[styles.divider, { backgroundColor: t.line }]} />
         <View style={styles.buttonRow}>
           <Button
             label={busy === 'export' ? 'Preparing…' : 'Export backup'}
@@ -474,7 +317,8 @@ export default function SettingsScreen() {
           />
         </View>
         <AppText variant="tiny" color={t.ink3} style={{ marginTop: 10 }}>
-          Backups are JSON and work with both the mobile app and the Kadi web app.
+          Backups are JSON and work with both the mobile app and the Kadi web app. Export
+          regularly if you want a copy outside this phone.
         </AppText>
       </Panel>
 
@@ -482,7 +326,7 @@ export default function SettingsScreen() {
       <Panel>
         <InfoRow label="Version" value={version} />
         <InfoRow label="Built with" value="Expo + React Native" />
-        <InfoRow label="Storage" value={isCloudConfigured ? 'Local + cloud' : 'This device only'} />
+        <InfoRow label="Storage" value="This device only" />
         <InfoRow label="Web app" value="Still available at the original URL" last />
       </Panel>
 

@@ -8,7 +8,6 @@ import {
   filterTasks,
   instancesOn,
   isInstanceDone,
-  mergeById,
   toggleInstance,
   weekInfo,
 } from '@/lib/tasks';
@@ -180,27 +179,5 @@ describe('task filters', () => {
   it('searches titles and descriptions', () => {
     expect(filterTasks(tasks, 'all', 'meeting', now).map((i) => i.task.id)).toEqual(['today']);
     expect(filterTasks(tasks, 'today', 'nothing', now)).toHaveLength(0);
-  });
-});
-
-describe('mergeById', () => {
-  it('keeps the newest record and compares real timestamps', () => {
-    const local = [make({ id: 'a', title: 'local', updatedAt: '2026-12-03T12:00:00.000Z' })];
-    const remote = [
-      make({ id: 'a', title: 'remote', updatedAt: '2026-12-03T13:00:00+00:00' }),
-      make({ id: 'b', title: 'new', updatedAt: '2026-12-03T09:00:00.000Z' }),
-    ];
-    const result = mergeById(local, remote);
-    expect(result.changed).toBe(2);
-    expect(result.items.find((item) => item.id === 'a')?.title).toBe('remote');
-    expect(result.items.find((item) => item.id === 'b')?.title).toBe('new');
-  });
-
-  it('does not let an older remote record win through string ordering', () => {
-    const local = [make({ id: 'a', title: 'local', updatedAt: '2026-12-03T12:00:00+02:00' })];
-    const remote = [make({ id: 'a', title: 'older', updatedAt: '2026-12-03T09:00:00.000Z' })];
-    const result = mergeById(local, remote);
-    expect(result.changed).toBe(0);
-    expect(result.items[0].title).toBe('local');
   });
 });

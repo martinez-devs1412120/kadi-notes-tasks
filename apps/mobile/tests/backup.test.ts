@@ -57,7 +57,7 @@ describe('normalizeBackup', () => {
     });
     expect(result.tasks[0].completions).toEqual(task.completions);
     expect(result.notes[0]).toMatchObject({ id: 'n1', title: 'Ideas', content: 'Ship it' });
-    expect(result.settings).toEqual({ sound: false, notifications: true, pushSync: true });
+    expect(result.settings).toEqual({ sound: false, notifications: true });
   });
 
   it('drops malformed records and coerces optional fields', () => {
@@ -102,7 +102,7 @@ describe('normalizeBackup', () => {
     expect(result.notes[0]).toMatchObject({ id: 'n2', title: 'Untitled note', content: '' });
   });
 
-  it('keeps soft-deleted records for sync tombstones', () => {
+  it('keeps soft-deleted records in backups', () => {
     const result = normalizeBackup({ tasks: [{ ...task, deletedAt: '2026-12-03T10:00:00.000Z' }] });
     expect(result.tasks[0].deletedAt).toBe('2026-12-03T10:00:00.000Z');
   });

@@ -1,6 +1,4 @@
 /* eslint-disable import/namespace -- the resolver cannot see TS enums re-exported by expo-notifications */
-import Constants from 'expo-constants';
-import * as Device from 'expo-device';
 import * as Notifications from 'expo-notifications';
 import { AppState, Platform } from 'react-native';
 
@@ -23,12 +21,6 @@ export interface PermissionState {
   /** e.g. granted, denied, undetermined */
   status: string;
   exactAlarms: boolean;
-}
-
-export interface PushRegistration {
-  status: 'granted' | 'denied' | 'simulator' | 'no-project' | 'error';
-  token?: string;
-  message?: string;
 }
 
 let configured = false;
@@ -173,42 +165,6 @@ export async function requestExactAlarmPermission(): Promise<boolean> {
     return (await Notifications.getExactAlarmPermissionsAsync()).granted;
   } catch {
     return false;
-  }
-}
-
-export async function registerForPushToken(): Promise<PushRegistration> {
-  await configureNotifications();
-
-  if (!Device.isDevice) {
-    return { status: 'simulator', message: 'Push tokens require a physical device.' };
-  }
-
-  const permission = await getPermissionState();
-  if (!permission.granted) {
-    return { status: 'denied', message: 'Notification permission was not granted.' };
-  }
-
-  const extra = Constants.expoConfig?.extra as { eas?: { projectId?: string } } | undefined;
-  const projectId =
-    extra?.eas?.projectId ||
-    Constants.easConfig?.projectId ||
-    process.env.EXPO_PUBLIC_EAS_PROJECT_ID;
-
-  if (!projectId) {
-    return {
-      status: 'no-project',
-      message: 'No EAS project ID yet — run `eas init` once to enable remote push.',
-    };
-  }
-
-  try {
-    const token = await Notifications.getExpoPushTokenAsync({ projectId });
-    return { status: 'granted', token: token.data };
-  } catch (error) {
-    return {
-      status: 'error',
-      message: error instanceof Error ? error.message : 'Could not get a push token.',
-    };
   }
 }
 

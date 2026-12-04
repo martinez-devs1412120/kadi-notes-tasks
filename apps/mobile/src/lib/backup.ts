@@ -13,7 +13,6 @@ const PRIORITY_IDS = Object.keys(PRIORITIES);
 export const DEFAULT_SETTINGS: Settings = {
   sound: true,
   notifications: true,
-  pushSync: true,
 };
 
 function str(value: unknown, max: number, fallback = ''): string {
@@ -39,7 +38,6 @@ function cleanSettings(raw: unknown): Settings {
   return {
     sound: s.sound !== false,
     notifications: s.notifications !== false,
-    pushSync: s.pushSync !== false,
   };
 }
 

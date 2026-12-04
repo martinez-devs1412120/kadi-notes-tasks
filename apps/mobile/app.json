@@ -50,10 +50,9 @@
           "icon": "./assets/images/notification-icon.png",
           "color": "#d7f35a",
           "defaultChannel": "reminders",
-          "enableRemoteNotifications": true
+          "enableRemoteNotifications": false
         }
       ],
-      "expo-secure-store",
       "expo-sharing",
       "@react-native-community/datetimepicker"
     ],

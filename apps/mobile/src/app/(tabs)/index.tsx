@@ -21,7 +21,6 @@ import {
   rescheduleFromStore,
   type PermissionState,
 } from '@/lib/notifications';
-import { refreshPushRegistration } from '@/lib/sync';
 import { countOverdue, instancesOn, isInstanceDone } from '@/lib/tasks';
 import { FONTS, RADIUS, shadow } from '@/lib/theme';
 import type { DayInstance, Task } from '@/lib/types';
@@ -57,7 +56,6 @@ export default function TodayScreen() {
       setPermission(next);
       if (next.granted) {
         await rescheduleFromStore();
-        void refreshPushRegistration();
         return;
       }
       if (!next.canAskAgain) {

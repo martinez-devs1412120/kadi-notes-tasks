@@ -34,9 +34,6 @@ yarn-error.*
 .env
 .env*.local
 
-# Supabase CLI
-supabase/.temp/
-
 # typescript
 *.tsbuildinfo
 

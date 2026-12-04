@@ -4,14 +4,9 @@ import { createJSONStorage, persist } from 'zustand/middleware';
 
 import { DEFAULT_SETTINGS } from '@/lib/backup';
 import { pruneSnoozes, snoozeKey } from '@/lib/reminder-plan';
-import { mergeById, toggleInstance } from '@/lib/tasks';
+import { toggleInstance } from '@/lib/tasks';
 import type { Note, Settings, Task } from '@/lib/types';
 import { uid } from '@/lib/uid';
-
-interface SyncedRef {
-  id: string;
-  updatedAt: string;
-}
 
 interface State {
   hydrated: boolean;
@@ -19,10 +14,6 @@ interface State {
   notes: Note[];
   settings: Settings;
   snoozes: Record<string, string>;
-  dirtyTaskIds: string[];
-  dirtyNoteIds: string[];
-  /** Newly created tasks that should push to the user's other devices. */
-  notifyTaskIds: string[];
 
   setHydrated: (value: boolean) => void;
   saveTask: (task: Task) => void;
@@ -35,14 +26,9 @@ interface State {
   clearSnooze: (taskId: string, date: string) => void;
   pruneTaskSnoozes: (taskId: string) => void;
   importData: (tasks: Task[], notes: Note[], settings: Settings) => void;
-  upsertRemote: (tasks: Task[], notes: Note[]) => void;
-  markTasksSynced: (refs: SyncedRef[]) => void;
-  markNotesSynced: (refs: SyncedRef[]) => void;
-  clearNotifyTasks: (ids: string[]) => void;
 }
 
 const nowIso = () => new Date().toISOString();
-const addId = (list: string[], id: string) => (list.includes(id) ? list : [...list, id]);
 
 export const useStore = create<State>()(
   persist(
@@ -52,9 +38,6 @@ export const useStore = create<State>()(
       notes: [],
       settings: { ...DEFAULT_SETTINGS },
       snoozes: {},
-      dirtyTaskIds: [],
-      dirtyNoteIds: [],
-      notifyTaskIds: [],
 
       setHydrated: (value) => set({ hydrated: value }),
 
@@ -72,8 +55,6 @@ export const useStore = create<State>()(
           tasks: isNew
             ? [...state.tasks, next]
             : state.tasks.map((t) => (t.id === next.id ? next : t)),
-          dirtyTaskIds: addId(state.dirtyTaskIds, next.id),
-          notifyTaskIds: isNew ? addId(state.notifyTaskIds, next.id) : state.notifyTaskIds,
         });
       },
 
@@ -84,8 +65,6 @@ export const useStore = create<State>()(
           tasks: state.tasks.map((t) =>
             t.id === id ? { ...t, deletedAt: stamp, updatedAt: stamp } : t,
           ),
-          dirtyTaskIds: addId(state.dirtyTaskIds, id),
-          notifyTaskIds: state.notifyTaskIds.filter((x) => x !== id),
         });
       },
 
@@ -101,7 +80,6 @@ export const useStore = create<State>()(
         set({
           tasks: state.tasks.map((t) => (t.id === id ? next : t)),
           snoozes,
-          dirtyTaskIds: addId(state.dirtyTaskIds, id),
         });
       },
 
@@ -119,7 +97,6 @@ export const useStore = create<State>()(
           notes: isNew
             ? [next, ...state.notes]
             : state.notes.map((n) => (n.id === next.id ? next : n)),
-          dirtyNoteIds: addId(state.dirtyNoteIds, next.id),
         });
       },
 
@@ -130,7 +107,6 @@ export const useStore = create<State>()(
           notes: state.notes.map((n) =>
             n.id === id ? { ...n, deletedAt: stamp, updatedAt: stamp } : n,
           ),
-          dirtyNoteIds: addId(state.dirtyNoteIds, id),
         });
       },
 
@@ -167,47 +143,8 @@ export const useStore = create<State>()(
           notes: importedNotes,
           settings,
           snoozes: {},
-          dirtyTaskIds: importedTasks.map((t) => t.id),
-          dirtyNoteIds: importedNotes.map((n) => n.id),
-          notifyTaskIds: [],
         });
       },
-
-      upsertRemote: (tasks, notes) => {
-        const state = get();
-        const mergedTasks = mergeById(state.tasks, tasks);
-        const mergedNotes = mergeById(state.notes, notes);
-        if (!mergedTasks.changed && !mergedNotes.changed) return;
-        set({
-          tasks: mergedTasks.items,
-          notes: mergedNotes.items,
-        });
-      },
-
-      markTasksSynced: (refs) => {
-        const state = get();
-        const sent = new Map(refs.map((r) => [r.id, r.updatedAt]));
-        set({
-          dirtyTaskIds: state.dirtyTaskIds.filter((id) => {
-            const task = state.tasks.find((t) => t.id === id);
-            return !!task && sent.get(id) !== task.updatedAt;
-          }),
-        });
-      },
-
-      markNotesSynced: (refs) => {
-        const state = get();
-        const sent = new Map(refs.map((r) => [r.id, r.updatedAt]));
-        set({
-          dirtyNoteIds: state.dirtyNoteIds.filter((id) => {
-            const note = state.notes.find((n) => n.id === id);
-            return !!note && sent.get(id) !== note.updatedAt;
-          }),
-        });
-      },
-
-      clearNotifyTasks: (ids) =>
-        set({ notifyTaskIds: get().notifyTaskIds.filter((id) => !ids.includes(id)) }),
     }),
     {
       name: 'kadi-mobile-v1',
@@ -217,9 +154,6 @@ export const useStore = create<State>()(
         notes: state.notes,
         settings: state.settings,
         snoozes: state.snoozes,
-        dirtyTaskIds: state.dirtyTaskIds,
-        dirtyNoteIds: state.dirtyNoteIds,
-        notifyTaskIds: state.notifyTaskIds,
       }),
     },
   ),

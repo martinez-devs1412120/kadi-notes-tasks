@@ -61,7 +61,7 @@ export default function NoteEditorScreen() {
 
   const confirmDelete = () => {
     if (!note) return;
-    Alert.alert('Delete note?', `“${note.title}” will be removed from this device and the cloud.`, [
+    Alert.alert('Delete note?', `“${note.title}” will be removed from this device.`, [
       { text: 'Cancel', style: 'cancel' },
       {
         text: 'Delete',

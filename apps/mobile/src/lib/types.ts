@@ -28,7 +28,7 @@ export interface Task {
   /** For daily tasks: date -> completion timestamp. */
   completions: Record<string, string>;
   updatedAt: string;
-  /** Soft delete so deletions sync between devices. */
+  /** Soft delete keeps deleted rows recoverable in backups. */
   deletedAt: string | null;
 }
 
@@ -44,8 +44,6 @@ export interface Note {
 export interface Settings {
   sound: boolean;
   notifications: boolean;
-  /** Send a push to the user's other devices when a task is created. */
-  pushSync: boolean;
 }
 
 export interface DayInstance {

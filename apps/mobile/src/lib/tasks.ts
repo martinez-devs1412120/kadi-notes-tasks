@@ -208,29 +208,3 @@ export function filterTasks(
     }))
     .sort(byDateTime);
 }
-
-// --- Cross-device merge helper ---
-
-/**
- * Union by id, newest `updatedAt` wins. Used when pulling remote rows.
- * Returns how many local records were replaced.
- */
-export function mergeById<T extends { id: string; updatedAt: string }>(
-  local: T[],
-  remote: T[],
-): { items: T[]; changed: number } {
-  const map = new Map(local.map((item) => [item.id, item]));
-  const time = (value: string) => {
-    const parsed = Date.parse(value);
-    return Number.isFinite(parsed) ? parsed : 0;
-  };
-  let changed = 0;
-  for (const incoming of remote) {
-    const current = map.get(incoming.id);
-    if (!current || time(incoming.updatedAt) > time(current.updatedAt)) {
-      map.set(incoming.id, incoming);
-      changed++;
-    }
-  }
-  return { items: [...map.values()], changed };
-}

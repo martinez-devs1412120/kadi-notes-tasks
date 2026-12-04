@@ -123,7 +123,7 @@ export default function TaskEditorScreen() {
 
   const confirmDelete = () => {
     if (!task) return;
-    Alert.alert('Delete task?', `“${task.title}” will be removed from this device and the cloud.`, [
+    Alert.alert('Delete task?', `“${task.title}” will be removed from this device.`, [
       { text: 'Cancel', style: 'cancel' },
       {
         text: 'Delete',

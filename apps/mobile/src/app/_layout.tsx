@@ -12,7 +12,6 @@ import { useEffect } from 'react';
 import { useColorScheme } from 'react-native';
 
 import { ToastHost } from '@/components/ToastHost';
-import { useCloudSync } from '@/hooks/useCloudSync';
 import { useHydrated } from '@/hooks/useHydrated';
 import { useNotificationObserver } from '@/hooks/useNotificationObserver';
 import { useReminderScheduler } from '@/hooks/useReminderScheduler';
@@ -48,7 +47,6 @@ function Shell() {
   const hydrated = useHydrated();
   const t = useTheme();
 
-  useCloudSync();
   useReminderScheduler();
 
   const ready = (fontsLoaded || !!fontError) && hydrated;
@@ -78,10 +76,6 @@ function Shell() {
         />
         <Stack.Screen
           name="note/[id]"
-          options={{ presentation: 'modal', animation: 'slide_from_bottom' }}
-        />
-        <Stack.Screen
-          name="auth"
           options={{ presentation: 'modal', animation: 'slide_from_bottom' }}
         />
       </Stack>
