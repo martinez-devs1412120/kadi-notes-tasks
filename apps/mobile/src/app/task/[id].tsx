@@ -1,0 +1,475 @@
+import DateTimePicker from '@react-native-community/datetimepicker';
+import { router, useLocalSearchParams } from 'expo-router';
+import { useState } from 'react';
+import {
+  Alert,
+  KeyboardAvoidingView,
+  Platform,
+  Pressable,
+  ScrollView,
+  StyleSheet,
+  View,
+} from 'react-native';
+import { SafeAreaView } from 'react-native-safe-area-context';
+
+import { Button } from '@/components/ui/Button';
+import { Field } from '@/components/ui/Field';
+import { Icon } from '@/components/ui/Icon';
+import { SwitchRow } from '@/components/ui/SwitchRow';
+import { AppText } from '@/components/ui/Text';
+import { useTheme } from '@/hooks/useTheme';
+import {
+  dateFromStr,
+  dateToISO,
+  defaultTaskTime,
+  fmtDate,
+  fmtTime12,
+  timeStrFromDate,
+  todayStr,
+} from '@/lib/datetime';
+import { COLORS, autoColor, colorHex, ON_CARD } from '@/lib/palette';
+import { PRIORITIES, PRIORITY_IDS, REMIND_OPTIONS } from '@/lib/tasks';
+import { FONTS, RADIUS, shadow } from '@/lib/theme';
+import type { ColorId, Priority, Repeat } from '@/lib/types';
+import { uid } from '@/lib/uid';
+import { useStore } from '@/store/useStore';
+
+const REMIND_LABEL: Record<number, string> = {
+  0: 'At time',
+  5: '5 min',
+  10: '10 min',
+  15: '15 min',
+  30: '30 min',
+  60: '1 hour',
+};
+
+export default function TaskEditorScreen() {
+  const t = useTheme();
+  const { id } = useLocalSearchParams<{ id: string }>();
+  const isNew = id === 'new';
+  const task = useStore((s) => s.tasks.find((item) => item.id === id && !item.deletedAt));
+  const saveTask = useStore((s) => s.saveTask);
+  const deleteTask = useStore((s) => s.deleteTask);
+  const pruneTaskSnoozes = useStore((s) => s.pruneTaskSnoozes);
+
+  const [newId] = useState(() => uid());
+  const [form, setForm] = useState(() => ({
+    title: task?.title || '',
+    desc: task?.desc || '',
+    date: task?.date || todayStr(),
+    time: task?.time || defaultTaskTime(),
+    priority: (task?.priority || 'medium') as Priority,
+    remindBefore: task?.remindBefore ?? 10,
+    repeat: (task?.repeat || 'none') as Repeat,
+    color: (task?.color || autoColor(task?.id || newId)) as ColorId,
+  }));
+  const [error, setError] = useState('');
+  const [showDate, setShowDate] = useState(false);
+  const [showTime, setShowTime] = useState(false);
+
+  if (!isNew && !task) {
+    return (
+      <SafeAreaView style={[styles.safe, { backgroundColor: t.bg }]}>
+        <View style={styles.missing}>
+          <AppText variant="subtitle">Task not found</AppText>
+          <Button label="Go back" onPress={() => router.back()} />
+        </View>
+      </SafeAreaView>
+    );
+  }
+
+  const save = () => {
+    const title = form.title.trim();
+    if (!title) {
+      setError('Give the task a title.');
+      return;
+    }
+    if (!dateToISO(form.date, form.time)) {
+      setError('That date or time is not valid.');
+      return;
+    }
+
+    const scheduleChanged =
+      !!task &&
+      (task.date !== form.date ||
+        task.time !== form.time ||
+        task.repeat !== form.repeat ||
+        task.remindBefore !== form.remindBefore);
+    if (scheduleChanged && task) {
+      pruneTaskSnoozes(task.id);
+    }
+
+    saveTask({
+      ...(task || {
+        id: newId,
+        createdAt: new Date().toISOString(),
+        done: false,
+        doneAt: null,
+        completions: {},
+        deletedAt: null,
+        updatedAt: new Date().toISOString(),
+      }),
+      title,
+      desc: form.desc.trim(),
+      date: form.date,
+      time: form.time,
+      priority: form.priority,
+      remindBefore: form.remindBefore,
+      repeat: form.repeat,
+      color: form.color,
+    });
+    router.back();
+  };
+
+  const confirmDelete = () => {
+    if (!task) return;
+    Alert.alert('Delete task?', `“${task.title}” will be removed from this device and the cloud.`, [
+      { text: 'Cancel', style: 'cancel' },
+      {
+        text: 'Delete',
+        style: 'destructive',
+        onPress: () => {
+          deleteTask(task.id);
+          router.back();
+        },
+      },
+    ]);
+  };
+
+  return (
+    <SafeAreaView style={[styles.safe, { backgroundColor: t.bg }]} edges={['top', 'bottom']}>
+      <KeyboardAvoidingView
+        style={styles.fill}
+        behavior={Platform.OS === 'ios' ? 'padding' : undefined}>
+        <View style={styles.topBar}>
+          <Pressable
+            accessibilityRole="button"
+            accessibilityLabel="Close"
+            hitSlop={10}
+            onPress={() => router.back()}
+            style={styles.close}>
+            <Icon name="chevron-down" size={22} color={t.ink2} />
+          </Pressable>
+          <AppText variant="bodyStrong">{isNew ? 'New task' : 'Edit task'}</AppText>
+          <Pressable
+            accessibilityRole="button"
+            accessibilityLabel="Save task"
+            onPress={save}
+            style={({ pressed }) => [
+              styles.save,
+              { backgroundColor: t.accent, opacity: pressed ? 0.8 : 1 },
+            ]}>
+            <AppText variant="tiny" color={t.onAccent} style={{ fontFamily: FONTS.bold }}>
+              Save
+            </AppText>
+          </Pressable>
+        </View>
+
+        <ScrollView
+          contentContainerStyle={styles.content}
+          keyboardShouldPersistTaps="handled"
+          showsVerticalScrollIndicator={false}>
+          <Field
+            label="Task"
+            value={form.title}
+            onChangeText={(title) => setForm((f) => ({ ...f, title }))}
+            placeholder="e.g. Take vitamins"
+            maxLength={120}
+            autoFocus={isNew}
+          />
+
+          <Field
+            label="Details (optional)"
+            value={form.desc}
+            onChangeText={(desc) => setForm((f) => ({ ...f, desc }))}
+            placeholder="Any extra info…"
+            multiline
+            maxLength={500}
+          />
+
+          <View style={styles.twoCols}>
+            <Pressable
+              accessibilityRole="button"
+              onPress={() => {
+                setShowDate((value) => !value);
+                setShowTime(false);
+              }}
+              style={[styles.pickerBox, { backgroundColor: t.surface, borderColor: t.lineStrong }]}>
+              <AppText variant="label" color={t.ink3} uppercase>
+                Date
+              </AppText>
+              <AppText variant="bodyStrong" style={{ marginTop: 4 }}>
+                {fmtDate(form.date)}
+              </AppText>
+            </Pressable>
+            <Pressable
+              accessibilityRole="button"
+              onPress={() => {
+                setShowTime((value) => !value);
+                setShowDate(false);
+              }}
+              style={[styles.pickerBox, { backgroundColor: t.surface, borderColor: t.lineStrong }]}>
+              <AppText variant="label" color={t.ink3} uppercase>
+                Time
+              </AppText>
+              <AppText variant="bodyStrong" style={{ marginTop: 4 }}>
+                {fmtTime12(form.time)}
+              </AppText>
+            </Pressable>
+          </View>
+
+          {showDate ? (
+            <View style={[styles.pickerWrap, { backgroundColor: t.surface, borderColor: t.line }]}>
+              <DateTimePicker
+                value={dateFromStr(form.date)}
+                mode="date"
+                display={Platform.OS === 'ios' ? 'spinner' : 'default'}
+                onChange={(event, date) => {
+                  if (Platform.OS !== 'ios') setShowDate(false);
+                  if (event.type === 'set' && date) {
+                    setForm((f) => ({ ...f, date: todayStr(date) }));
+                  }
+                }}
+              />
+              {Platform.OS === 'ios' ? (
+                <Button label="Done" compact onPress={() => setShowDate(false)} />
+              ) : null}
+            </View>
+          ) : null}
+
+          {showTime ? (
+            <View style={[styles.pickerWrap, { backgroundColor: t.surface, borderColor: t.line }]}>
+              <DateTimePicker
+                value={new Date(`2000-01-01T${form.time}`)}
+                mode="time"
+                display={Platform.OS === 'ios' ? 'spinner' : 'default'}
+                onChange={(event, date) => {
+                  if (Platform.OS !== 'ios') setShowTime(false);
+                  if (event.type === 'set' && date) {
+                    setForm((f) => ({ ...f, time: timeStrFromDate(date) }));
+                  }
+                }}
+              />
+              {Platform.OS === 'ios' ? (
+                <Button label="Done" compact onPress={() => setShowTime(false)} />
+              ) : null}
+            </View>
+          ) : null}
+
+          <AppText variant="label" color={t.ink3} uppercase style={styles.label}>
+            Priority
+          </AppText>
+          <View style={styles.wrapRow}>
+            {PRIORITY_IDS.map((priority) => {
+              const active = form.priority === priority;
+              const meta = PRIORITIES[priority];
+              return (
+                <Pressable
+                  key={priority}
+                  accessibilityRole="button"
+                  accessibilityState={{ selected: active }}
+                  onPress={() => setForm((f) => ({ ...f, priority }))}
+                  style={[
+                    styles.priority,
+                    {
+                      backgroundColor: active ? meta.color : t.surface,
+                      borderColor: active ? meta.color : t.lineStrong,
+                    },
+                  ]}>
+                  <View style={[styles.dot, { backgroundColor: active ? ON_CARD : meta.color }]} />
+                  <AppText
+                    variant="small"
+                    color={active ? ON_CARD : t.ink2}
+                    style={{ fontFamily: FONTS.semi }}>
+                    {meta.label}
+                  </AppText>
+                </Pressable>
+              );
+            })}
+          </View>
+
+          <AppText variant="label" color={t.ink3} uppercase style={styles.label}>
+            Color
+          </AppText>
+          <View style={styles.swatches}>
+            {COLORS.map((color) => {
+              const active = form.color === color.id;
+              return (
+                <Pressable
+                  key={color.id}
+                  accessibilityRole="button"
+                  accessibilityLabel={`Color: ${color.id}`}
+                  accessibilityState={{ selected: active }}
+                  onPress={() => setForm((f) => ({ ...f, color: color.id }))}
+                  style={[
+                    styles.swatchWrap,
+                    { borderColor: active ? t.ink : 'transparent' },
+                  ]}>
+                  <View style={[styles.swatch, { backgroundColor: color.hex }]}>
+                    {active ? <Icon name="check" size={14} color={ON_CARD} /> : null}
+                  </View>
+                </Pressable>
+              );
+            })}
+          </View>
+          <View style={[styles.colorPreview, { backgroundColor: colorHex(form.color) }, shadow]}>
+            <AppText variant="tiny" color="rgba(25,24,19,0.62)">
+              {fmtTime12(form.time)}
+            </AppText>
+            <AppText variant="bodyStrong" color={ON_CARD} numberOfLines={1}>
+              {form.title.trim() || 'Task preview'}
+            </AppText>
+          </View>
+
+          <AppText variant="label" color={t.ink3} uppercase style={styles.label}>
+            Reminder
+          </AppText>
+          <View style={styles.wrapRow}>
+            {REMIND_OPTIONS.map((minutes) => {
+              const active = form.remindBefore === minutes;
+              return (
+                <Pressable
+                  key={minutes}
+                  accessibilityRole="button"
+                  accessibilityState={{ selected: active }}
+                  onPress={() => setForm((f) => ({ ...f, remindBefore: minutes }))}
+                  style={[
+                    styles.remind,
+                    {
+                      backgroundColor: active ? t.ink : t.surface,
+                      borderColor: active ? t.ink : t.lineStrong,
+                    },
+                  ]}>
+                  <AppText
+                    variant="tiny"
+                    color={active ? t.bg : t.ink2}
+                    style={{ fontFamily: FONTS.semi }}>
+                    {REMIND_LABEL[minutes] || `${minutes} min`}
+                  </AppText>
+                </Pressable>
+              );
+            })}
+          </View>
+
+          <View style={[styles.repeatRow, { borderColor: t.line }]}>
+            <SwitchRow
+              label="Repeat daily"
+              description="A new instance every day, completed one day at a time"
+              value={form.repeat === 'daily'}
+              onChange={(value) =>
+                setForm((f) => ({ ...f, repeat: value ? 'daily' : 'none' }))
+              }
+            />
+          </View>
+
+          {error ? (
+            <AppText variant="small" color={t.danger} style={styles.error}>
+              {error}
+            </AppText>
+          ) : null}
+
+          {task ? (
+            <Button
+              label="Delete task"
+              variant="danger"
+              style={{ marginTop: 22 }}
+              onPress={confirmDelete}
+            />
+          ) : null}
+        </ScrollView>
+      </KeyboardAvoidingView>
+    </SafeAreaView>
+  );
+}
+
+const styles = StyleSheet.create({
+  safe: { flex: 1 },
+  fill: { flex: 1 },
+  topBar: {
+    flexDirection: 'row',
+    alignItems: 'center',
+    justifyContent: 'space-between',
+    paddingHorizontal: 18,
+    paddingVertical: 10,
+    gap: 12,
+  },
+  close: { width: 36, height: 36, alignItems: 'flex-start', justifyContent: 'center' },
+  save: {
+    minWidth: 62,
+    alignItems: 'center',
+    paddingHorizontal: 18,
+    paddingVertical: 8,
+    borderRadius: RADIUS.pill,
+  },
+  content: { paddingHorizontal: 22, paddingTop: 6, paddingBottom: 40 },
+  twoCols: { flexDirection: 'row', gap: 10 },
+  pickerBox: {
+    flex: 1,
+    borderWidth: 1.5,
+    borderRadius: 14,
+    paddingHorizontal: 13,
+    paddingVertical: 10,
+    minHeight: 62,
+    justifyContent: 'center',
+  },
+  pickerWrap: {
+    borderWidth: 1,
+    borderRadius: RADIUS.md,
+    padding: 10,
+    marginTop: 10,
+    alignItems: 'center',
+    gap: 8,
+  },
+  label: { marginTop: 18, marginBottom: 8 },
+  wrapRow: { flexDirection: 'row', flexWrap: 'wrap', gap: 8 },
+  priority: {
+    flexDirection: 'row',
+    alignItems: 'center',
+    gap: 6,
+    borderWidth: 1.5,
+    borderRadius: RADIUS.pill,
+    paddingHorizontal: 14,
+    paddingVertical: 8,
+  },
+  dot: { width: 6, height: 6, borderRadius: 3 },
+  swatches: { flexDirection: 'row', flexWrap: 'wrap', gap: 8 },
+  swatchWrap: {
+    width: 42,
+    height: 42,
+    borderRadius: 13,
+    borderWidth: 2.5,
+    alignItems: 'center',
+    justifyContent: 'center',
+  },
+  swatch: {
+    width: 33,
+    height: 33,
+    borderRadius: 10,
+    alignItems: 'center',
+    justifyContent: 'center',
+  },
+  colorPreview: {
+    marginTop: 12,
+    borderRadius: RADIUS.md,
+    padding: 14,
+    gap: 3,
+  },
+  remind: {
+    borderWidth: 1.5,
+    borderRadius: RADIUS.pill,
+    paddingHorizontal: 13,
+    paddingVertical: 7,
+  },
+  repeatRow: {
+    marginTop: 18,
+    borderTopWidth: 1,
+    paddingTop: 4,
+  },
+  error: { marginTop: 14 },
+  missing: {
+    flex: 1,
+    alignItems: 'center',
+    justifyContent: 'center',
+    gap: 14,
+  },
+});

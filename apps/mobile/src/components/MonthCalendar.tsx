@@ -1,0 +1,186 @@
+import { useMemo } from 'react';
+import { Pressable, StyleSheet, View } from 'react-native';
+
+import { useTheme } from '@/hooks/useTheme';
+import { dayInfo } from '@/lib/tasks';
+import { pad, todayStr } from '@/lib/datetime';
+import { FONTS, RADIUS } from '@/lib/theme';
+import type { Task } from '@/lib/types';
+
+import { IconButton } from './ui/IconButton';
+import { AppText } from './ui/Text';
+
+const WD = ['Mon', 'Tue', 'Wed', 'Thu', 'Fri', 'Sat', 'Sun'];
+const MONTHS = [
+  'January', 'February', 'March', 'April', 'May', 'June',
+  'July', 'August', 'September', 'October', 'November', 'December',
+];
+
+export function MonthCalendar({
+  tasks,
+  view,
+  selected,
+  onSelect,
+  onShift,
+}: {
+  tasks: Task[];
+  view: { y: number; m: number };
+  selected: string;
+  onSelect: (date: string) => void;
+  onShift: (delta: number) => void;
+}) {
+  const t = useTheme();
+  const today = todayStr();
+
+  const cells = useMemo(() => {
+    const blanks = (new Date(view.y, view.m, 1).getDay() + 6) % 7;
+    const days = new Date(view.y, view.m + 1, 0).getDate();
+    const out: (string | null)[] = [];
+    for (let i = 0; i < blanks; i++) out.push(null);
+    for (let d = 1; d <= days; d++) out.push(`${view.y}-${pad(view.m + 1)}-${pad(d)}`);
+    return out;
+  }, [view]);
+
+  return (
+    <View>
+      <View style={styles.head}>
+        <AppText variant="subtitle">
+          {MONTHS[view.m]} {view.y}
+        </AppText>
+        <View style={styles.nav}>
+          <IconButton
+            name="chevron-left"
+            label="Previous month"
+            size={15}
+            onPress={() => onShift(-1)}
+          />
+          <IconButton
+            name="chevron-right"
+            label="Next month"
+            size={15}
+            onPress={() => onShift(1)}
+          />
+        </View>
+      </View>
+
+      <View style={styles.weekdays}>
+        {WD.map((day) => (
+          <View key={day} style={styles.wdCell}>
+            <AppText variant="micro" color={t.ink3} uppercase>
+              {day.slice(0, 1)}
+            </AppText>
+          </View>
+        ))}
+      </View>
+
+      <View style={styles.grid}>
+        {cells.map((date, index) => {
+          if (!date) return <View key={`b${index}`} style={styles.cellWrap} />;
+          const { total, done } = dayInfo(tasks, date);
+          const isToday = date === today;
+          const isSelected = date === selected;
+          const complete = total > 0 && done === total;
+          const partial = total > 0 && done > 0 && done < total;
+          const missed = total > 0 && done === 0 && date < today;
+
+          let bg = 'transparent';
+          let fg = t.ink3;
+          if (total > 0) {
+            fg = t.ink;
+            if (complete) {
+              bg = t.accent;
+              fg = t.onAccent;
+            } else if (partial) {
+              bg = t.warnTint;
+            } else if (missed) {
+              bg = t.dangerTint;
+              fg = t.danger;
+            } else {
+              bg = t.surface2;
+            }
+          }
+          if (isSelected) {
+            bg = t.ink;
+            fg = t.bg;
+          }
+
+          return (
+            <View key={date} style={styles.cellWrap}>
+              <Pressable
+                accessibilityRole="button"
+                accessibilityLabel={`${date}: ${done} of ${total} tasks done`}
+                onPress={() => onSelect(date)}
+                style={({ pressed }) => [
+                  styles.cell,
+                  {
+                    backgroundColor: bg,
+                    borderWidth: isToday && !isSelected ? 2 : 0,
+                    borderColor: t.ink,
+                    opacity: pressed ? 0.75 : 1,
+                  },
+                ]}>
+                <AppText
+                  variant="time"
+                  color={fg}
+                  style={{ fontFamily: isToday || isSelected ? FONTS.bold : FONTS.medium }}>
+                  {Number(date.slice(8))}
+                </AppText>
+                {total > 0 ? (
+                  <View
+                    style={[
+                      styles.dot,
+                      { backgroundColor: isSelected ? t.bg : complete ? t.onAccent : fg },
+                    ]}
+                  />
+                ) : null}
+              </Pressable>
+            </View>
+          );
+        })}
+      </View>
+
+      <View style={styles.legend}>
+        <Legend color={t.accent} label="all done" />
+        <Legend color={t.warnTint} label="partial" />
+        <Legend color={t.dangerTint} label="missed" />
+      </View>
+    </View>
+  );
+}
+
+function Legend({ color, label }: { color: string; label: string }) {
+  const t = useTheme();
+  return (
+    <View style={styles.legendItem}>
+      <View style={[styles.legendDot, { backgroundColor: color }]} />
+      <AppText variant="tiny" color={t.ink2}>
+        {label}
+      </AppText>
+    </View>
+  );
+}
+
+const styles = StyleSheet.create({
+  head: {
+    flexDirection: 'row',
+    alignItems: 'center',
+    justifyContent: 'space-between',
+    marginBottom: 8,
+  },
+  nav: { flexDirection: 'row', gap: 4 },
+  weekdays: { flexDirection: 'row' },
+  wdCell: { width: '14.2857%', alignItems: 'center', paddingBottom: 6 },
+  grid: { flexDirection: 'row', flexWrap: 'wrap' },
+  cellWrap: { width: '14.2857%', padding: 2 },
+  cell: {
+    aspectRatio: 1,
+    borderRadius: RADIUS.sm,
+    alignItems: 'center',
+    justifyContent: 'center',
+    gap: 3,
+  },
+  dot: { width: 4, height: 4, borderRadius: 2, opacity: 0.85 },
+  legend: { flexDirection: 'row', gap: 14, flexWrap: 'wrap', marginTop: 12 },
+  legendItem: { flexDirection: 'row', alignItems: 'center', gap: 6 },
+  legendDot: { width: 9, height: 9, borderRadius: 4.5 },
+});

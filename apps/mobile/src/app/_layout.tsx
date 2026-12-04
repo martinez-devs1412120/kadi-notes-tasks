@@ -1,0 +1,115 @@
+import { Inter_400Regular } from '@expo-google-fonts/inter/400Regular';
+import { Inter_500Medium } from '@expo-google-fonts/inter/500Medium';
+import { Inter_600SemiBold } from '@expo-google-fonts/inter/600SemiBold';
+import { Inter_700Bold } from '@expo-google-fonts/inter/700Bold';
+import { Inter_800ExtraBold } from '@expo-google-fonts/inter/800ExtraBold';
+import { Inter_900Black } from '@expo-google-fonts/inter/900Black';
+import { useFonts } from 'expo-font';
+import { DarkTheme, DefaultTheme, Stack, ThemeProvider } from 'expo-router';
+import * as SplashScreen from 'expo-splash-screen';
+import { StatusBar } from 'expo-status-bar';
+import { useEffect } from 'react';
+import { useColorScheme } from 'react-native';
+
+import { ToastHost } from '@/components/ToastHost';
+import { useCloudSync } from '@/hooks/useCloudSync';
+import { useHydrated } from '@/hooks/useHydrated';
+import { useNotificationObserver } from '@/hooks/useNotificationObserver';
+import { useReminderScheduler } from '@/hooks/useReminderScheduler';
+import { useTheme } from '@/hooks/useTheme';
+import { installNotificationHandler } from '@/lib/notifications';
+
+SplashScreen.preventAutoHideAsync().catch(() => {
+  /* splash may already be hidden during fast refresh */
+});
+
+// Must be installed before the first notification arrives.
+installNotificationHandler();
+
+/**
+ * Mounted only after the store is hydrated and the navigator exists, so a
+ * notification that launched the app can act on real tasks and deep link
+ * without racing startup.
+ */
+function NotificationBridge() {
+  useNotificationObserver();
+  return null;
+}
+
+function Shell() {
+  const [fontsLoaded, fontError] = useFonts({
+    Inter_400Regular,
+    Inter_500Medium,
+    Inter_600SemiBold,
+    Inter_700Bold,
+    Inter_800ExtraBold,
+    Inter_900Black,
+  });
+  const hydrated = useHydrated();
+  const t = useTheme();
+
+  useCloudSync();
+  useReminderScheduler();
+
+  const ready = (fontsLoaded || !!fontError) && hydrated;
+
+  useEffect(() => {
+    if (!ready) return;
+    SplashScreen.hideAsync().catch(() => {
+      /* splash may already be hidden */
+    });
+  }, [ready]);
+
+  if (!ready) return null;
+
+  return (
+    <>
+      <StatusBar style={t.mode === 'dark' ? 'light' : 'dark'} />
+      <Stack
+        screenOptions={{
+          headerShown: false,
+          contentStyle: { backgroundColor: t.bg },
+          animation: 'slide_from_right',
+        }}>
+        <Stack.Screen name="(tabs)" />
+        <Stack.Screen
+          name="task/[id]"
+          options={{ presentation: 'modal', animation: 'slide_from_bottom' }}
+        />
+        <Stack.Screen
+          name="note/[id]"
+          options={{ presentation: 'modal', animation: 'slide_from_bottom' }}
+        />
+        <Stack.Screen
+          name="auth"
+          options={{ presentation: 'modal', animation: 'slide_from_bottom' }}
+        />
+      </Stack>
+      <NotificationBridge />
+      <ToastHost />
+    </>
+  );
+}
+
+export default function RootLayout() {
+  const scheme = useColorScheme();
+  const dark = scheme === 'dark';
+  const base = dark ? DarkTheme : DefaultTheme;
+  const navigationTheme = {
+    ...base,
+    colors: {
+      ...base.colors,
+      background: dark ? '#121212' : '#f3efe7',
+      card: dark ? '#121212' : '#f3efe7',
+      text: dark ? '#f2f0e9' : '#191813',
+      border: dark ? '#2b2b2e' : '#e3decf',
+      primary: '#d7f35a',
+    },
+  };
+
+  return (
+    <ThemeProvider value={navigationTheme}>
+      <Shell />
+    </ThemeProvider>
+  );
+}

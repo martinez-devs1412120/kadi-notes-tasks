@@ -2,11 +2,30 @@
 
 A personal notes + to-do app with scheduled alarms and daily completion tracking.
 Built with React + Vite as a **PWA**, so it works as a desktop app (Windows/Mac/Linux)
-and a mobile app (Android/iOS) from a single codebase. All data stays on your device.
+and a mobile app (Android/iOS) from a single codebase. The web PWA stores
+everything on your device; the native app can optionally sync through the cloud.
 
 **Live:** https://martinez-devs1412120.github.io/kadi-notes-tasks/
 GitHub Pages auto-deploys on every push to `main` (see
 `.github/workflows/deploy.yml`). The build uses base `/kadi-notes-tasks/`.
+
+## Native Android & iOS app
+
+A native companion lives in [`apps/mobile`](./apps/mobile) — **Expo + React
+Native + TypeScript**, sharing the same data model, palette and screen structure:
+
+- **OS-scheduled local reminders** that fire with the app closed, with
+  **Done** and **Snooze 5m** notification actions.
+- Optional **Supabase sync** (email/password auth, Postgres, Realtime) with an
+  offline outbox and last-write-wins merging.
+- **Real push** to your other devices through Expo Push / FCM / APNs when a task
+  is added, via a Supabase edge function.
+- Same Today / Tasks / Notes / Monitor / Settings tabs, backups compatible with
+  the web app.
+
+The root React PWA is unchanged and keeps deploying to GitHub Pages. Setup,
+cloud configuration and EAS build steps are in
+[`apps/mobile/README.md`](./apps/mobile/README.md).
 
 ## Run it
 
@@ -37,15 +56,17 @@ npm run preview # serves the built app
 | ✅ **Tasks** | Title + details, pick a **date & time**, priority, reminder lead time, optional **daily repeat**. |
 | ⏰ **Alarms** | "Coming up" (before), "Time!" (at), "Overdue" (after) — OS notification + sound + in-app popup with **Done** and **Snooze 5m**. |
 | 📊 **Monitor** | HabitKit-style **dot-grid heatmap** (18 weeks of daily completion), Monday-first month calendar with completion dots, per-day drill-down, streaks, weekly progress. |
-| 💾 **Data** | Stored in browser localStorage; export / import JSON backups from ⚙️ Settings. |
+| 💾 **Data** | Stored in browser localStorage; export / import JSON backups from ⚙️ Settings. The native app uses the same backup format. |
+| 📱 **Native app** | `apps/mobile`: real background reminders, optional cloud sync and cross-device push. |
 
-## How alarms work
+## How alarms work (web PWA)
 
 - Click the 🔔 button (or enable in Settings) to allow OS notifications.
 - Alarms fire **while the app is open or installed and running** — the alarm engine
-  re-checks every 20 seconds. This is the standard web-app model; true background
-  push would require a notification server and can be added later.
+  re-checks every 20 seconds. This is the standard web-app model.
 - If OS notifications are blocked, in-app popups + sound still work.
+- The native app in `apps/mobile` does not have this limitation: reminders are
+  scheduled with the OS, so they fire while the app is closed.
 
 ## Design system
 
