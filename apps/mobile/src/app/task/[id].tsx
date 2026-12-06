@@ -29,7 +29,7 @@ import {
 } from '@/lib/datetime';
 import { COLORS, autoColor, colorHex, ON_CARD } from '@/lib/palette';
 import { PRIORITIES, PRIORITY_IDS, REMIND_OPTIONS } from '@/lib/tasks';
-import { FONTS, RADIUS, shadow } from '@/lib/theme';
+import { FONTS } from '@/lib/theme';
 import type { ColorId, Priority, Repeat } from '@/lib/types';
 import { uid } from '@/lib/uid';
 import { useStore } from '@/store/useStore';
@@ -141,13 +141,17 @@ export default function TaskEditorScreen() {
       <KeyboardAvoidingView
         style={styles.fill}
         behavior={Platform.OS === 'ios' ? 'padding' : undefined}>
-        <View style={styles.topBar}>
+        <View
+          style={[
+            styles.topBar,
+            { backgroundColor: t.surface, borderBottomColor: t.ink },
+          ]}>
           <Pressable
             accessibilityRole="button"
             accessibilityLabel="Close"
             hitSlop={10}
             onPress={() => router.back()}
-            style={styles.close}>
+            style={[styles.close, { borderColor: t.line }]}>
             <Icon name="chevron-down" size={22} color={t.ink2} />
           </Pressable>
           <AppText variant="bodyStrong">{isNew ? 'New task' : 'Edit task'}</AppText>
@@ -157,9 +161,13 @@ export default function TaskEditorScreen() {
             onPress={save}
             style={({ pressed }) => [
               styles.save,
-              { backgroundColor: t.accent, opacity: pressed ? 0.8 : 1 },
+              { backgroundColor: t.accent, borderColor: t.ink, opacity: pressed ? 0.8 : 1 },
             ]}>
-            <AppText variant="tiny" color={t.onAccent} style={{ fontFamily: FONTS.bold }}>
+            <AppText
+              variant="micro"
+              color={t.onAccent}
+              uppercase
+              style={{ fontFamily: FONTS.mono, fontSize: 10 }}>
               Save
             </AppText>
           </Pressable>
@@ -272,14 +280,14 @@ export default function TaskEditorScreen() {
                   style={[
                     styles.priority,
                     {
-                      backgroundColor: active ? meta.color : t.surface,
-                      borderColor: active ? meta.color : t.lineStrong,
+                      backgroundColor: active ? t.ink : t.surface,
+                      borderColor: active ? t.ink : t.lineStrong,
                     },
                   ]}>
-                  <View style={[styles.dot, { backgroundColor: active ? ON_CARD : meta.color }]} />
+                  <View style={[styles.dot, { backgroundColor: meta.color }]} />
                   <AppText
                     variant="small"
-                    color={active ? ON_CARD : t.ink2}
+                    color={active ? t.surface : t.ink2}
                     style={{ fontFamily: FONTS.semi }}>
                     {meta.label}
                   </AppText>
@@ -312,13 +320,20 @@ export default function TaskEditorScreen() {
               );
             })}
           </View>
-          <View style={[styles.colorPreview, { backgroundColor: colorHex(form.color) }, shadow]}>
-            <AppText variant="tiny" color="rgba(25,24,19,0.62)">
-              {fmtTime12(form.time)}
-            </AppText>
-            <AppText variant="bodyStrong" color={ON_CARD} numberOfLines={1}>
-              {form.title.trim() || 'Task preview'}
-            </AppText>
+          <View
+            style={[
+              styles.colorPreview,
+              { backgroundColor: t.surface, borderColor: t.ink },
+            ]}>
+            <View style={[styles.previewRail, { backgroundColor: colorHex(form.color) }]} />
+            <View style={styles.previewBody}>
+              <AppText variant="micro" color={t.ink3} uppercase>
+                Preview / {fmtTime12(form.time)}
+              </AppText>
+              <AppText variant="bodyStrong" color={t.ink} numberOfLines={1}>
+                {form.title.trim() || 'Task preview'}
+              </AppText>
+            </View>
           </View>
 
           <AppText variant="label" color={t.ink3} uppercase style={styles.label}>
@@ -336,13 +351,13 @@ export default function TaskEditorScreen() {
                   style={[
                     styles.remind,
                     {
-                      backgroundColor: active ? t.ink : t.surface,
+                      backgroundColor: active ? t.accent : t.surface,
                       borderColor: active ? t.ink : t.lineStrong,
                     },
                   ]}>
                   <AppText
                     variant="tiny"
-                    color={active ? t.bg : t.ink2}
+                    color={active ? t.onAccent : t.ink2}
                     style={{ fontFamily: FONTS.semi }}>
                     {REMIND_LABEL[minutes] || `${minutes} min`}
                   </AppText>
@@ -389,32 +404,40 @@ const styles = StyleSheet.create({
     flexDirection: 'row',
     alignItems: 'center',
     justifyContent: 'space-between',
-    paddingHorizontal: 18,
+    paddingHorizontal: 14,
     paddingVertical: 10,
+    borderBottomWidth: 1,
     gap: 12,
   },
-  close: { width: 36, height: 36, alignItems: 'flex-start', justifyContent: 'center' },
-  save: {
-    minWidth: 62,
+  close: {
+    width: 34,
+    height: 34,
+    borderWidth: 1,
     alignItems: 'center',
-    paddingHorizontal: 18,
-    paddingVertical: 8,
-    borderRadius: RADIUS.pill,
+    justifyContent: 'center',
   },
-  content: { paddingHorizontal: 22, paddingTop: 6, paddingBottom: 40 },
+  save: {
+    minWidth: 64,
+    alignItems: 'center',
+    paddingHorizontal: 16,
+    paddingVertical: 8,
+    borderRadius: 0,
+    borderWidth: 1,
+  },
+  content: { paddingHorizontal: 18, paddingTop: 14, paddingBottom: 40 },
   twoCols: { flexDirection: 'row', gap: 10 },
   pickerBox: {
     flex: 1,
-    borderWidth: 1.5,
-    borderRadius: 14,
-    paddingHorizontal: 13,
+    borderWidth: 1,
+    borderRadius: 0,
+    paddingHorizontal: 12,
     paddingVertical: 10,
     minHeight: 62,
     justifyContent: 'center',
   },
   pickerWrap: {
     borderWidth: 1,
-    borderRadius: RADIUS.md,
+    borderRadius: 0,
     padding: 10,
     marginTop: 10,
     alignItems: 'center',
@@ -426,38 +449,41 @@ const styles = StyleSheet.create({
     flexDirection: 'row',
     alignItems: 'center',
     gap: 6,
-    borderWidth: 1.5,
-    borderRadius: RADIUS.pill,
-    paddingHorizontal: 14,
+    borderWidth: 1,
+    borderRadius: 0,
+    paddingHorizontal: 13,
     paddingVertical: 8,
   },
-  dot: { width: 6, height: 6, borderRadius: 3 },
+  dot: { width: 6, height: 6, borderRadius: 0 },
   swatches: { flexDirection: 'row', flexWrap: 'wrap', gap: 8 },
   swatchWrap: {
-    width: 42,
-    height: 42,
-    borderRadius: 13,
-    borderWidth: 2.5,
+    width: 38,
+    height: 38,
+    borderRadius: 0,
+    borderWidth: 1,
     alignItems: 'center',
     justifyContent: 'center',
   },
   swatch: {
-    width: 33,
-    height: 33,
-    borderRadius: 10,
+    width: 30,
+    height: 30,
+    borderRadius: 0,
     alignItems: 'center',
     justifyContent: 'center',
   },
   colorPreview: {
     marginTop: 12,
-    borderRadius: RADIUS.md,
-    padding: 14,
-    gap: 3,
+    borderRadius: 0,
+    borderWidth: 1,
+    flexDirection: 'row',
+    overflow: 'hidden',
   },
+  previewRail: { width: 4 },
+  previewBody: { flex: 1, padding: 12, gap: 3 },
   remind: {
-    borderWidth: 1.5,
-    borderRadius: RADIUS.pill,
-    paddingHorizontal: 13,
+    borderWidth: 1,
+    borderRadius: 0,
+    paddingHorizontal: 12,
     paddingVertical: 7,
   },
   repeatRow: {

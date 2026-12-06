@@ -11,7 +11,7 @@ import { SearchBar } from '@/components/ui/SearchBar';
 import { AppText } from '@/components/ui/Text';
 import { useTheme } from '@/hooks/useTheme';
 import { fmtDateShort, todayStr } from '@/lib/datetime';
-import { FONTS, RADIUS, shadow } from '@/lib/theme';
+import { FONTS } from '@/lib/theme';
 import type { Note } from '@/lib/types';
 import { useStore } from '@/store/useStore';
 
@@ -77,7 +77,7 @@ export default function NotesScreen() {
             }
           />
         ) : (
-          shown.map((note) => (
+          shown.map((note, index) => (
             <Pressable
               key={note.id}
               accessibilityRole="button"
@@ -86,27 +86,32 @@ export default function NotesScreen() {
                 styles.card,
                 {
                   backgroundColor: t.surface,
-                  borderColor: t.line,
+                  borderColor: t.ink,
                   opacity: pressed ? 0.78 : 1,
                 },
-                shadow,
               ]}>
-              <View style={styles.cardTop}>
+              <View style={[styles.cardRail, { backgroundColor: t.accent }]} />
+              <View style={styles.cardBody}>
+                <View style={styles.cardTop}>
+                  <AppText variant="micro" color={t.ink3} uppercase>
+                    Note / {String(index + 1).padStart(2, '0')}
+                  </AppText>
+                  <Icon name="arrow-up-right" size={14} color={t.ink3} />
+                </View>
                 <AppText variant="subtitle" numberOfLines={1} style={styles.title}>
                   {note.title}
                 </AppText>
-                <Icon name="arrow-up-right" size={14} color={t.ink3} />
+                <AppText
+                  variant="small"
+                  color={t.ink2}
+                  numberOfLines={4}
+                  style={styles.excerpt}>
+                  {note.content || '(empty)'}
+                </AppText>
+                <AppText variant="micro" color={t.ink3} uppercase style={styles.time}>
+                  edited {timeAgo(note.updatedAt)}
+                </AppText>
               </View>
-              <AppText
-                variant="small"
-                color={t.ink2}
-                numberOfLines={4}
-                style={styles.excerpt}>
-                {note.content || '(empty)'}
-              </AppText>
-              <AppText variant="tiny" color={t.ink3} style={styles.time}>
-                edited {timeAgo(note.updatedAt)}
-              </AppText>
             </Pressable>
           ))
         )}
@@ -127,13 +132,16 @@ const styles = StyleSheet.create({
     marginBottom: 4,
   },
   card: {
-    borderRadius: RADIUS.lg,
+    flexDirection: 'row',
+    borderRadius: 0,
     borderWidth: 1,
-    padding: 16,
-    marginBottom: 12,
+    marginBottom: 10,
+    overflow: 'hidden',
   },
-  cardTop: { flexDirection: 'row', alignItems: 'center', gap: 8 },
-  title: { flex: 1, fontSize: 16.5, lineHeight: 21 },
+  cardRail: { width: 4 },
+  cardBody: { flex: 1, padding: 14 },
+  cardTop: { flexDirection: 'row', alignItems: 'center', justifyContent: 'space-between', gap: 8 },
+  title: { fontSize: 16.5, lineHeight: 21, marginTop: 3 },
   excerpt: { marginTop: 6, lineHeight: 20 },
-  time: { marginTop: 10 },
+  time: { marginTop: 9 },
 });

@@ -1,7 +1,7 @@
 import { StyleSheet, TextInput, View } from 'react-native';
 
 import { useTheme } from '@/hooks/useTheme';
-import { FONTS, RADIUS } from '@/lib/theme';
+import { FONTS } from '@/lib/theme';
 
 import { Icon } from './Icon';
 
@@ -17,7 +17,7 @@ export function SearchBar({
   const t = useTheme();
   return (
     <View style={[styles.wrap, { backgroundColor: t.surface, borderColor: t.lineStrong }]}>
-      <Icon name="search" size={15} color={t.ink3} />
+      <Icon name="search" size={15} color={t.ink2} />
       <TextInput
         value={value}
         onChangeText={onChangeText}
@@ -37,13 +37,13 @@ const styles = StyleSheet.create({
     alignItems: 'center',
     gap: 8,
     borderWidth: 1,
-    borderRadius: RADIUS.pill,
-    paddingHorizontal: 15,
+    borderRadius: 0,
+    paddingHorizontal: 12,
     marginTop: 8,
   },
   input: {
     flex: 1,
-    minHeight: 42,
+    minHeight: 44,
     fontSize: 13.5,
     fontFamily: FONTS.regular,
     paddingVertical: 8,

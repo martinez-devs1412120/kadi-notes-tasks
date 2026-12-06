@@ -55,9 +55,11 @@ export default function TasksScreen() {
           <AppText variant="title" style={{ fontFamily: FONTS.extra }}>
             Tasks
           </AppText>
-          <AppText variant="small" color={t.ink3}>
-            {list.length} shown
-          </AppText>
+          <View style={[styles.countTag, { borderColor: t.line }]}>
+            <AppText variant="micro" color={t.ink2} uppercase>
+              {list.length} shown
+            </AppText>
+          </View>
         </View>
 
         <ScrollView
@@ -110,9 +112,14 @@ const styles = StyleSheet.create({
   root: { flex: 1 },
   head: {
     flexDirection: 'row',
-    alignItems: 'baseline',
+    alignItems: 'center',
     justifyContent: 'space-between',
     marginTop: 2,
   },
-  filters: { gap: 7, paddingVertical: 14, paddingRight: 6 },
+  countTag: {
+    borderWidth: 1,
+    paddingHorizontal: 8,
+    paddingVertical: 4,
+  },
+  filters: { gap: 6, paddingVertical: 13, paddingRight: 6 },
 });

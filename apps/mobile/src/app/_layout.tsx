@@ -5,11 +5,10 @@ import { Inter_700Bold } from '@expo-google-fonts/inter/700Bold';
 import { Inter_800ExtraBold } from '@expo-google-fonts/inter/800ExtraBold';
 import { Inter_900Black } from '@expo-google-fonts/inter/900Black';
 import { useFonts } from 'expo-font';
-import { DarkTheme, DefaultTheme, Stack, ThemeProvider } from 'expo-router';
+import { DefaultTheme, Stack, ThemeProvider } from 'expo-router';
 import * as SplashScreen from 'expo-splash-screen';
 import { StatusBar } from 'expo-status-bar';
 import { useEffect } from 'react';
-import { useColorScheme } from 'react-native';
 
 import { ToastHost } from '@/components/ToastHost';
 import { useHydrated } from '@/hooks/useHydrated';
@@ -62,7 +61,7 @@ function Shell() {
 
   return (
     <>
-      <StatusBar style={t.mode === 'dark' ? 'light' : 'dark'} />
+      <StatusBar style="dark" />
       <Stack
         screenOptions={{
           headerShown: false,
@@ -86,18 +85,15 @@ function Shell() {
 }
 
 export default function RootLayout() {
-  const scheme = useColorScheme();
-  const dark = scheme === 'dark';
-  const base = dark ? DarkTheme : DefaultTheme;
   const navigationTheme = {
-    ...base,
+    ...DefaultTheme,
     colors: {
-      ...base.colors,
-      background: dark ? '#121212' : '#f3efe7',
-      card: dark ? '#121212' : '#f3efe7',
-      text: dark ? '#f2f0e9' : '#191813',
-      border: dark ? '#2b2b2e' : '#e3decf',
-      primary: '#d7f35a',
+      ...DefaultTheme.colors,
+      background: '#DFDAD6',
+      card: '#DFDAD6',
+      text: '#171718',
+      border: '#C6C0B5',
+      primary: '#E0863B',
     },
   };
 

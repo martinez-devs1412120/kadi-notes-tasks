@@ -2,7 +2,7 @@ import type { TextInputProps } from 'react-native';
 import { StyleSheet, TextInput, View } from 'react-native';
 
 import { useTheme } from '@/hooks/useTheme';
-import { FONTS, RADIUS } from '@/lib/theme';
+import { FONTS } from '@/lib/theme';
 
 import { AppText } from './Text';
 
@@ -15,7 +15,7 @@ export function Field({ label, hint, style, multiline, ...rest }: Props) {
   const t = useTheme();
   return (
     <View style={styles.field}>
-      <AppText variant="label" color={t.ink3} uppercase>
+      <AppText variant="label" color={t.ink2} uppercase>
         {label}
       </AppText>
       <TextInput
@@ -47,14 +47,13 @@ const styles = StyleSheet.create({
   field: { marginBottom: 15 },
   input: {
     marginTop: 6,
-    borderWidth: 1.5,
-    borderRadius: 14,
-    paddingHorizontal: 13,
+    borderWidth: 1,
+    borderRadius: 0,
+    paddingHorizontal: 12,
     paddingVertical: 11,
     fontSize: 14,
     fontFamily: FONTS.regular,
     lineHeight: 20,
   },
   hint: { marginTop: 5 },
-  radius: { borderRadius: RADIUS.sm },
 });

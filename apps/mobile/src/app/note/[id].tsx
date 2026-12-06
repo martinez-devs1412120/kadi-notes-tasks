@@ -16,7 +16,7 @@ import { Field } from '@/components/ui/Field';
 import { Icon } from '@/components/ui/Icon';
 import { AppText } from '@/components/ui/Text';
 import { useTheme } from '@/hooks/useTheme';
-import { FONTS, RADIUS } from '@/lib/theme';
+import { FONTS } from '@/lib/theme';
 import { uid } from '@/lib/uid';
 import { useStore } from '@/store/useStore';
 
@@ -79,13 +79,17 @@ export default function NoteEditorScreen() {
       <KeyboardAvoidingView
         style={styles.fill}
         behavior={Platform.OS === 'ios' ? 'padding' : undefined}>
-        <View style={styles.topBar}>
+        <View
+          style={[
+            styles.topBar,
+            { backgroundColor: t.surface, borderBottomColor: t.ink },
+          ]}>
           <Pressable
             accessibilityRole="button"
             accessibilityLabel="Close"
             hitSlop={10}
             onPress={() => router.back()}
-            style={styles.close}>
+            style={[styles.close, { borderColor: t.line }]}>
             <Icon name="chevron-down" size={22} color={t.ink2} />
           </Pressable>
           <AppText variant="bodyStrong">{isNew ? 'New note' : 'Edit note'}</AppText>
@@ -95,9 +99,13 @@ export default function NoteEditorScreen() {
             onPress={save}
             style={({ pressed }) => [
               styles.save,
-              { backgroundColor: t.accent, opacity: pressed ? 0.8 : 1 },
+              { backgroundColor: t.accent, borderColor: t.ink, opacity: pressed ? 0.8 : 1 },
             ]}>
-            <AppText variant="tiny" color={t.onAccent} style={{ fontFamily: FONTS.bold }}>
+            <AppText
+              variant="micro"
+              color={t.onAccent}
+              uppercase
+              style={{ fontFamily: FONTS.mono, fontSize: 10 }}>
               Save
             </AppText>
           </Pressable>
@@ -148,19 +156,27 @@ const styles = StyleSheet.create({
     flexDirection: 'row',
     alignItems: 'center',
     justifyContent: 'space-between',
-    paddingHorizontal: 18,
+    paddingHorizontal: 14,
     paddingVertical: 10,
+    borderBottomWidth: 1,
     gap: 12,
   },
-  close: { width: 36, height: 36, alignItems: 'flex-start', justifyContent: 'center' },
-  save: {
-    minWidth: 62,
+  close: {
+    width: 34,
+    height: 34,
+    borderWidth: 1,
     alignItems: 'center',
-    paddingHorizontal: 18,
-    paddingVertical: 8,
-    borderRadius: RADIUS.pill,
+    justifyContent: 'center',
   },
-  content: { paddingHorizontal: 22, paddingTop: 6, paddingBottom: 40 },
+  save: {
+    minWidth: 64,
+    alignItems: 'center',
+    paddingHorizontal: 16,
+    paddingVertical: 8,
+    borderRadius: 0,
+    borderWidth: 1,
+  },
+  content: { paddingHorizontal: 18, paddingTop: 14, paddingBottom: 40 },
   body: { minHeight: 260, textAlignVertical: 'top' },
   hint: { textAlign: 'right' },
   missing: {

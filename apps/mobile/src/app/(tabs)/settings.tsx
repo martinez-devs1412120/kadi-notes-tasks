@@ -23,7 +23,7 @@ import {
   type PermissionState,
 } from '@/lib/notifications';
 import { todayStr } from '@/lib/datetime';
-import { FONTS, RADIUS } from '@/lib/theme';
+import { FONTS } from '@/lib/theme';
 import { useStore } from '@/store/useStore';
 
 export default function SettingsScreen() {
@@ -218,14 +218,33 @@ export default function SettingsScreen() {
   return (
     <Screen>
       <BrandHeader />
-      <AppText variant="title" style={{ fontFamily: FONTS.extra }}>
-        Settings
-      </AppText>
+      <View style={styles.pageHead}>
+        <View>
+          <AppText variant="micro" color={t.ink3} uppercase>
+            Preferences / device
+          </AppText>
+          <AppText variant="title" style={{ fontFamily: FONTS.extra }}>
+            Settings
+          </AppText>
+        </View>
+        <View style={[styles.deviceTag, { borderColor: t.line }]}>
+          <AppText variant="micro" color={t.ink2} uppercase>
+            Local
+          </AppText>
+        </View>
+      </View>
 
       <SectionLabel>Notifications</SectionLabel>
       <Panel>
         <View style={styles.row}>
-          <View style={[styles.iconTile, { backgroundColor: permission?.granted ? t.accent : t.surface2 }]}>
+          <View
+            style={[
+              styles.iconTile,
+              {
+                backgroundColor: permission?.granted ? t.accent : t.surface2,
+                borderColor: permission?.granted ? t.ink : t.line,
+              },
+            ]}>
             <Icon
               name={permission?.granted ? 'bell' : 'bell-off'}
               size={17}
@@ -258,7 +277,7 @@ export default function SettingsScreen() {
         </View>
 
         {Platform.OS === 'android' && permission && !permission.exactAlarms ? (
-          <View style={[styles.warnBox, { backgroundColor: t.warnTint }]}>
+          <View style={[styles.warnBox, { backgroundColor: t.warnTint, borderColor: t.warn }]}>
             <AppText variant="tiny" color={t.warn}>
               Exact alarms are not allowed, so reminders can arrive a few minutes late.
             </AppText>
@@ -289,7 +308,7 @@ export default function SettingsScreen() {
       <SectionLabel>Data</SectionLabel>
       <Panel>
         <View style={styles.row}>
-          <View style={[styles.iconTile, { backgroundColor: t.accent }]}>
+          <View style={[styles.iconTile, { backgroundColor: t.accent, borderColor: t.ink }]}>
             <Icon name="smartphone" size={17} color={t.onAccent} />
           </View>
           <View style={styles.rowText}>
@@ -341,7 +360,7 @@ function InfoRow({ label, value, last }: { label: string; value: string; last?: 
   const t = useTheme();
   return (
     <View style={[styles.infoRow, !last && { borderBottomWidth: 1, borderBottomColor: t.line }]}>
-      <AppText variant="small" color={t.ink3}>
+      <AppText variant="micro" color={t.ink3} uppercase>
         {label}
       </AppText>
       <AppText variant="small" color={t.ink2} style={{ maxWidth: '68%', textAlign: 'right' }}>
@@ -352,18 +371,32 @@ function InfoRow({ label, value, last }: { label: string; value: string; last?: 
 }
 
 const styles = StyleSheet.create({
+  pageHead: {
+    flexDirection: 'row',
+    alignItems: 'flex-end',
+    justifyContent: 'space-between',
+    gap: 10,
+    marginBottom: 2,
+  },
+  deviceTag: {
+    borderWidth: 1,
+    paddingHorizontal: 8,
+    paddingVertical: 4,
+    marginBottom: 3,
+  },
   row: { flexDirection: 'row', alignItems: 'center', gap: 12 },
   rowText: { flex: 1 },
   iconTile: {
     width: 38,
     height: 38,
-    borderRadius: RADIUS.sm,
+    borderRadius: 0,
+    borderWidth: 1,
     alignItems: 'center',
     justifyContent: 'center',
   },
   buttonRow: { flexDirection: 'row', flexWrap: 'wrap', gap: 8, marginTop: 14 },
   divider: { height: 1, marginVertical: 12 },
-  warnBox: { borderRadius: RADIUS.sm, padding: 10, gap: 8, marginTop: 12 },
+  warnBox: { borderRadius: 0, borderWidth: 1, padding: 10, gap: 8, marginTop: 12 },
   infoRow: {
     flexDirection: 'row',
     alignItems: 'center',

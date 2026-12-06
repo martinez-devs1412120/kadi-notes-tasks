@@ -3,6 +3,7 @@ import { Platform } from 'react-native';
 export interface Theme {
   mode: 'light' | 'dark';
   bg: string;
+  bgSoft: string;
   surface: string;
   surface2: string;
   ink: string;
@@ -12,6 +13,8 @@ export interface Theme {
   lineStrong: string;
   accent: string;
   onAccent: string;
+  pop: string;
+  brown: string;
   btnBg: string;
   btnFg: string;
   panel: string;
@@ -24,52 +27,75 @@ export interface Theme {
   overlay: string;
 }
 
+/**
+ * ColrShade palette. The mobile app is intentionally light-only so the
+ * warm gray / cream / orange identity stays consistent on every device.
+ */
+const palette = {
+  bg: '#DFDAD6',
+  bgSoft: '#D2CDC7',
+  surface: '#EDEAE4',
+  surface2: '#CFC9BE',
+  ink: '#171718',
+  muted: '#5E5B54',
+  primary: '#E0863B',
+  onPrimary: '#1D1206',
+  accent: '#8E6946',
+  pop: '#E0A36B',
+} as const;
+
 export const themes: Record<'light' | 'dark', Theme> = {
   light: {
     mode: 'light',
-    bg: '#f3efe7',
-    surface: '#fbf9f3',
-    surface2: '#e9e4d8',
-    ink: '#191813',
-    ink2: '#55523f',
-    ink3: '#8f8a76',
-    line: '#e3decf',
-    lineStrong: '#cfc9b4',
-    accent: '#d7f35a',
-    onAccent: '#191813',
-    btnBg: '#191813',
-    btnFg: '#f6f4ec',
-    panel: '#1e1c18',
-    panelInk: '#f2efe4',
-    panelMuted: 'rgba(242, 239, 228, 0.6)',
-    danger: '#c0392b',
-    dangerTint: '#f4d2cc',
-    warn: '#9c7a1e',
-    warnTint: '#f2e3bb',
-    overlay: 'rgba(25, 24, 19, 0.38)',
+    bg: palette.bg,
+    bgSoft: palette.bgSoft,
+    surface: palette.surface,
+    surface2: palette.surface2,
+    ink: palette.ink,
+    ink2: palette.muted,
+    ink3: '#837E75',
+    line: '#C6C0B5',
+    lineStrong: palette.ink,
+    accent: palette.primary,
+    onAccent: palette.onPrimary,
+    pop: palette.pop,
+    brown: palette.accent,
+    btnBg: palette.primary,
+    btnFg: palette.onPrimary,
+    panel: palette.ink,
+    panelInk: palette.surface,
+    panelMuted: 'rgba(237, 234, 228, 0.62)',
+    danger: '#A4472F',
+    dangerTint: '#E3C8BF',
+    warn: palette.accent,
+    warnTint: '#E4D4C2',
+    overlay: 'rgba(23, 23, 24, 0.42)',
   },
   dark: {
     mode: 'dark',
-    bg: '#121212',
-    surface: '#1d1d1f',
-    surface2: '#2a2a2d',
-    ink: '#f2f0e9',
-    ink2: '#b3b0a5',
-    ink3: '#807d72',
-    line: '#2b2b2e',
-    lineStrong: '#3d3c40',
-    accent: '#d7f35a',
-    onAccent: '#191813',
-    btnBg: '#f2f0e9',
-    btnFg: '#121212',
-    panel: '#1d1d1f',
-    panelInk: '#f2f0e9',
-    panelMuted: 'rgba(242, 240, 233, 0.55)',
-    danger: '#e0705f',
-    dangerTint: 'rgba(224, 112, 95, 0.14)',
-    warn: '#c9a552',
-    warnTint: 'rgba(201, 165, 82, 0.15)',
-    overlay: 'rgba(0, 0, 0, 0.55)',
+    bg: palette.bg,
+    bgSoft: palette.bgSoft,
+    surface: palette.surface,
+    surface2: palette.surface2,
+    ink: palette.ink,
+    ink2: palette.muted,
+    ink3: '#837E75',
+    line: '#C6C0B5',
+    lineStrong: palette.ink,
+    accent: palette.primary,
+    onAccent: palette.onPrimary,
+    pop: palette.pop,
+    brown: palette.accent,
+    btnBg: palette.primary,
+    btnFg: palette.onPrimary,
+    panel: palette.ink,
+    panelInk: palette.surface,
+    panelMuted: 'rgba(237, 234, 228, 0.62)',
+    danger: '#A4472F',
+    dangerTint: '#E3C8BF',
+    warn: palette.accent,
+    warnTint: '#E4D4C2',
+    overlay: 'rgba(23, 23, 24, 0.42)',
   },
 };
 
@@ -82,11 +108,12 @@ export const SPACING = {
   xxl: 32,
 } as const;
 
+/** Sharp rail geometry: no rounded corners anywhere in the chrome. */
 export const RADIUS = {
-  sm: 12,
-  md: 18,
-  lg: 22,
-  pill: 999,
+  sm: 0,
+  md: 0,
+  lg: 0,
+  pill: 0,
 } as const;
 
 export const FONTS = {
@@ -96,24 +123,10 @@ export const FONTS = {
   bold: 'Inter_700Bold',
   extra: 'Inter_800ExtraBold',
   black: 'Inter_900Black',
+  mono: Platform.OS === 'ios' ? 'Menlo' : 'monospace',
 } as const;
 
-export const shadow = Platform.select({
-  ios: {
-    shadowColor: '#1e1a10',
-    shadowOpacity: 0.1,
-    shadowRadius: 14,
-    shadowOffset: { width: 0, height: 5 },
-  },
-  default: { elevation: 3 },
-}) as object;
+/** Flat surfaces with hairline borders instead of soft cards and shadows. */
+export const shadow = { elevation: 0 } as object;
 
-export const shadowLg = Platform.select({
-  ios: {
-    shadowColor: '#1e1a10',
-    shadowOpacity: 0.18,
-    shadowRadius: 28,
-    shadowOffset: { width: 0, height: 12 },
-  },
-  default: { elevation: 8 },
-}) as object;
+export const shadowLg = { elevation: 0 } as object;

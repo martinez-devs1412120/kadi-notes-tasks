@@ -22,26 +22,26 @@ const variants: Record<
   { fontFamily: string; fontSize: number; letterSpacing?: number; lineHeight?: number; tabular?: boolean }
 > = {
   hero: { fontFamily: FONTS.extra, fontSize: 26, letterSpacing: -0.6, lineHeight: 31 },
-  number: { fontFamily: FONTS.extra, fontSize: 58, letterSpacing: -2.4, lineHeight: 58, tabular: true },
-  title: { fontFamily: FONTS.bold, fontSize: 24, letterSpacing: -0.5, lineHeight: 29 },
+  number: { fontFamily: FONTS.black, fontSize: 60, letterSpacing: -2.4, lineHeight: 60, tabular: true },
+  title: { fontFamily: FONTS.black, fontSize: 27, letterSpacing: -0.7, lineHeight: 31 },
   subtitle: { fontFamily: FONTS.bold, fontSize: 18, letterSpacing: -0.3, lineHeight: 23 },
   body: { fontFamily: FONTS.regular, fontSize: 14, lineHeight: 21 },
   bodyStrong: { fontFamily: FONTS.semi, fontSize: 14, lineHeight: 21 },
   small: { fontFamily: FONTS.regular, fontSize: 12.5, lineHeight: 18 },
   tiny: { fontFamily: FONTS.medium, fontSize: 11, lineHeight: 15 },
   label: {
-    fontFamily: FONTS.bold,
-    fontSize: 10.5,
-    letterSpacing: 1,
+    fontFamily: FONTS.mono,
+    fontSize: 10,
+    letterSpacing: 1.2,
     lineHeight: 14,
   },
   micro: {
-    fontFamily: FONTS.bold,
+    fontFamily: FONTS.mono,
     fontSize: 9.5,
-    letterSpacing: 0.8,
+    letterSpacing: 1,
     lineHeight: 13,
   },
-  time: { fontFamily: FONTS.bold, fontSize: 12.5, lineHeight: 17, tabular: true },
+  time: { fontFamily: FONTS.mono, fontSize: 12, lineHeight: 17, tabular: true },
 };
 
 interface Props extends TextProps {

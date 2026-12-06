@@ -3,6 +3,7 @@ import { ScrollView, StyleSheet, View, type StyleProp, type ViewStyle } from 're
 import { SafeAreaView } from 'react-native-safe-area-context';
 
 import { useTheme } from '@/hooks/useTheme';
+import { FONTS } from '@/lib/theme';
 
 import { AppText } from './Text';
 
@@ -35,17 +36,17 @@ export function Screen({
 export function BrandHeader({ subtitle, right }: { subtitle?: string; right?: ReactNode }) {
   const t = useTheme();
   return (
-    <View style={styles.header}>
+    <View style={[styles.header, { borderBottomColor: t.line }]}>
       <View style={styles.brand}>
-        <View style={[styles.brandMark, { backgroundColor: t.accent }]}>
+        <View style={[styles.brandMark, { backgroundColor: t.accent, borderColor: t.ink }]}>
           <View style={[styles.brandCheck, { borderColor: t.onAccent }]} />
         </View>
         <View>
-          <AppText variant="subtitle" style={styles.brandName}>
+          <AppText variant="subtitle" style={[styles.brandName, { color: t.ink }]}>
             Kadi
           </AppText>
           {subtitle ? (
-            <AppText variant="tiny" color={t.ink3}>
+            <AppText variant="micro" color={t.ink3} uppercase>
               {subtitle}
             </AppText>
           ) : null}
@@ -58,20 +59,23 @@ export function BrandHeader({ subtitle, right }: { subtitle?: string; right?: Re
 
 const styles = StyleSheet.create({
   safe: { flex: 1 },
-  content: { paddingHorizontal: 22, paddingTop: 6, paddingBottom: 120 },
+  content: { paddingHorizontal: 18, paddingTop: 8, paddingBottom: 128 },
   fill: { flex: 1 },
   header: {
     flexDirection: 'row',
     alignItems: 'center',
     justifyContent: 'space-between',
     gap: 12,
-    paddingBottom: 12,
+    paddingBottom: 14,
+    marginBottom: 14,
+    borderBottomWidth: 1,
   },
   brand: { flexDirection: 'row', alignItems: 'center', gap: 10 },
   brandMark: {
     width: 30,
     height: 30,
-    borderRadius: 10,
+    borderRadius: 0,
+    borderWidth: 1,
     alignItems: 'center',
     justifyContent: 'center',
   },
@@ -84,5 +88,11 @@ const styles = StyleSheet.create({
     marginTop: -2,
     marginLeft: 1,
   },
-  brandName: { letterSpacing: -0.3 },
+  brandName: {
+    fontFamily: FONTS.black,
+    fontSize: 18,
+    lineHeight: 21,
+    letterSpacing: 2.6,
+    textTransform: 'uppercase',
+  },
 });

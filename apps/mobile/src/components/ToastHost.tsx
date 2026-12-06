@@ -4,7 +4,7 @@ import { useSafeAreaInsets } from 'react-native-safe-area-context';
 
 import { useTheme } from '@/hooks/useTheme';
 import { isInstanceDone } from '@/lib/tasks';
-import { FONTS, RADIUS, shadowLg } from '@/lib/theme';
+import { FONTS } from '@/lib/theme';
 import type { Toast } from '@/lib/types';
 import { useStore } from '@/store/useStore';
 import { useToasts } from '@/store/useToasts';
@@ -49,7 +49,16 @@ function ToastCard({ toast }: { toast: Toast }) {
   }, [dismiss, toast.id]);
 
   return (
-    <View style={[styles.card, { backgroundColor: t.panel, borderColor: t.lineStrong }, shadowLg]}>
+    <View
+      style={[
+        styles.card,
+        {
+          backgroundColor: t.panel,
+          borderColor: t.ink,
+          borderTopWidth: 3,
+          borderTopColor: t.accent,
+        },
+      ]}>
       <View style={styles.top}>
         <View style={styles.labelRow}>
           <Icon name={toast.stage === 'snooze' ? 'clock' : 'bell'} size={12} color={t.accent} />
@@ -122,7 +131,7 @@ const styles = StyleSheet.create({
     zIndex: 100,
   },
   card: {
-    borderRadius: RADIUS.lg,
+    borderRadius: 0,
     borderWidth: 1,
     padding: 14,
     gap: 4,
@@ -140,7 +149,7 @@ const styles = StyleSheet.create({
     flexDirection: 'row',
     alignItems: 'center',
     gap: 6,
-    borderRadius: RADIUS.pill,
+    borderRadius: 0,
     borderWidth: 1,
     borderColor: 'transparent',
     paddingHorizontal: 13,

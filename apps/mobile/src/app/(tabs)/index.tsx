@@ -3,14 +3,13 @@ import { useCallback, useState } from 'react';
 import { Alert, Linking, Pressable, StyleSheet, View } from 'react-native';
 
 import { TaskRow } from '@/components/TaskRow';
+import { Chip } from '@/components/ui/Chip';
+import { EmptyState } from '@/components/ui/EmptyState';
 import { Fab } from '@/components/ui/Fab';
 import { Icon } from '@/components/ui/Icon';
-import { IconButton } from '@/components/ui/IconButton';
-import { ProgressRing } from '@/components/ui/ProgressRing';
-import { EmptyState } from '@/components/ui/EmptyState';
-import { BrandHeader, Screen } from '@/components/ui/Screen';
 import { SectionLabel } from '@/components/ui/Panel';
-import { Chip } from '@/components/ui/Chip';
+import { ProgressRing } from '@/components/ui/ProgressRing';
+import { BrandHeader, Screen } from '@/components/ui/Screen';
 import { AppText } from '@/components/ui/Text';
 import { useNow } from '@/hooks/useNow';
 import { useTheme } from '@/hooks/useTheme';
@@ -22,7 +21,7 @@ import {
   type PermissionState,
 } from '@/lib/notifications';
 import { countOverdue, instancesOn, isInstanceDone } from '@/lib/tasks';
-import { FONTS, RADIUS, shadow } from '@/lib/theme';
+import { FONTS } from '@/lib/theme';
 import type { DayInstance, Task } from '@/lib/types';
 import { useStore } from '@/store/useStore';
 
@@ -109,48 +108,75 @@ export default function TodayScreen() {
   return (
     <View style={styles.root}>
       <Screen>
-        <BrandHeader
-          subtitle={now.toLocaleDateString('en-US', { month: 'short', day: 'numeric', year: 'numeric' })}
-          right={
-            <IconButton
-              name="sliders"
-              label="Settings"
-              onPress={() => router.push('/settings')}
-            />
-          }
-        />
+        <BrandHeader />
 
-        <View style={[styles.hero, { backgroundColor: t.panel }]}>
-          <View style={styles.heroLeft}>
-            <AppText variant="bodyStrong" color={t.panelMuted}>
-              {greeting(now)}
+        <View
+          style={[
+            styles.hero,
+            {
+              backgroundColor: t.panel,
+              borderColor: t.ink,
+              borderTopColor: t.accent,
+            },
+          ]}>
+          <View style={styles.heroTop}>
+            <AppText variant="micro" color={t.panelMuted} uppercase>
+              Local dashboard
             </AppText>
-            <View style={styles.heroDate}>
-              <AppText
-                variant="number"
-                color={t.panelInk}
-                style={{ fontSize: 58, lineHeight: 60 }}>
-                {now.getDate()}
+            <AppText variant="micro" color={t.accent} uppercase>
+              {weekday.slice(0, 3)} · {month}
+            </AppText>
+          </View>
+
+          <View style={styles.heroMain}>
+            <View style={styles.heroLeft}>
+              <AppText variant="small" color={t.panelMuted}>
+                {greeting(now)}
               </AppText>
-              <AppText
-                color={t.accent}
-                style={styles.heroMonth}>
-                {month}
+              <View style={styles.heroDate}>
+                <AppText
+                  variant="number"
+                  color={t.panelInk}
+                  style={{ fontSize: 56, lineHeight: 58 }}>
+                  {now.getDate()}
+                </AppText>
+                <AppText color={t.accent} style={styles.heroMonth}>
+                  {month}
+                </AppText>
+              </View>
+              <AppText variant="tiny" color={t.panelMuted}>
+                {doneCount} of {inst.length} completed
               </AppText>
             </View>
-            <View style={styles.heroSub}>
-              <AppText variant="small" color={t.accent} style={{ fontFamily: FONTS.bold }}>
-                {doneCount} of {inst.length}
+            <ProgressRing pct={pct} accent={t.accent} ink={t.panelInk} />
+          </View>
+
+          <View style={[styles.heroFoot, { borderTopColor: 'rgba(237, 234, 228, 0.22)' }]}>
+            <View style={styles.mini}>
+              <AppText variant="subtitle" color={t.panelInk}>
+                {doneCount}
               </AppText>
-              <AppText variant="small" color={t.panelMuted}>
-                {' done · '}
-                {weekday}
+              <AppText variant="micro" color={t.panelMuted} uppercase>
+                Done
+              </AppText>
+            </View>
+            <View style={[styles.mini, styles.miniDivider, { borderLeftColor: 'rgba(237, 234, 228, 0.22)' }]}>
+              <AppText variant="subtitle" color={t.panelInk}>
+                {Math.max(0, inst.length - doneCount)}
+              </AppText>
+              <AppText variant="micro" color={t.panelMuted} uppercase>
+                Open
+              </AppText>
+            </View>
+            <View style={[styles.mini, styles.miniDivider, { borderLeftColor: 'rgba(237, 234, 228, 0.22)' }]}>
+              <AppText variant="subtitle" color={overdueTotal > 0 ? t.accent : t.panelInk}>
+                {overdueTotal}
+              </AppText>
+              <AppText variant="micro" color={t.panelMuted} uppercase>
+                Overdue
               </AppText>
             </View>
           </View>
-          {inst.length > 0 ? (
-            <ProgressRing pct={pct} accent={t.accent} ink={t.panelInk} />
-          ) : null}
         </View>
 
         <View style={styles.rangeRow}>
@@ -170,7 +196,11 @@ export default function TodayScreen() {
             onPress={() => void enableReminders()}
             style={({ pressed }) => [
               styles.reminderNotice,
-              { backgroundColor: t.warnTint, opacity: pressed ? 0.8 : 1 },
+              {
+                backgroundColor: t.warnTint,
+                borderColor: t.warn,
+                opacity: pressed ? 0.8 : 1,
+              },
             ]}>
             <Icon name="bell-off" size={15} color={t.warn} />
             <View style={{ flex: 1 }}>
@@ -191,7 +221,11 @@ export default function TodayScreen() {
             onPress={() => router.push('/tasks')}
             style={({ pressed }) => [
               styles.notice,
-              { backgroundColor: t.dangerTint, opacity: pressed ? 0.8 : 1 },
+              {
+                backgroundColor: t.dangerTint,
+                borderColor: t.danger,
+                opacity: pressed ? 0.8 : 1,
+              },
             ]}>
             <Icon name="alert-circle" size={15} color={t.danger} />
             <AppText variant="bodyStrong" color={t.danger}>
@@ -206,13 +240,16 @@ export default function TodayScreen() {
             onPress={() => openTask(upcoming.task)}
             style={({ pressed }) => [
               styles.next,
-              { backgroundColor: t.surface, borderColor: t.line, opacity: pressed ? 0.85 : 1 },
-              shadow,
+              {
+                backgroundColor: t.surface,
+                borderColor: t.ink,
+                opacity: pressed ? 0.85 : 1,
+              },
             ]}>
             <View style={[styles.nextBar, { backgroundColor: t.accent }]} />
             <View style={{ flex: 1 }}>
-              <AppText variant="label" color={t.ink3}>
-                NEXT UP
+              <AppText variant="label" color={t.ink2} uppercase>
+                Next up
               </AppText>
               <AppText variant="subtitle" numberOfLines={1} style={{ marginTop: 2 }}>
                 {upcoming.task.title}
@@ -264,32 +301,51 @@ export default function TodayScreen() {
 const styles = StyleSheet.create({
   root: { flex: 1 },
   hero: {
+    borderWidth: 1,
+    borderTopWidth: 3,
+    borderRadius: 0,
+    padding: 16,
+    marginTop: 2,
+  },
+  heroTop: {
     flexDirection: 'row',
     alignItems: 'center',
     justifyContent: 'space-between',
-    gap: 16,
-    padding: 22,
-    borderRadius: 22,
-    marginTop: 4,
+    gap: 8,
+    paddingBottom: 10,
+  },
+  heroMain: {
+    flexDirection: 'row',
+    alignItems: 'center',
+    justifyContent: 'space-between',
+    gap: 14,
   },
   heroLeft: { flex: 1 },
-  heroDate: { flexDirection: 'row', alignItems: 'baseline', gap: 10, marginTop: 6 },
+  heroDate: { flexDirection: 'row', alignItems: 'baseline', gap: 9, marginTop: 2 },
   heroMonth: {
     fontFamily: FONTS.extra,
-    fontSize: 17,
-    letterSpacing: 1.4,
+    fontSize: 16,
+    letterSpacing: 1.8,
     textTransform: 'uppercase',
   },
-  heroSub: { flexDirection: 'row', alignItems: 'center', marginTop: 5 },
+  heroFoot: {
+    flexDirection: 'row',
+    marginTop: 14,
+    paddingTop: 10,
+    borderTopWidth: 1,
+  },
+  mini: { flex: 1, gap: 1 },
+  miniDivider: { borderLeftWidth: 1, paddingLeft: 12 },
   rangeRow: { flexDirection: 'row', gap: 8, marginTop: 14 },
   notice: {
     flexDirection: 'row',
     alignItems: 'center',
     gap: 8,
     paddingVertical: 10,
-    paddingLeft: 6,
+    paddingLeft: 10,
     paddingRight: 14,
-    borderRadius: RADIUS.sm,
+    borderRadius: 0,
+    borderWidth: 1,
     marginTop: 14,
   },
   reminderNotice: {
@@ -298,7 +354,8 @@ const styles = StyleSheet.create({
     gap: 10,
     paddingVertical: 10,
     paddingHorizontal: 12,
-    borderRadius: RADIUS.sm,
+    borderRadius: 0,
+    borderWidth: 1,
     marginTop: 14,
   },
   next: {
@@ -306,12 +363,12 @@ const styles = StyleSheet.create({
     alignItems: 'center',
     gap: 12,
     marginTop: 14,
-    paddingVertical: 14,
-    paddingRight: 16,
+    paddingVertical: 13,
+    paddingRight: 14,
     paddingLeft: 0,
-    borderRadius: RADIUS.md,
+    borderRadius: 0,
     borderWidth: 1,
     overflow: 'hidden',
   },
-  nextBar: { width: 4, alignSelf: 'stretch', borderTopLeftRadius: 4, borderBottomLeftRadius: 4, marginRight: 4 },
+  nextBar: { width: 4, alignSelf: 'stretch', marginRight: 2 },
 });

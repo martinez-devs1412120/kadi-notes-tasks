@@ -33,14 +33,17 @@ export function SwitchRow({
       <View
         style={[
           styles.track,
-          { backgroundColor: value ? t.accent : t.lineStrong },
+          {
+            backgroundColor: value ? t.accent : t.surface2,
+            borderColor: t.ink,
+          },
         ]}>
         <View
           style={[
             styles.knob,
             {
-              left: value ? 20 : 3,
-              backgroundColor: value ? t.onAccent : t.surface,
+              left: value ? 21 : 3,
+              backgroundColor: value ? t.onAccent : t.ink,
             },
           ]}
         />
@@ -58,17 +61,18 @@ const styles = StyleSheet.create({
     paddingVertical: 10,
   },
   text: { flex: 1 },
-  track: { width: 42, height: 24, borderRadius: 12, justifyContent: 'center' },
+  track: {
+    width: 42,
+    height: 24,
+    borderRadius: 0,
+    borderWidth: 1,
+    justifyContent: 'center',
+  },
   knob: {
     position: 'absolute',
-    width: 18,
-    height: 18,
-    borderRadius: 9,
+    width: 16,
+    height: 16,
+    borderRadius: 0,
     top: 3,
-    shadowColor: '#000',
-    shadowOpacity: 0.2,
-    shadowRadius: 2,
-    shadowOffset: { width: 0, height: 1 },
-    elevation: 2,
   },
 });

@@ -12,7 +12,8 @@ GitHub Pages auto-deploys on every push to `main` (see
 ## Native Android & iOS app
 
 A native companion lives in [`apps/mobile`](./apps/mobile) — **Expo + React
-Native + TypeScript**, sharing the same data model, palette and screen structure:
+Native + TypeScript**, sharing the same data model and screen structure while
+using its own ColrShade rail design:
 
 - **OS-scheduled local reminders** that fire with the app closed, with
   **Done** and **Snooze 5m** notification actions.

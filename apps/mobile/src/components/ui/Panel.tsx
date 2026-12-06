@@ -2,7 +2,6 @@ import type { ReactNode } from 'react';
 import { StyleSheet, View, type StyleProp, type ViewStyle } from 'react-native';
 
 import { useTheme } from '@/hooks/useTheme';
-import { RADIUS, shadow } from '@/lib/theme';
 
 import { AppText } from './Text';
 
@@ -18,8 +17,7 @@ export function Panel({
     <View
       style={[
         styles.panel,
-        { backgroundColor: t.surface, borderColor: t.line },
-        shadow,
+        { backgroundColor: t.surface, borderColor: t.ink },
         style,
       ]}>
       {children}
@@ -31,18 +29,29 @@ export function SectionLabel({ children, style }: { children: ReactNode; style?:
   const t = useTheme();
   return (
     <View style={[styles.sectionLabel, style]}>
-      <AppText variant="label" color={t.ink3} uppercase>
+      <View style={[styles.tick, { backgroundColor: t.accent }]} />
+      <AppText variant="label" color={t.ink2} uppercase style={styles.label}>
         {children}
       </AppText>
+      <View style={[styles.rule, { backgroundColor: t.line }]} />
     </View>
   );
 }
 
 const styles = StyleSheet.create({
   panel: {
-    borderRadius: RADIUS.lg,
+    borderRadius: 0,
     borderWidth: 1,
-    padding: 16,
+    padding: 14,
   },
-  sectionLabel: { marginTop: 26, marginBottom: 10 },
+  sectionLabel: {
+    flexDirection: 'row',
+    alignItems: 'center',
+    gap: 8,
+    marginTop: 24,
+    marginBottom: 10,
+  },
+  tick: { width: 4, height: 12 },
+  label: { flexShrink: 0 },
+  rule: { flex: 1, height: 1 },
 });

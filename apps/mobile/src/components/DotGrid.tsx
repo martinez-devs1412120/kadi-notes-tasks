@@ -61,8 +61,8 @@ export function DotGrid({
                 : done === total
                   ? t.accent
                   : done > 0
-                    ? 'rgba(215, 243, 90, 0.48)'
-                    : 'rgba(192, 57, 43, 0.28)';
+                    ? t.pop
+                    : t.dangerTint;
             return (
               <Pressable
                 key={j}
@@ -72,7 +72,7 @@ export function DotGrid({
                 style={({ pressed }) => [
                   styles.cell,
                   { backgroundColor: bg },
-                  ds === today && { borderWidth: 1.5, borderColor: t.ink },
+                  ds === today && { borderWidth: 1, borderColor: t.ink },
                   pressed && { transform: [{ scale: 1.18 }] },
                 ]}
               />
@@ -87,6 +87,6 @@ export function DotGrid({
 const styles = StyleSheet.create({
   row: { gap: GAP, paddingVertical: 2 },
   col: { gap: GAP },
-  cell: { width: CELL, height: CELL, borderRadius: 4.5 },
+  cell: { width: CELL, height: CELL, borderRadius: 0 },
   future: { opacity: 0 },
 });

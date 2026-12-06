@@ -4,16 +4,18 @@ import { FONTS } from '@/lib/theme';
 
 export function ProgressRing({
   pct,
-  accent = '#d7f35a',
-  ink = '#f2efe4',
-  size = 60,
+  accent = '#E0863B',
+  ink = '#EDEAE4',
+  track = 'rgba(237, 234, 228, 0.2)',
+  size = 62,
 }: {
   pct: number;
   accent?: string;
   ink?: string;
+  track?: string;
   size?: number;
 }) {
-  const stroke = 6;
+  const stroke = 7;
   const radius = (size - stroke) / 2;
   const circumference = 2 * Math.PI * radius;
   const offset = circumference * (1 - Math.max(0, Math.min(100, pct)) / 100);
@@ -23,7 +25,7 @@ export function ProgressRing({
         cx={size / 2}
         cy={size / 2}
         r={radius}
-        stroke="rgba(255,255,255,0.18)"
+        stroke={track}
         strokeWidth={stroke}
         fill="none"
       />
@@ -33,7 +35,7 @@ export function ProgressRing({
         r={radius}
         stroke={accent}
         strokeWidth={stroke}
-        strokeLinecap="round"
+        strokeLinecap="butt"
         strokeDasharray={`${circumference} ${circumference}`}
         strokeDashoffset={offset}
         fill="none"
@@ -45,8 +47,8 @@ export function ProgressRing({
         y="55%"
         textAnchor="middle"
         fill={ink}
-        fontSize={13}
-        fontFamily={FONTS.bold}>
+        fontSize={12}
+        fontFamily={FONTS.mono}>
         {Math.round(pct)}%
       </SvgText>
     </Svg>

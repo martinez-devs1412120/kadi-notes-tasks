@@ -20,12 +20,13 @@ export function Fab({ onPress, label = 'Add' }: { onPress: () => void; label?: s
       style={({ pressed }) => [
         styles.fab,
         {
-          bottom: Math.max(insets.bottom, 10) + 82,
+          bottom: Math.max(insets.bottom, 10) + 86,
           backgroundColor: t.accent,
+          borderColor: t.ink,
           transform: [{ scale: pressed ? 0.96 : 1 }],
         },
       ]}>
-      <Icon name="plus" size={22} color={t.onAccent} />
+      <Icon name="plus" size={24} color={t.onAccent} />
     </Pressable>
   );
 }
@@ -33,16 +34,12 @@ export function Fab({ onPress, label = 'Add' }: { onPress: () => void; label?: s
 const styles = StyleSheet.create({
   fab: {
     position: 'absolute',
-    right: 22,
+    right: 18,
     width: 56,
     height: 56,
-    borderRadius: 28,
+    borderRadius: 0,
+    borderWidth: 1,
     alignItems: 'center',
     justifyContent: 'center',
-    shadowColor: '#d7f35a',
-    shadowOpacity: 0.35,
-    shadowRadius: 14,
-    shadowOffset: { width: 0, height: 5 },
-    elevation: 6,
   },
 });

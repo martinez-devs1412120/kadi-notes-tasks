@@ -4,7 +4,7 @@ import { Pressable, StyleSheet, View } from 'react-native';
 import { useTheme } from '@/hooks/useTheme';
 import { dayInfo } from '@/lib/tasks';
 import { pad, todayStr } from '@/lib/datetime';
-import { FONTS, RADIUS } from '@/lib/theme';
+import { FONTS } from '@/lib/theme';
 import type { Task } from '@/lib/types';
 
 import { IconButton } from './ui/IconButton';
@@ -91,7 +91,7 @@ export function MonthCalendar({
               bg = t.accent;
               fg = t.onAccent;
             } else if (partial) {
-              bg = t.warnTint;
+              bg = t.pop;
             } else if (missed) {
               bg = t.dangerTint;
               fg = t.danger;
@@ -101,7 +101,7 @@ export function MonthCalendar({
           }
           if (isSelected) {
             bg = t.ink;
-            fg = t.bg;
+            fg = t.surface;
           }
 
           return (
@@ -114,8 +114,8 @@ export function MonthCalendar({
                   styles.cell,
                   {
                     backgroundColor: bg,
-                    borderWidth: isToday && !isSelected ? 2 : 0,
-                    borderColor: t.ink,
+                    borderColor:
+                      isSelected || isToday ? t.ink : total > 0 ? t.line : 'transparent',
                     opacity: pressed ? 0.75 : 1,
                   },
                 ]}>
@@ -141,7 +141,7 @@ export function MonthCalendar({
 
       <View style={styles.legend}>
         <Legend color={t.accent} label="all done" />
-        <Legend color={t.warnTint} label="partial" />
+        <Legend color={t.pop} label="partial" />
         <Legend color={t.dangerTint} label="missed" />
       </View>
     </View>
@@ -174,13 +174,14 @@ const styles = StyleSheet.create({
   cellWrap: { width: '14.2857%', padding: 2 },
   cell: {
     aspectRatio: 1,
-    borderRadius: RADIUS.sm,
+    borderRadius: 0,
+    borderWidth: 1,
     alignItems: 'center',
     justifyContent: 'center',
     gap: 3,
   },
-  dot: { width: 4, height: 4, borderRadius: 2, opacity: 0.85 },
+  dot: { width: 4, height: 4, borderRadius: 0, opacity: 0.85 },
   legend: { flexDirection: 'row', gap: 14, flexWrap: 'wrap', marginTop: 12 },
   legendItem: { flexDirection: 'row', alignItems: 'center', gap: 6 },
-  legendDot: { width: 9, height: 9, borderRadius: 4.5 },
+  legendDot: { width: 9, height: 9, borderRadius: 0 },
 });

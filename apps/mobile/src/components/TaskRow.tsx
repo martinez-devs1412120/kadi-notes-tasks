@@ -3,9 +3,9 @@ import { Pressable, StyleSheet, View } from 'react-native';
 
 import { useTheme } from '@/hooks/useTheme';
 import { fmtTime12, isPast, relativeDay } from '@/lib/datetime';
-import { autoColor, colorHex, ON_CARD, ON_CARD_MUTED, ON_CARD_STRONG } from '@/lib/palette';
+import { autoColor, colorHex } from '@/lib/palette';
 import { PRIORITIES, isInstanceDone } from '@/lib/tasks';
-import { FONTS, RADIUS, shadow } from '@/lib/theme';
+import { FONTS } from '@/lib/theme';
 import type { DayInstance, Task } from '@/lib/types';
 
 import { Icon } from './ui/Icon';
@@ -36,74 +36,81 @@ export function TaskRow({
     <View
       style={[
         styles.card,
-        shadow,
         {
-          backgroundColor: cardColor,
-          opacity: done ? 0.58 : 1,
-          borderWidth: past ? 2 : 0,
-          borderColor: past ? t.danger : 'transparent',
+          backgroundColor: t.surface,
+          borderColor: past ? t.danger : t.ink,
+          opacity: done ? 0.62 : 1,
         },
       ]}>
-      <Pressable
-        accessibilityRole="checkbox"
-        accessibilityState={{ checked: done }}
-        accessibilityLabel={done ? 'Mark as not done' : 'Mark as done'}
-        hitSlop={8}
-        onPress={() => {
-          void Haptics.impactAsync(Haptics.ImpactFeedbackStyle.Light);
-          onToggle(task, date);
-        }}
-        style={[styles.check, done && styles.checkDone]}>
-        {done ? <Icon name="check" size={12} color="#f6f4ec" /> : null}
-      </Pressable>
-      <Pressable style={styles.main} onPress={() => onPress(task)}>
-        <View style={styles.top}>
-          <AppText variant="time" color={ON_CARD_STRONG}>
-            {fmtTime12(task.time)}
-          </AppText>
-          {showDate ? (
-            <AppText variant="tiny" color={ON_CARD_MUTED} style={{ fontFamily: FONTS.semi }}>
-              {relativeDay(date)}
-            </AppText>
-          ) : null}
-          <View style={styles.prio}>
-            <View style={[styles.prioDot, { backgroundColor: prio.color }]} />
-            <AppText variant="tiny" color={ON_CARD} style={{ fontFamily: FONTS.bold }}>
-              {prio.label}
-            </AppText>
-          </View>
-          {task.repeat === 'daily' ? (
-            <View style={[styles.tag, { backgroundColor: 'rgba(25,24,19,0.82)' }]}>
-              <Icon name="repeat" size={10} color="#f2efe4" />
-              <AppText variant="micro" color="#f2efe4">
-                daily
-              </AppText>
-            </View>
-          ) : null}
-          {statusChip ? (
-            <View style={styles.tag}>
-              <AppText variant="micro" color={ON_CARD}>
-                {statusChip}
-              </AppText>
-            </View>
-          ) : null}
-        </View>
-        <AppText
-          variant="bodyStrong"
-          color={ON_CARD}
-          numberOfLines={2}
+      <View style={[styles.colorRail, { backgroundColor: cardColor }]} />
+      <View style={styles.body}>
+        <Pressable
+          accessibilityRole="checkbox"
+          accessibilityState={{ checked: done }}
+          accessibilityLabel={done ? 'Mark as not done' : 'Mark as done'}
+          hitSlop={8}
+          onPress={() => {
+            void Haptics.impactAsync(Haptics.ImpactFeedbackStyle.Light);
+            onToggle(task, date);
+          }}
           style={[
-            styles.title,
-            done && { textDecorationLine: 'line-through', color: 'rgba(25,24,19,0.55)' },
+            styles.check,
+            {
+              borderColor: done ? t.ink : t.ink2,
+              backgroundColor: done ? t.accent : 'transparent',
+            },
           ]}>
-          {task.title}
-        </AppText>
-        {task.desc ? (
-          <AppText variant="small" color={ON_CARD_MUTED} numberOfLines={1}>
-            {task.desc}
+          {done ? <Icon name="check" size={13} color={t.onAccent} /> : null}
+        </Pressable>
+        <Pressable style={styles.main} onPress={() => onPress(task)}>
+          <View style={styles.top}>
+            <AppText variant="time" color={t.ink2}>
+              {fmtTime12(task.time)}
+            </AppText>
+            {showDate ? (
+              <AppText variant="micro" color={t.ink3} uppercase>
+                {relativeDay(date)}
+              </AppText>
+            ) : null}
+            <View style={[styles.tag, { borderColor: t.line }]}>
+              <View style={[styles.prioDot, { backgroundColor: prio.color }]} />
+              <AppText variant="micro" color={t.ink2} uppercase>
+                {prio.label}
+              </AppText>
+            </View>
+            {task.repeat === 'daily' ? (
+              <View style={[styles.tag, { borderColor: t.ink }]}>
+                <Icon name="repeat" size={9} color={t.ink} />
+                <AppText variant="micro" color={t.ink} uppercase>
+                  daily
+                </AppText>
+              </View>
+            ) : null}
+            {statusChip ? (
+              <View style={[styles.tag, { borderColor: t.line }]}>
+                <AppText variant="micro" color={t.ink2} uppercase>
+                  {statusChip}
+                </AppText>
+              </View>
+            ) : null}
+          </View>
+          <AppText
+            variant="bodyStrong"
+            color={done ? t.ink3 : t.ink}
+            numberOfLines={2}
+            style={[
+              styles.title,
+              done && { textDecorationLine: 'line-through' },
+            ]}>
+            {task.title}
           </AppText>
-        ) : null}
-      </Pressable>
+          {task.desc ? (
+            <AppText variant="small" color={t.ink3} numberOfLines={1}>
+              {task.desc}
+            </AppText>
+          ) : null}
+        </Pressable>
+      </View>
     </View>
   );
 }
@@ -115,43 +122,39 @@ export function instanceKey(instance: DayInstance): string {
 const styles = StyleSheet.create({
   card: {
     flexDirection: 'row',
-    gap: 12,
-    padding: 15,
-    borderRadius: RADIUS.md,
-    marginBottom: 12,
+    borderWidth: 1,
+    borderRadius: 0,
+    marginBottom: 10,
+    overflow: 'hidden',
+  },
+  colorRail: { width: 4 },
+  body: {
+    flex: 1,
+    flexDirection: 'row',
+    gap: 11,
+    padding: 12,
     alignItems: 'flex-start',
   },
   check: {
-    width: 26,
-    height: 26,
-    borderRadius: 13,
-    borderWidth: 2,
-    borderColor: 'rgba(25,24,19,0.4)',
+    width: 24,
+    height: 24,
+    borderRadius: 0,
+    borderWidth: 1.5,
     alignItems: 'center',
     justifyContent: 'center',
     marginTop: 1,
   },
-  checkDone: { backgroundColor: ON_CARD, borderColor: ON_CARD },
   main: { flex: 1, minWidth: 0 },
   top: { flexDirection: 'row', alignItems: 'center', gap: 7, flexWrap: 'wrap' },
-  prio: {
-    flexDirection: 'row',
-    alignItems: 'center',
-    gap: 5,
-    paddingHorizontal: 8,
-    paddingVertical: 2,
-    borderRadius: RADIUS.pill,
-    backgroundColor: 'rgba(255,255,255,0.8)',
-  },
-  prioDot: { width: 6, height: 6, borderRadius: 3 },
   tag: {
     flexDirection: 'row',
     alignItems: 'center',
     gap: 4,
-    paddingHorizontal: 8,
-    paddingVertical: 2,
-    borderRadius: RADIUS.pill,
-    backgroundColor: 'rgba(255,255,255,0.8)',
+    borderWidth: 1,
+    borderRadius: 0,
+    paddingHorizontal: 5,
+    paddingVertical: 1,
   },
-  title: { marginTop: 4, letterSpacing: -0.1 },
+  prioDot: { width: 5, height: 5, borderRadius: 0 },
+  title: { marginTop: 5, letterSpacing: -0.1, fontFamily: FONTS.semi },
 });

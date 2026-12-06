@@ -1,7 +1,6 @@
 import { Pressable, StyleSheet } from 'react-native';
 
 import { useTheme } from '@/hooks/useTheme';
-import { RADIUS } from '@/lib/theme';
 
 import { Icon, type IconName } from './Icon';
 
@@ -27,8 +26,8 @@ export function IconButton({
       style={({ pressed }) => [
         styles.btn,
         {
-          borderColor: pressed ? t.lineStrong : 'transparent',
-          backgroundColor: pressed ? t.surface : 'transparent',
+          borderColor: t.line,
+          backgroundColor: pressed ? t.surface2 : 'transparent',
         },
       ]}>
       <Icon name={name} size={size} color={color ?? t.ink2} />
@@ -38,9 +37,9 @@ export function IconButton({
 
 const styles = StyleSheet.create({
   btn: {
-    width: 36,
-    height: 36,
-    borderRadius: RADIUS.sm,
+    width: 34,
+    height: 34,
+    borderRadius: 0,
     borderWidth: 1,
     alignItems: 'center',
     justifyContent: 'center',

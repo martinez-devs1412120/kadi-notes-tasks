@@ -6,7 +6,7 @@
     "orientation": "portrait",
     "icon": "./assets/images/icon.png",
     "scheme": "kadi",
-    "userInterfaceStyle": "automatic",
+    "userInterfaceStyle": "light",
     "platforms": [
       "ios",
       "android"
@@ -22,7 +22,7 @@
       "package": "com.kadi.notes",
       "predictiveBackGestureEnabled": false,
       "adaptiveIcon": {
-        "backgroundColor": "#f3efe7",
+        "backgroundColor": "#DFDAD6",
         "foregroundImage": "./assets/images/android-icon-foreground.png",
         "monochromeImage": "./assets/images/android-icon-monochrome.png"
       },
@@ -38,20 +38,16 @@
       [
         "expo-splash-screen",
         {
-          "backgroundColor": "#f3efe7",
+          "backgroundColor": "#DFDAD6",
           "image": "./assets/images/splash-icon.png",
-          "imageWidth": 160,
-          "dark": {
-            "backgroundColor": "#121212",
-            "image": "./assets/images/splash-icon.png"
-          }
+          "imageWidth": 160
         }
       ],
       [
         "expo-notifications",
         {
           "icon": "./assets/images/notification-icon.png",
-          "color": "#d7f35a",
+          "color": "#E0863B",
           "defaultChannel": "reminders",
           "enableRemoteNotifications": false
         }

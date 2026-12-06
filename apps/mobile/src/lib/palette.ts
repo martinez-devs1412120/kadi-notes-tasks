@@ -1,16 +1,16 @@
 import type { ColorId } from './types';
 
-// Per-task pastel palette: each task owns a color used as its FULL CARD
-// fill (color-block style) -- black text sits on every fill.
+// Per-task earth-tone accents. Each task gets a thin rail and swatch in its
+// color while the card itself stays on the ColrShade cream surface.
 export const COLORS: { id: ColorId; hex: string }[] = [
-  { id: 'violet', hex: '#c7c2f4' },
-  { id: 'blue', hex: '#a9c7f5' },
-  { id: 'cyan', hex: '#9ed9e6' },
-  { id: 'green', hex: '#a8d9b4' },
-  { id: 'lime', hex: '#d6ec9c' },
-  { id: 'amber', hex: '#f6d389' },
-  { id: 'orange', hex: '#f4ae8a' },
-  { id: 'rose', hex: '#f0b9c8' },
+  { id: 'violet', hex: '#7D6A7A' },
+  { id: 'blue', hex: '#5F7280' },
+  { id: 'cyan', hex: '#6C8887' },
+  { id: 'green', hex: '#6F7A5B' },
+  { id: 'lime', hex: '#93915E' },
+  { id: 'amber', hex: '#C59A5B' },
+  { id: 'orange', hex: '#D9793F' },
+  { id: 'rose', hex: '#A56F68' },
 ];
 
 export const COLOR_IDS = COLORS.map((c) => c.id);
@@ -26,7 +26,7 @@ export function autoColor(id = ''): ColorId {
   return COLORS[h % COLORS.length].id;
 }
 
-/** Always-dark text that reads on every pastel fill. */
-export const ON_CARD = '#191813';
-export const ON_CARD_MUTED = 'rgba(25, 24, 19, 0.62)';
-export const ON_CARD_STRONG = 'rgba(25, 24, 19, 0.84)';
+/** Always-dark text that reads on every earth-tone fill. */
+export const ON_CARD = '#171718';
+export const ON_CARD_MUTED = 'rgba(23, 23, 24, 0.62)';
+export const ON_CARD_STRONG = 'rgba(23, 23, 24, 0.84)';

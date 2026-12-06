@@ -8,9 +8,9 @@ import { addDays, dateToISO, isPast, todayStr } from './datetime';
 import type { DayInstance, Priority, Task, TaskFilter } from './types';
 
 export const PRIORITIES: Record<Priority, { label: string; color: string }> = {
-  high: { label: 'High', color: '#f87171' },
-  medium: { label: 'Medium', color: '#fbbf24' },
-  low: { label: 'Low', color: '#4ade80' },
+  high: { label: 'High', color: '#A4472F' },
+  medium: { label: 'Medium', color: '#E0863B' },
+  low: { label: 'Low', color: '#6F7A5B' },
 };
 
 export const PRIORITY_IDS: Priority[] = ['high', 'medium', 'low'];

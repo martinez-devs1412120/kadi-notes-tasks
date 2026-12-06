@@ -14,7 +14,8 @@ separate and keeps deploying to GitHub Pages.
   closed (permission required). Each alarm has **Mark done** and **Snooze 5m**
   actions.
 - JSON backup export/import, compatible with the web app's backup files.
-- Dark mode and the cream/charcoal + lime design system.
+- The light-only ColrShade rail design: warm gray and cream surfaces, sharp
+  corners, orange accents, hatched bar charts and donut/line metrics.
 
 There is no cloud sync or remote push. The app has no network code and needs no
 environment variables or backend.
@@ -72,7 +73,7 @@ src/app/                 Expo Router routes
   (tabs)/                Today · Tasks · Notes · Monitor · Settings
   task/[id].tsx          create / edit a task
   note/[id].tsx          create / edit a note
-src/components/          design system + task row, toasts, heatmap, calendar
+src/components/          design system + task row, toasts, charts, heatmap, calendar
 src/lib/                 pure logic: datetime, tasks, palette, reminder plan,
                          backup validation, notification scheduling
 src/store/               persisted Zustand store and toasts
@@ -109,6 +110,11 @@ integration lives in `src/lib/notifications.ts` and the hooks.
 
 ## Design
 
-The native app ports the web design system: cream `#f3efe7` / charcoal `#121212`,
-lime `#d7f35a`, Inter, pastel full-card task colors, uppercase micro-labels,
-tabular numerals, charcoal stat panels and the HabitKit-style dot grid.
+The native app uses the **ColrShade rail** system: warm gray `#DFDAD6` page,
+cream `#EDEAE4` surfaces, ink `#171718` hairline borders, orange `#E0863B`
+primary actions and brown `#8E6946` secondary accents. Everything is
+square-edged — no rounded corners in the chrome. Labels and times use monospace
+type, tasks carry a thin earth-tone rail, and Monitor renders hatched bar
+charts, a 30-day line and a ring/donut over the HabitKit-style dot grid.
+The UI is intentionally light-only so the palette stays consistent on every
+device.

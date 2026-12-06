@@ -5,7 +5,7 @@ export type IconName = keyof typeof Feather.glyphMap;
 export function Icon({
   name,
   size = 18,
-  color = '#191813',
+  color = '#171718',
 }: {
   name: IconName;
   size?: number;

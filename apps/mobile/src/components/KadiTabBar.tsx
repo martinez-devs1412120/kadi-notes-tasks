@@ -5,7 +5,7 @@ import { useSafeAreaInsets } from 'react-native-safe-area-context';
 import { useNow } from '@/hooks/useNow';
 import { useTheme } from '@/hooks/useTheme';
 import { countOverdue } from '@/lib/tasks';
-import { FONTS, RADIUS, shadowLg } from '@/lib/theme';
+import { FONTS } from '@/lib/theme';
 import { useStore } from '@/store/useStore';
 
 import { Icon, type IconName } from './ui/Icon';
@@ -29,13 +29,15 @@ export function KadiTabBar({ state, navigateToTab }: BottomTabBarProps) {
   return (
     <View
       pointerEvents="box-none"
-      style={[styles.wrap, { paddingBottom: Math.max(insets.bottom, 10) }]}>
-      <View
-        style={[
-          styles.bar,
-          { backgroundColor: t.surface, borderColor: t.line },
-          shadowLg,
-        ]}>
+      style={[
+        styles.wrap,
+        {
+          paddingBottom: Math.max(insets.bottom, 6),
+          backgroundColor: t.surface,
+          borderTopColor: t.ink,
+        },
+      ]}>
+      <View style={styles.bar}>
         {state.routes.map((route, index) => {
           const meta = TABS[route.name];
           if (!meta) return null;
@@ -52,18 +54,19 @@ export function KadiTabBar({ state, navigateToTab }: BottomTabBarProps) {
               }}
               style={({ pressed }) => [
                 styles.item,
-                focused && { backgroundColor: t.ink },
-                pressed && !focused && { opacity: 0.6 },
+                index > 0 && { borderLeftWidth: 1, borderLeftColor: t.line },
+                focused && { backgroundColor: t.accent },
+                pressed && !focused && { backgroundColor: t.surface2 },
               ]}>
               <View>
                 <Icon
                   name={meta.icon}
                   size={18}
-                  color={focused ? t.accent : t.ink3}
+                  color={focused ? t.onAccent : t.ink2}
                 />
                 {badge > 0 ? (
                   <View style={[styles.badge, { backgroundColor: t.danger, borderColor: t.surface }]}>
-                    <AppText variant="micro" color="#fff" style={styles.badgeText}>
+                    <AppText variant="micro" color={t.surface} style={styles.badgeText}>
                       {badge > 9 ? '9+' : badge}
                     </AppText>
                   </View>
@@ -71,8 +74,9 @@ export function KadiTabBar({ state, navigateToTab }: BottomTabBarProps) {
               </View>
               <AppText
                 variant="micro"
-                color={focused ? t.bg : t.ink3}
-                style={[styles.label, { fontFamily: focused ? FONTS.bold : FONTS.medium }]}>
+                color={focused ? t.onAccent : t.ink2}
+                uppercase
+                style={[styles.label, { fontFamily: focused ? FONTS.bold : FONTS.mono }]}>
                 {meta.label}
               </AppText>
             </Pressable>
@@ -89,32 +93,31 @@ const styles = StyleSheet.create({
     left: 0,
     right: 0,
     bottom: 0,
-    paddingHorizontal: 14,
+    borderTopWidth: 1,
+    paddingTop: 0,
   },
   bar: {
     flexDirection: 'row',
-    alignItems: 'center',
-    borderRadius: 26,
-    borderWidth: 1,
-    padding: 6,
-    gap: 2,
+    alignItems: 'stretch',
+    borderRadius: 0,
   },
   item: {
     flex: 1,
     alignItems: 'center',
     justifyContent: 'center',
     gap: 3,
-    paddingVertical: 9,
-    borderRadius: RADIUS.md,
+    paddingTop: 8,
+    paddingBottom: 7,
+    borderRadius: 0,
   },
-  label: { fontSize: 9.5, letterSpacing: 0.2 },
+  label: { fontSize: 8.5, letterSpacing: 0.6 },
   badge: {
     position: 'absolute',
     top: -5,
     right: -9,
     minWidth: 15,
     height: 15,
-    borderRadius: 8,
+    borderRadius: 0,
     borderWidth: 1.5,
     alignItems: 'center',
     justifyContent: 'center',
