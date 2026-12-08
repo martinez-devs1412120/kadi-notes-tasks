@@ -57,7 +57,15 @@ describe('normalizeBackup', () => {
     });
     expect(result.tasks[0].completions).toEqual(task.completions);
     expect(result.notes[0]).toMatchObject({ id: 'n1', title: 'Ideas', content: 'Ship it' });
-    expect(result.settings).toEqual({ sound: false, notifications: true });
+    expect(result.settings).toEqual({
+      sound: false,
+      notifications: true,
+      theme: 'system',
+      vibration: 'medium',
+      alarmSound: 'classic',
+      customAlarmUri: null,
+      customAlarmName: null,
+    });
   });
 
   it('drops malformed records and coerces optional fields', () => {
@@ -93,6 +101,7 @@ describe('normalizeBackup', () => {
       priority: 'medium',
       color: 'violet',
       remindBefore: 10,
+      alarm: true,
       repeat: 'none',
     });
     expect(result.tasks[0].completions).toEqual({
@@ -119,6 +128,51 @@ describe('normalizeBackup', () => {
     expect(result.tasks[0].title).toBe('Water plants');
     expect(result.notes).toHaveLength(1);
     expect(result.notes[0].title).toBe('One');
+  });
+
+  it('keeps valid appearance and alarm preferences', () => {
+    const result = normalizeBackup({
+      settings: {
+        sound: false,
+        notifications: false,
+        theme: 'dark',
+        vibration: 'strong',
+        alarmSound: 'pulse',
+        customAlarmUri: 'file:///data/user/0/com.kadi.notes/files/kadi-alarm-1.mp3',
+        customAlarmName: '  My tone  ',
+      },
+    });
+    expect(result.settings).toEqual({
+      sound: false,
+      notifications: false,
+      theme: 'dark',
+      vibration: 'strong',
+      alarmSound: 'pulse',
+      customAlarmUri: 'file:///data/user/0/com.kadi.notes/files/kadi-alarm-1.mp3',
+      customAlarmName: 'My tone',
+    });
+  });
+
+  it('keeps a per-task alarm switch, defaulting older tasks to on', () => {
+    const result = normalizeBackup({
+      tasks: [
+        { ...task, id: 'default', alarm: undefined },
+        { ...task, id: 'off', alarm: false },
+      ],
+    });
+    expect(result.tasks.find((item) => item.id === 'default')?.alarm).toBe(true);
+    expect(result.tasks.find((item) => item.id === 'off')?.alarm).toBe(false);
+  });
+
+  it('falls back to defaults for unknown appearance and alarm values', () => {
+    const result = normalizeBackup({
+      settings: {
+        theme: 'neon',
+        vibration: 'earthquake',
+        alarmSound: 'airhorn',
+      },
+    });
+    expect(result.settings).toEqual(DEFAULT_SETTINGS);
   });
 });
 

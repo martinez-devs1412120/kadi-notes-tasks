@@ -7,8 +7,7 @@ export default function TabsLayout() {
     <Tabs
       screenOptions={{ headerShown: false }}
       tabBar={(props) => <KadiTabBar {...props} />}>
-      <Tabs.Screen name="index" options={{ title: 'Today' }} />
-      <Tabs.Screen name="tasks" options={{ title: 'Tasks' }} />
+      <Tabs.Screen name="index" options={{ title: 'Tasks' }} />
       <Tabs.Screen name="notes" options={{ title: 'Notes' }} />
       <Tabs.Screen name="monitor" options={{ title: 'Monitor' }} />
       <Tabs.Screen name="settings" options={{ title: 'Settings' }} />

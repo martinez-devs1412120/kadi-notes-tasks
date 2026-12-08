@@ -2,18 +2,21 @@
 import * as Notifications from 'expo-notifications';
 import { AppState, Platform } from 'react-native';
 
+import { alarmSoundFile, ALARM_SOUND_IDS, alarmTone } from './alarm-sounds';
 import { fmtTime12, timeStrFromDate } from './datetime';
+import { VIBRATION_IDS, VIBRATION_LABELS, vibrationPattern } from './haptics';
 import { planReminders, reminderTitle } from './reminder-plan';
 import { isInstanceDone } from './tasks';
-import type { Task } from './types';
+import type { AlarmSoundId, Task, VibrationMode } from './types';
 import { useStore } from '@/store/useStore';
 
-export const CHANNEL_ID = 'reminders';
-export const SILENT_CHANNEL_ID = 'reminders-silent';
+export const SILENT_CHANNEL_ID = 'kadi-alarms-silent-medium';
 export const CATEGORY_ID = 'task-reminder';
 export const ACTION_DONE = 'KADI_DONE';
 export const ACTION_SNOOZE = 'KADI_SNOOZE';
 export const NOTIFICATION_APP_TAG = 'kadi';
+export const DEFAULT_ALARM_SOUND: AlarmSoundId = 'classic';
+export const DEFAULT_VIBRATION: VibrationMode = 'medium';
 
 export interface PermissionState {
   granted: boolean;
@@ -23,12 +26,27 @@ export interface PermissionState {
   exactAlarms: boolean;
 }
 
-let configured = false;
+let configuredKey = '';
 let appActive = AppState.currentState === 'active';
 
 AppState.addEventListener('change', (state) => {
   appActive = state === 'active';
 });
+
+export function channelIdFor(
+  sound: boolean,
+  alarmSound: AlarmSoundId,
+  vibration: VibrationMode,
+): string {
+  return `kadi-alarms-${sound ? alarmSound : 'silent'}-${vibration}`;
+}
+
+const ALL_CHANNEL_IDS = [
+  ...VIBRATION_IDS.map((vibration) => channelIdFor(false, DEFAULT_ALARM_SOUND, vibration)),
+  ...ALARM_SOUND_IDS.flatMap((sound) =>
+    VIBRATION_IDS.map((vibration) => channelIdFor(true, sound, vibration)),
+  ),
+];
 
 /**
  * Decide presentation behavior. Must be installed before the first
@@ -38,7 +56,7 @@ export function installNotificationHandler(): void {
   Notifications.setNotificationHandler({
     handleNotification: async () => {
       if (appActive) {
-        // Foreground: the app shows its own actionable toast instead.
+        // Foreground: Kadi raises its own full-screen alarm / toast.
         return {
           shouldShowBanner: false,
           shouldShowList: false,
@@ -56,27 +74,52 @@ export function installNotificationHandler(): void {
   });
 }
 
-export async function configureNotifications(): Promise<void> {
-  if (configured) return;
-  configured = true;
+function currentAlarmSettings(): {
+  sound: boolean;
+  alarmSound: AlarmSoundId;
+  vibration: VibrationMode;
+} {
+  const settings = useStore.getState().settings;
+  return {
+    sound: settings.sound !== false,
+    alarmSound: settings.alarmSound || DEFAULT_ALARM_SOUND,
+    vibration: settings.vibration || DEFAULT_VIBRATION,
+  };
+}
+
+/**
+ * Android notification channels are immutable once created. The channel id
+ * therefore includes the chosen tone and vibration pattern; when settings
+ * change we delete the old Kadi channels and create the new active one.
+ */
+export async function configureNotifications(
+  sound = true,
+  alarmSound: AlarmSoundId = DEFAULT_ALARM_SOUND,
+  vibration: VibrationMode = DEFAULT_VIBRATION,
+): Promise<void> {
+  const key = `${sound}|${alarmSound}|${vibration}`;
+  if (configuredKey === key) return;
+  configuredKey = key;
 
   if (Platform.OS === 'android') {
-    await Notifications.setNotificationChannelAsync(CHANNEL_ID, {
-      name: 'Task reminders',
-      description: 'Upcoming and due task alarms',
+    const activeId = channelIdFor(sound, alarmSound, vibration);
+    for (const id of ALL_CHANNEL_IDS) {
+      if (id === activeId) continue;
+      try {
+        await Notifications.deleteNotificationChannelAsync(id);
+      } catch {
+        /* the channel may never have existed */
+      }
+    }
+    const tone = alarmTone(alarmSound);
+    await Notifications.setNotificationChannelAsync(activeId, {
+      name: sound ? `Task alarms · ${tone.label}` : 'Task alarms · Silent',
+      description: `Upcoming and due task alarms (${VIBRATION_LABELS[vibration]} vibration)`,
       importance: Notifications.AndroidImportance.MAX,
-      vibrationPattern: [0, 250, 250, 250],
-      lightColor: '#E0863B',
-      sound: 'default',
-      enableVibrate: true,
-      showBadge: true,
-    });
-    await Notifications.setNotificationChannelAsync(SILENT_CHANNEL_ID, {
-      name: 'Task reminders (silent)',
-      description: 'Upcoming and due task alarms without sound',
-      importance: Notifications.AndroidImportance.HIGH,
-      lightColor: '#E0863B',
-      enableVibrate: true,
+      vibrationPattern: vibrationPattern(vibration),
+      enableVibrate: vibration !== 'off',
+      lightColor: '#DDA826',
+      sound: sound ? tone.file : null,
       showBadge: true,
     });
   }
@@ -122,7 +165,8 @@ export async function getPermissionState(): Promise<PermissionState> {
  * Only call this from an explicit user action.
  */
 export async function requestPermission(): Promise<PermissionState> {
-  await configureNotifications();
+  const alarm = currentAlarmSettings();
+  await configureNotifications(alarm.sound, alarm.alarmSound, alarm.vibration);
   let current = await Notifications.getPermissionsAsync();
   const isIosGranted =
     current.ios?.status === Notifications.IosAuthorizationStatus.PROVISIONAL ||
@@ -157,7 +201,8 @@ export async function requestPermission(): Promise<PermissionState> {
 export async function requestExactAlarmPermission(): Promise<boolean> {
   if (Platform.OS !== 'android') return true;
   try {
-    await configureNotifications();
+    const alarm = currentAlarmSettings();
+    await configureNotifications(alarm.sound, alarm.alarmSound, alarm.vibration);
     const current = await Notifications.getExactAlarmPermissionsAsync();
     if (!current.granted && current.canAskAgain) {
       await Notifications.requestExactAlarmPermissionsAsync();
@@ -207,8 +252,12 @@ export function rescheduleReminders(
   snoozes: Record<string, string>,
   enabled: boolean,
   sound = true,
+  alarmSound: AlarmSoundId = DEFAULT_ALARM_SOUND,
+  vibration: VibrationMode = DEFAULT_VIBRATION,
 ): Promise<number> {
-  return enqueueSchedule(() => replaceReminders(tasks, snoozes, enabled, sound));
+  return enqueueSchedule(() =>
+    replaceReminders(tasks, snoozes, enabled, sound, alarmSound, vibration),
+  );
 }
 
 async function replaceReminders(
@@ -216,8 +265,10 @@ async function replaceReminders(
   snoozes: Record<string, string>,
   enabled: boolean,
   sound: boolean,
+  alarmSound: AlarmSoundId,
+  vibration: VibrationMode,
 ): Promise<number> {
-  await configureNotifications();
+  await configureNotifications(sound, alarmSound, vibration);
   await cancelReminders();
   if (!enabled) return 0;
 
@@ -225,13 +276,15 @@ async function replaceReminders(
   if (!permission.granted) return 0;
 
   const canUseAlarmClock = Platform.OS === 'android' && permission.exactAlarms;
-  const channelId = sound ? CHANNEL_ID : SILENT_CHANNEL_ID;
+  const channelId = channelIdFor(sound, alarmSound, vibration);
+  const soundFile = sound ? alarmSoundFile(alarmSound) : false;
   const plan = planReminders(tasks, { snoozes });
   let scheduled = 0;
   for (const reminder of plan) {
     try {
       const task = reminder.task;
       const isDue = reminder.stage === 'due';
+      const alarmEnabled = task.alarm !== false;
       const title = reminderTitle(task, reminder.snoozed ? 'snooze' : reminder.stage);
       const body = reminder.snoozed
         ? `Snoozed until ${fmtTime12(timeStrFromDate(new Date(reminder.fireAt)))} — still not done.`
@@ -249,17 +302,22 @@ async function replaceReminders(
             date: reminder.date,
             stage: reminder.stage,
             snoozed: reminder.snoozed,
+            alarm: alarmEnabled,
           },
           categoryIdentifier: CATEGORY_ID,
-          color: '#E0863B',
-          sound: sound ? 'default' : false,
-          priority: Notifications.AndroidNotificationPriority.HIGH,
+          color: '#DDA826',
+          sound: soundFile,
+          priority:
+            isDue && alarmEnabled
+              ? Notifications.AndroidNotificationPriority.MAX
+              : Notifications.AndroidNotificationPriority.HIGH,
+          interruptionLevel: isDue && alarmEnabled ? 'timeSensitive' : 'active',
         },
         trigger: {
           type: Notifications.SchedulableTriggerInputTypes.DATE,
           date: new Date(reminder.fireAt),
           channelId,
-          delivery: isDue && canUseAlarmClock ? 'alarmClock' : 'bestEffort',
+          delivery: isDue && alarmEnabled && canUseAlarmClock ? 'alarmClock' : 'bestEffort',
         },
       });
       scheduled++;
@@ -276,22 +334,36 @@ async function replaceReminders(
  */
 export async function rescheduleFromStore(): Promise<number> {
   const { tasks, snoozes, settings } = useStore.getState();
-  return rescheduleReminders(tasks, snoozes, settings.notifications, settings.sound);
+  return rescheduleReminders(
+    tasks,
+    snoozes,
+    settings.notifications,
+    settings.sound,
+    settings.alarmSound || DEFAULT_ALARM_SOUND,
+    settings.vibration || DEFAULT_VIBRATION,
+  );
 }
 
-export async function scheduleTestNotification(sound = true): Promise<void> {
-  await configureNotifications();
+export async function scheduleTestNotification(
+  sound = true,
+  alarmSound: AlarmSoundId = DEFAULT_ALARM_SOUND,
+  vibration: VibrationMode = DEFAULT_VIBRATION,
+): Promise<void> {
+  await configureNotifications(sound, alarmSound, vibration);
   await Notifications.scheduleNotificationAsync({
     content: {
-      title: 'Kadi test reminder',
-      body: 'Notifications are working. This is what a task alarm looks like.',
-      data: { app: NOTIFICATION_APP_TAG, test: true },
-      sound: sound ? 'default' : false,
+      title: 'Kadi test alarm',
+      body: 'Your alarm sound and vibration are working.',
+      data: { app: NOTIFICATION_APP_TAG, test: true, alarm: true },
+      sound: sound ? alarmSoundFile(alarmSound) : false,
+      categoryIdentifier: CATEGORY_ID,
+      color: '#DDA826',
+      interruptionLevel: 'timeSensitive',
     },
     trigger: {
       type: Notifications.SchedulableTriggerInputTypes.TIME_INTERVAL,
       seconds: 5,
-      channelId: sound ? CHANNEL_ID : SILENT_CHANNEL_ID,
+      channelId: channelIdFor(sound, alarmSound, vibration),
     },
   });
 }
@@ -302,7 +374,25 @@ export interface NotificationData {
   date?: string;
   stage?: string;
   snoozed?: boolean;
+  alarm?: boolean;
   test?: boolean;
+}
+
+/** Remove the delivered notification for one task instance after it is done. */
+export async function dismissTaskNotifications(taskId: string, date: string): Promise<void> {
+  try {
+    const delivered = await Notifications.getPresentedNotificationsAsync();
+    await Promise.all(
+      delivered
+        .filter((item) => {
+          const data = notificationData(item);
+          return data.app === NOTIFICATION_APP_TAG && data.taskId === taskId && data.date === date;
+        })
+        .map((item) => Notifications.dismissNotificationAsync(item.request.identifier)),
+    );
+  } catch {
+    /* the notification may already be gone */
+  }
 }
 
 export function notificationData(
@@ -325,6 +415,7 @@ export function applyNotificationAction(
     const { tasks, toggleTask } = useStore.getState();
     const task = tasks.find((t) => t.id === data.taskId);
     if (task && !isInstanceDone(task, data.date)) toggleTask(data.taskId, data.date);
+    void dismissTaskNotifications(data.taskId, data.date);
     return { type: 'done', taskId: data.taskId, date: data.date };
   }
 

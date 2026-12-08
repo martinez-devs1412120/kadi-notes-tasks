@@ -10,10 +10,19 @@ import { Button } from '@/components/ui/Button';
 import { Icon } from '@/components/ui/Icon';
 import { Panel, SectionLabel } from '@/components/ui/Panel';
 import { BrandHeader, Screen } from '@/components/ui/Screen';
+import { Segmented } from '@/components/ui/Segmented';
 import { SwitchRow } from '@/components/ui/SwitchRow';
 import { AppText } from '@/components/ui/Text';
 import { useTheme } from '@/hooks/useTheme';
+import { ALARM_TONES, alarmTone } from '@/lib/alarm-sounds';
 import { makeBackup, normalizeBackup } from '@/lib/backup';
+import {
+  customAlarmExists,
+  importCustomAlarm,
+  removeCustomAlarm,
+} from '@/lib/custom-alarm';
+import { todayStr } from '@/lib/datetime';
+import { VIBRATION_IDS, VIBRATION_LABELS } from '@/lib/haptics';
 import {
   getPermissionState,
   requestExactAlarmPermission,
@@ -22,9 +31,16 @@ import {
   scheduleTestNotification,
   type PermissionState,
 } from '@/lib/notifications';
-import { todayStr } from '@/lib/datetime';
 import { FONTS } from '@/lib/theme';
+import type { ThemeMode } from '@/lib/types';
+import { useAlarm } from '@/store/useAlarm';
 import { useStore } from '@/store/useStore';
+
+const THEME_OPTIONS: { id: ThemeMode; label: string }[] = [
+  { id: 'system', label: 'System' },
+  { id: 'light', label: 'Light' },
+  { id: 'dark', label: 'Dark' },
+];
 
 export default function SettingsScreen() {
   const t = useTheme();
@@ -48,7 +64,13 @@ export default function SettingsScreen() {
   useFocusEffect(
     useCallback(() => {
       void refreshPermission();
-    }, [refreshPermission]),
+      // A restored backup can point at a file that no longer exists on this
+      // device. Fall back to a built-in tone instead of ringing silently.
+      const current = useStore.getState().settings;
+      if (current.customAlarmUri && !customAlarmExists(current.customAlarmUri)) {
+        setSettings({ customAlarmUri: null, customAlarmName: null });
+      }
+    }, [refreshPermission, setSettings]),
   );
 
   const enableNotifications = async () => {
@@ -113,8 +135,8 @@ export default function SettingsScreen() {
         Alert.alert('Notifications are off', 'Enable notifications first.');
         return;
       }
-      await scheduleTestNotification(settings.sound);
-      Alert.alert('Test scheduled', 'A reminder will appear in about 5 seconds.');
+      await scheduleTestNotification(settings.sound, settings.alarmSound, settings.vibration);
+      Alert.alert('Test scheduled', 'A notification will appear in about 5 seconds.');
     } catch (error) {
       Alert.alert(
         'Could not schedule',
@@ -123,6 +145,57 @@ export default function SettingsScreen() {
     } finally {
       setBusy(null);
     }
+  };
+
+  const ringTest = () => {
+    useAlarm.getState().ring({
+      stage: 'test',
+      title: 'Test alarm',
+      body: 'Sound, vibration and the full-screen alarm are working.',
+    });
+  };
+
+  const pickCustomSound = async () => {
+    setBusy('sound');
+    try {
+      const result = await DocumentPicker.getDocumentAsync({
+        type: 'audio/*',
+        copyToCacheDirectory: true,
+        multiple: false,
+      });
+      if (result.canceled || !result.assets.length) return;
+      const asset = result.assets[0];
+      const saved = await importCustomAlarm(
+        {
+          uri: asset.uri,
+          name: asset.name,
+          size: asset.size,
+          mimeType: asset.mimeType,
+        },
+        useStore.getState().settings.customAlarmUri,
+      );
+      setSettings({ customAlarmUri: saved.uri, customAlarmName: saved.name });
+      Alert.alert(
+        'Custom alarm sound',
+        `${saved.name} will play on the full-screen alarm.`,
+        [
+          { text: 'OK', style: 'cancel' },
+          { text: 'Test alarm', onPress: ringTest },
+        ],
+      );
+    } catch (error) {
+      Alert.alert(
+        'Could not use that sound',
+        error instanceof Error ? error.message : 'Choose a different audio file.',
+      );
+    } finally {
+      setBusy(null);
+    }
+  };
+
+  const clearCustomSound = () => {
+    removeCustomAlarm(settings.customAlarmUri);
+    setSettings({ customAlarmUri: null, customAlarmName: null });
   };
 
   const exportBackup = async () => {
@@ -213,7 +286,8 @@ export default function SettingsScreen() {
 
   const liveTasks = tasks.filter((task) => !task.deletedAt).length;
   const liveNotes = notes.filter((note) => !note.deletedAt).length;
-  const version = Constants.expoConfig?.version || '1.0.0';
+  const version = Constants.expoConfig?.version || '1.2.0';
+  const tone = alarmTone(settings.alarmSound);
 
   return (
     <Screen>
@@ -234,7 +308,32 @@ export default function SettingsScreen() {
         </View>
       </View>
 
-      <SectionLabel>Notifications</SectionLabel>
+      <SectionLabel>Appearance</SectionLabel>
+      <Panel>
+        <AppText variant="bodyStrong">Theme</AppText>
+        <AppText variant="tiny" color={t.ink3} style={styles.caption}>
+          System follows your phone. Light and dark apply immediately.
+        </AppText>
+        <View style={styles.segment}>
+          <Segmented
+            options={THEME_OPTIONS}
+            value={settings.theme}
+            onChange={(theme) => setSettings({ theme })}
+          />
+        </View>
+        <View style={[styles.swatches, { borderColor: t.line }]}>
+          <View style={[styles.swatch, { backgroundColor: t.bg }]} />
+          <View style={[styles.swatch, { backgroundColor: t.surface }]} />
+          <View style={[styles.swatch, { backgroundColor: t.accent }]} />
+          <View style={[styles.swatch, { backgroundColor: t.pop }]} />
+          <View style={[styles.swatch, { backgroundColor: t.ink }]} />
+          <AppText variant="micro" color={t.ink3} uppercase style={{ marginLeft: 'auto' }}>
+            Cassette deck
+          </AppText>
+        </View>
+      </Panel>
+
+      <SectionLabel>Alarms & reminders</SectionLabel>
       <Panel>
         <View style={styles.row}>
           <View
@@ -263,7 +362,7 @@ export default function SettingsScreen() {
 
         <View style={styles.buttonRow}>
           <Button
-            label={permission?.granted ? 'Send test' : 'Enable notifications'}
+            label={permission?.granted ? 'Send test notification' : 'Enable notifications'}
             variant="primary"
             compact
             disabled={busy !== null}
@@ -298,11 +397,86 @@ export default function SettingsScreen() {
           onChange={(value) => void toggleReminders(value)}
         />
         <SwitchRow
-          label="Alarm sound"
-          description="Play the device sound with reminders"
+          label="Play sound"
+          description="Ring and vibrate for due tasks and the full-screen alarm"
           value={settings.sound}
           onChange={(value) => setSettings({ sound: value })}
         />
+
+        <View style={[styles.divider, { backgroundColor: t.line }]} />
+        <AppText variant="bodyStrong">Vibration</AppText>
+        <AppText variant="tiny" color={t.ink3} style={styles.caption}>
+          Used for task check-offs, the Add button and the full-screen alarm.
+        </AppText>
+        <View style={styles.segment}>
+          <Segmented
+            options={VIBRATION_IDS.map((id) => ({ id, label: VIBRATION_LABELS[id] }))}
+            value={settings.vibration}
+            onChange={(vibration) => setSettings({ vibration })}
+          />
+        </View>
+
+        <View style={[styles.divider, { backgroundColor: t.line }]} />
+        <AppText variant="bodyStrong">Alarm tone</AppText>
+        <AppText variant="tiny" color={t.ink3} style={styles.caption}>
+          {tone.description} · also used for OS notifications.
+        </AppText>
+        <View style={styles.segment}>
+          <Segmented
+            options={ALARM_TONES.map((item) => ({ id: item.id, label: item.label }))}
+            value={settings.alarmSound}
+            onChange={(alarmSound) => setSettings({ alarmSound })}
+          />
+        </View>
+
+        <View style={[styles.divider, { backgroundColor: t.line }]} />
+        <AppText variant="bodyStrong">Custom alarm sound</AppText>
+        <AppText variant="tiny" color={t.ink3} style={styles.caption}>
+          {settings.customAlarmName
+            ? `${settings.customAlarmName} plays on the full-screen alarm.`
+            : 'Pick a song or recording from your phone. It plays on the full-screen alarm.'}
+        </AppText>
+        <View style={styles.buttonRow}>
+          <Button
+            label={settings.customAlarmUri ? 'Change sound' : 'Choose from phone'}
+            compact
+            disabled={busy !== null}
+            icon={<Icon name="music" size={13} color={t.ink2} />}
+            onPress={() => void pickCustomSound()}
+          />
+          {settings.customAlarmUri ? (
+            <Button
+              label="Use built-in"
+              compact
+              disabled={busy !== null}
+              onPress={clearCustomSound}
+            />
+          ) : null}
+        </View>
+        <AppText variant="tiny" color={t.ink3} style={{ marginTop: 8 }}>
+          Custom audio is used whenever Kadi is open. Background notifications still use the
+          built-in tone above.
+        </AppText>
+
+        <View style={styles.buttonRow}>
+          <Button
+            label="Test alarm"
+            variant="primary"
+            compact
+            icon={<Icon name="bell" size={13} color={t.btnFg} />}
+            onPress={ringTest}
+          />
+          <Button
+            label={busy === 'test' ? 'Scheduling…' : 'Test notification'}
+            compact
+            disabled={busy !== null}
+            onPress={() => void sendTest()}
+          />
+        </View>
+        <AppText variant="tiny" color={t.ink3} style={{ marginTop: 8 }}>
+          Test alarm rings in the app right now. Test notification arrives in about 5 seconds,
+          even if Kadi is in the background.
+        </AppText>
       </Panel>
 
       <SectionLabel>Data</SectionLabel>
@@ -397,6 +571,17 @@ const styles = StyleSheet.create({
   buttonRow: { flexDirection: 'row', flexWrap: 'wrap', gap: 8, marginTop: 14 },
   divider: { height: 1, marginVertical: 12 },
   warnBox: { borderRadius: 0, borderWidth: 1, padding: 10, gap: 8, marginTop: 12 },
+  caption: { marginTop: 2 },
+  segment: { marginTop: 10 },
+  swatches: {
+    flexDirection: 'row',
+    alignItems: 'center',
+    gap: 6,
+    marginTop: 12,
+    paddingTop: 12,
+    borderTopWidth: 1,
+  },
+  swatch: { width: 18, height: 18, borderWidth: 1, borderColor: 'rgba(58, 50, 32, 0.25)' },
   infoRow: {
     flexDirection: 'row',
     alignItems: 'center',

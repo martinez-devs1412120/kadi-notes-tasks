@@ -186,6 +186,7 @@ export function RailDonut({
   const circumference = 2 * Math.PI * radius;
   const value = pct == null ? 0 : Math.max(0, Math.min(100, pct));
   const offset = circumference * (1 - value / 100);
+  const fontSize = pct != null && Math.round(value) >= 100 ? 20 : 24;
 
   return (
     <Svg width={size} height={size} viewBox={`0 0 ${size} ${size}`}>
@@ -215,7 +216,7 @@ export function RailDonut({
         y="49%"
         textAnchor="middle"
         fill={t.ink}
-        fontSize={24}
+        fontSize={fontSize}
         fontFamily={FONTS.black}>
         {pct == null ? '—' : `${Math.round(value)}%`}
       </SvgText>

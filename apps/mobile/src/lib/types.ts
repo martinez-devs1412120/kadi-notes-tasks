@@ -1,5 +1,8 @@
 export type Priority = 'high' | 'medium' | 'low';
 export type Repeat = 'none' | 'daily';
+export type ThemeMode = 'system' | 'light' | 'dark';
+export type VibrationMode = 'off' | 'light' | 'medium' | 'strong';
+export type AlarmSoundId = 'classic' | 'chime' | 'pulse';
 export type ColorId =
   | 'violet'
   | 'blue'
@@ -20,6 +23,8 @@ export interface Task {
   time: string;
   priority: Priority;
   remindBefore: number;
+  /** Ring the full-screen alarm at the task time. Older tasks default to on. */
+  alarm?: boolean;
   repeat: Repeat;
   color: ColorId;
   createdAt: string;
@@ -44,6 +49,12 @@ export interface Note {
 export interface Settings {
   sound: boolean;
   notifications: boolean;
+  theme: ThemeMode;
+  vibration: VibrationMode;
+  alarmSound: AlarmSoundId;
+  /** Copied into Kadi's document folder so it survives cache cleanup. */
+  customAlarmUri: string | null;
+  customAlarmName: string | null;
 }
 
 export interface DayInstance {

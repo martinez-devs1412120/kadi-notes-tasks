@@ -4,15 +4,31 @@
 import { isDateStr, isTimeStr } from './datetime';
 import { COLOR_IDS } from './palette';
 import { PRIORITIES, REMIND_OPTIONS } from './tasks';
-import type { BackupFile, Note, Settings, Task } from './types';
+import type {
+  AlarmSoundId,
+  BackupFile,
+  Note,
+  Settings,
+  Task,
+  ThemeMode,
+  VibrationMode,
+} from './types';
 
 const MAX_TASKS = 2000;
 const MAX_NOTES = 1000;
 const PRIORITY_IDS = Object.keys(PRIORITIES);
+const THEME_MODES: ThemeMode[] = ['system', 'light', 'dark'];
+const VIBRATION_MODES: VibrationMode[] = ['off', 'light', 'medium', 'strong'];
+const ALARM_SOUNDS: AlarmSoundId[] = ['classic', 'chime', 'pulse'];
 
 export const DEFAULT_SETTINGS: Settings = {
   sound: true,
   notifications: true,
+  theme: 'system',
+  vibration: 'medium',
+  alarmSound: 'classic',
+  customAlarmUri: null,
+  customAlarmName: null,
 };
 
 function str(value: unknown, max: number, fallback = ''): string {
@@ -32,12 +48,30 @@ function cleanCompletions(raw: unknown): Record<string, string> {
   return out;
 }
 
-function cleanSettings(raw: unknown): Settings {
+export function normalizeSettings(raw: unknown): Settings {
   if (!raw || typeof raw !== 'object' || Array.isArray(raw)) return { ...DEFAULT_SETTINGS };
   const s = raw as Record<string, unknown>;
+  const customAlarmUri =
+    typeof s.customAlarmUri === 'string' && s.customAlarmUri.startsWith('file://')
+      ? s.customAlarmUri.slice(0, 2048)
+      : null;
   return {
     sound: s.sound !== false,
     notifications: s.notifications !== false,
+    theme: THEME_MODES.includes(s.theme as ThemeMode)
+      ? (s.theme as ThemeMode)
+      : DEFAULT_SETTINGS.theme,
+    vibration: VIBRATION_MODES.includes(s.vibration as VibrationMode)
+      ? (s.vibration as VibrationMode)
+      : DEFAULT_SETTINGS.vibration,
+    alarmSound: ALARM_SOUNDS.includes(s.alarmSound as AlarmSoundId)
+      ? (s.alarmSound as AlarmSoundId)
+      : DEFAULT_SETTINGS.alarmSound,
+    customAlarmUri,
+    customAlarmName:
+      customAlarmUri && typeof s.customAlarmName === 'string' && s.customAlarmName.trim()
+        ? s.customAlarmName.trim().slice(0, 160)
+        : null,
   };
 }
 
@@ -79,6 +113,7 @@ export function normalizeBackup(data: unknown): {
         time: t.time as string,
         priority,
         remindBefore: REMIND_OPTIONS.includes(remind) ? remind : 10,
+        alarm: t.alarm !== false,
         repeat: t.repeat === 'daily' ? 'daily' : 'none',
         color,
         createdAt: isoOrNull(t.createdAt) || now,
@@ -113,7 +148,7 @@ export function normalizeBackup(data: unknown): {
     }
   }
 
-  out.settings = cleanSettings(root.settings);
+  out.settings = normalizeSettings(root.settings);
   return out;
 }
 

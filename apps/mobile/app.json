@@ -2,11 +2,11 @@
   "expo": {
     "name": "Kadi",
     "slug": "kadi",
-    "version": "1.0.0",
+    "version": "1.2.0",
     "orientation": "portrait",
     "icon": "./assets/images/icon.png",
     "scheme": "kadi",
-    "userInterfaceStyle": "light",
+    "userInterfaceStyle": "automatic",
     "platforms": [
       "ios",
       "android"
@@ -20,9 +20,10 @@
     },
     "android": {
       "package": "com.kadi.notes",
+      "versionCode": 2,
       "predictiveBackGestureEnabled": false,
       "adaptiveIcon": {
-        "backgroundColor": "#DFDAD6",
+        "backgroundColor": "#F0DCA9",
         "foregroundImage": "./assets/images/android-icon-foreground.png",
         "monochromeImage": "./assets/images/android-icon-monochrome.png"
       },
@@ -38,22 +39,39 @@
       [
         "expo-splash-screen",
         {
-          "backgroundColor": "#DFDAD6",
+          "backgroundColor": "#F0DCA9",
           "image": "./assets/images/splash-icon.png",
-          "imageWidth": 160
+          "imageWidth": 160,
+          "dark": {
+            "backgroundColor": "#17140F",
+            "image": "./assets/images/splash-icon.png"
+          }
         }
       ],
       [
         "expo-notifications",
         {
           "icon": "./assets/images/notification-icon.png",
-          "color": "#E0863B",
-          "defaultChannel": "reminders",
+          "color": "#DDA826",
+          "defaultChannel": "kadi-alarms-classic-medium",
+          "sounds": [
+            "./assets/sounds/alarm_classic.wav",
+            "./assets/sounds/alarm_chime.wav",
+            "./assets/sounds/alarm_pulse.wav"
+          ],
           "enableRemoteNotifications": false
         }
       ],
       "expo-sharing",
-      "@react-native-community/datetimepicker"
+      "@react-native-community/datetimepicker",
+      [
+        "expo-audio",
+        {
+          "enableBackgroundPlayback": true,
+          "recordAudioAndroid": false
+        }
+      ],
+      "expo-asset"
     ],
     "experiments": {
       "typedRoutes": true,

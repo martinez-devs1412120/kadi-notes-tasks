@@ -4,9 +4,9 @@ import { FONTS } from '@/lib/theme';
 
 export function ProgressRing({
   pct,
-  accent = '#E0863B',
-  ink = '#EDEAE4',
-  track = 'rgba(237, 234, 228, 0.2)',
+  accent = '#DDA826',
+  ink = '#F0DCA9',
+  track = 'rgba(240, 220, 169, 0.2)',
   size = 62,
 }: {
   pct: number;
@@ -15,10 +15,18 @@ export function ProgressRing({
   track?: string;
   size?: number;
 }) {
-  const stroke = 7;
+  const stroke = Math.max(6, Math.round(size * 0.11));
   const radius = (size - stroke) / 2;
   const circumference = 2 * Math.PI * radius;
-  const offset = circumference * (1 - Math.max(0, Math.min(100, pct)) / 100);
+  const value = Math.max(0, Math.min(100, Math.round(pct)));
+  const offset = circumference * (1 - value / 100);
+  // 100% is three characters; shrink it so it never touches the ring.
+  const fontSize =
+    value >= 100
+      ? Math.max(8.5, size * 0.14)
+      : value >= 10
+        ? Math.max(10, size * 0.17)
+        : Math.max(11, size * 0.19);
   return (
     <Svg width={size} height={size} viewBox={`0 0 ${size} ${size}`}>
       <Circle
@@ -44,12 +52,12 @@ export function ProgressRing({
       />
       <SvgText
         x="50%"
-        y="55%"
+        y="55.5%"
         textAnchor="middle"
         fill={ink}
-        fontSize={12}
+        fontSize={fontSize}
         fontFamily={FONTS.mono}>
-        {Math.round(pct)}%
+        {value}%
       </SvgText>
     </Svg>
   );

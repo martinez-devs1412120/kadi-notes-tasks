@@ -24,6 +24,7 @@ import {
   defaultTaskTime,
   fmtDate,
   fmtTime12,
+  isDateStr,
   timeStrFromDate,
   todayStr,
 } from '@/lib/datetime';
@@ -45,7 +46,7 @@ const REMIND_LABEL: Record<number, string> = {
 
 export default function TaskEditorScreen() {
   const t = useTheme();
-  const { id } = useLocalSearchParams<{ id: string }>();
+  const { id, date: dateParam } = useLocalSearchParams<{ id: string; date?: string }>();
   const isNew = id === 'new';
   const task = useStore((s) => s.tasks.find((item) => item.id === id && !item.deletedAt));
   const saveTask = useStore((s) => s.saveTask);
@@ -56,10 +57,11 @@ export default function TaskEditorScreen() {
   const [form, setForm] = useState(() => ({
     title: task?.title || '',
     desc: task?.desc || '',
-    date: task?.date || todayStr(),
+    date: task?.date || (dateParam && isDateStr(dateParam) ? dateParam : todayStr()),
     time: task?.time || defaultTaskTime(),
     priority: (task?.priority || 'medium') as Priority,
     remindBefore: task?.remindBefore ?? 10,
+    alarm: task?.alarm ?? true,
     repeat: (task?.repeat || 'none') as Repeat,
     color: (task?.color || autoColor(task?.id || newId)) as ColorId,
   }));
@@ -94,7 +96,8 @@ export default function TaskEditorScreen() {
       (task.date !== form.date ||
         task.time !== form.time ||
         task.repeat !== form.repeat ||
-        task.remindBefore !== form.remindBefore);
+        task.remindBefore !== form.remindBefore ||
+        (task.alarm ?? true) !== form.alarm);
     if (scheduleChanged && task) {
       pruneTaskSnoozes(task.id);
     }
@@ -115,6 +118,7 @@ export default function TaskEditorScreen() {
       time: form.time,
       priority: form.priority,
       remindBefore: form.remindBefore,
+      alarm: form.alarm,
       repeat: form.repeat,
       color: form.color,
     });
@@ -366,6 +370,22 @@ export default function TaskEditorScreen() {
             })}
           </View>
 
+          <View
+            style={[
+              styles.alarmBox,
+              {
+                borderColor: form.alarm ? t.ink : t.line,
+                backgroundColor: t.surface,
+              },
+            ]}>
+            <SwitchRow
+              label="Alarm at task time"
+              description="Full-screen sound and vibration. It keeps ringing until you tap Done on the task."
+              value={form.alarm}
+              onChange={(alarm) => setForm((f) => ({ ...f, alarm }))}
+            />
+          </View>
+
           <View style={[styles.repeatRow, { borderColor: t.line }]}>
             <SwitchRow
               label="Repeat daily"
@@ -485,6 +505,12 @@ const styles = StyleSheet.create({
     borderRadius: 0,
     paddingHorizontal: 12,
     paddingVertical: 7,
+  },
+  alarmBox: {
+    borderWidth: 1,
+    borderRadius: 0,
+    paddingHorizontal: 12,
+    marginTop: 14,
   },
   repeatRow: {
     marginTop: 18,

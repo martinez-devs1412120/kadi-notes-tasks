@@ -1,7 +1,15 @@
-import type { ReactNode } from 'react';
-import { ScrollView, StyleSheet, View, type StyleProp, type ViewStyle } from 'react-native';
+import type { ReactNode, RefObject } from 'react';
+import {
+  ScrollView,
+  StyleSheet,
+  View,
+  type ScrollViewInstance,
+  type StyleProp,
+  type ViewStyle,
+} from 'react-native';
 import { SafeAreaView } from 'react-native-safe-area-context';
 
+import { useResponsive } from '@/hooks/useResponsive';
 import { useTheme } from '@/hooks/useTheme';
 import { FONTS } from '@/lib/theme';
 
@@ -11,23 +19,39 @@ export function Screen({
   children,
   scroll = true,
   contentStyle,
+  scrollRef,
 }: {
   children: ReactNode;
   scroll?: boolean;
   contentStyle?: StyleProp<ViewStyle>;
+  scrollRef?: RefObject<ScrollViewInstance | null>;
 }) {
   const t = useTheme();
+  const { gutter, maxWidth } = useResponsive();
   return (
     <SafeAreaView style={[styles.safe, { backgroundColor: t.bg }]} edges={['top']}>
       {scroll ? (
         <ScrollView
-          contentContainerStyle={[styles.content, contentStyle]}
+          ref={scrollRef}
+          contentContainerStyle={[
+            styles.content,
+            { paddingHorizontal: gutter, maxWidth },
+            contentStyle,
+          ]}
           keyboardShouldPersistTaps="handled"
           showsVerticalScrollIndicator={false}>
           {children}
         </ScrollView>
       ) : (
-        <View style={[styles.content, styles.fill, contentStyle]}>{children}</View>
+        <View
+          style={[
+            styles.content,
+            styles.fill,
+            { paddingHorizontal: gutter, maxWidth },
+            contentStyle,
+          ]}>
+          {children}
+        </View>
       )}
     </SafeAreaView>
   );
@@ -59,7 +83,12 @@ export function BrandHeader({ subtitle, right }: { subtitle?: string; right?: Re
 
 const styles = StyleSheet.create({
   safe: { flex: 1 },
-  content: { paddingHorizontal: 18, paddingTop: 8, paddingBottom: 128 },
+  content: {
+    width: '100%',
+    alignSelf: 'center',
+    paddingTop: 8,
+    paddingBottom: 132,
+  },
   fill: { flex: 1 },
   header: {
     flexDirection: 'row',

@@ -5,8 +5,8 @@ import { rescheduleReminders } from '@/lib/notifications';
 import { useStore } from '@/store/useStore';
 
 /**
- * Keeps scheduled local notifications in sync with tasks, snoozes and the
- * notification toggles. Debounced so editing a task is cheap.
+ * Keeps scheduled local notifications in sync with tasks, snoozes, the alarm
+ * sound and vibration. Debounced so editing a task is cheap.
  */
 export function useReminderScheduler(): void {
   const hydrated = useStore((s) => s.hydrated);
@@ -14,6 +14,8 @@ export function useReminderScheduler(): void {
   const snoozes = useStore((s) => s.snoozes);
   const enabled = useStore((s) => s.settings.notifications);
   const sound = useStore((s) => s.settings.sound);
+  const alarmSound = useStore((s) => s.settings.alarmSound);
+  const vibration = useStore((s) => s.settings.vibration);
   const timer = useRef<ReturnType<typeof setTimeout> | null>(null);
 
   useEffect(() => {
@@ -21,7 +23,7 @@ export function useReminderScheduler(): void {
     if (timer.current) clearTimeout(timer.current);
     timer.current = setTimeout(() => {
       timer.current = null;
-      void rescheduleReminders(tasks, snoozes, enabled, sound);
+      void rescheduleReminders(tasks, snoozes, enabled, sound, alarmSound, vibration);
     }, 500);
     return () => {
       if (timer.current) {
@@ -29,7 +31,7 @@ export function useReminderScheduler(): void {
         timer.current = null;
       }
     };
-  }, [enabled, hydrated, snoozes, sound, tasks]);
+  }, [alarmSound, enabled, hydrated, snoozes, sound, tasks, vibration]);
 
   useEffect(() => {
     const subscription = AppState.addEventListener('change', (state) => {
@@ -40,6 +42,8 @@ export function useReminderScheduler(): void {
         current.snoozes,
         current.settings.notifications,
         current.settings.sound,
+        current.settings.alarmSound,
+        current.settings.vibration,
       );
     });
     return () => subscription.remove();
@@ -57,6 +61,8 @@ export function useReminderScheduler(): void {
         current.snoozes,
         current.settings.notifications,
         current.settings.sound,
+        current.settings.alarmSound,
+        current.settings.vibration,
       );
     };
     const scheduleMidnight = () => {

@@ -1,3 +1,4 @@
+import { router } from 'expo-router';
 import { useState } from 'react';
 import { StyleSheet, View } from 'react-native';
 
@@ -230,9 +231,7 @@ export default function MonitorScreen() {
             date={date}
             statusChip={statusFor(task, date, today, now)}
             onToggle={(item, day) => toggleTask(item.id, day)}
-            onPress={() => {
-              /* history stays read-only except the checkbox */
-            }}
+            onEdit={(item) => router.push(`/task/${item.id}`)}
           />
         ))
       )}

@@ -1,12 +1,13 @@
-import * as Haptics from 'expo-haptics';
 import { Pressable, StyleSheet, View } from 'react-native';
 
 import { useTheme } from '@/hooks/useTheme';
 import { fmtTime12, isPast, relativeDay } from '@/lib/datetime';
+import { tapHaptic } from '@/lib/haptics';
 import { autoColor, colorHex } from '@/lib/palette';
 import { PRIORITIES, isInstanceDone } from '@/lib/tasks';
 import { FONTS } from '@/lib/theme';
 import type { DayInstance, Task } from '@/lib/types';
+import { useStore } from '@/store/useStore';
 
 import { Icon } from './ui/Icon';
 import { AppText } from './ui/Text';
@@ -15,18 +16,21 @@ export function TaskRow({
   task,
   date,
   onToggle,
-  onPress,
+  onEdit,
   showDate = false,
   statusChip,
+  highlighted = false,
 }: {
   task: Task;
   date: string;
   onToggle: (task: Task, date: string) => void;
-  onPress: (task: Task) => void;
+  onEdit: (task: Task) => void;
   showDate?: boolean;
   statusChip?: string | null;
+  highlighted?: boolean;
 }) {
   const t = useTheme();
+  const vibration = useStore((s) => s.settings.vibration);
   const done = isInstanceDone(task, date);
   const past = isPast(date, task.time) && !done;
   const prio = PRIORITIES[task.priority] || PRIORITIES.medium;
@@ -37,8 +41,8 @@ export function TaskRow({
       style={[
         styles.card,
         {
-          backgroundColor: t.surface,
-          borderColor: past ? t.danger : t.ink,
+          backgroundColor: highlighted ? t.bgSoft : t.surface,
+          borderColor: highlighted ? t.accent : past ? t.danger : t.ink,
           opacity: done ? 0.62 : 1,
         },
       ]}>
@@ -50,7 +54,7 @@ export function TaskRow({
           accessibilityLabel={done ? 'Mark as not done' : 'Mark as done'}
           hitSlop={8}
           onPress={() => {
-            void Haptics.impactAsync(Haptics.ImpactFeedbackStyle.Light);
+            tapHaptic(vibration);
             onToggle(task, date);
           }}
           style={[
@@ -62,38 +66,68 @@ export function TaskRow({
           ]}>
           {done ? <Icon name="check" size={13} color={t.onAccent} /> : null}
         </Pressable>
-        <Pressable style={styles.main} onPress={() => onPress(task)}>
-          <View style={styles.top}>
-            <AppText variant="time" color={t.ink2}>
-              {fmtTime12(task.time)}
-            </AppText>
-            {showDate ? (
-              <AppText variant="micro" color={t.ink3} uppercase>
-                {relativeDay(date)}
+
+        <View style={styles.main}>
+          <View style={styles.topRow}>
+            <View style={styles.tags}>
+              <AppText variant="time" color={t.ink2}>
+                {fmtTime12(task.time)}
               </AppText>
-            ) : null}
-            <View style={[styles.tag, { borderColor: t.line }]}>
-              <View style={[styles.prioDot, { backgroundColor: prio.color }]} />
-              <AppText variant="micro" color={t.ink2} uppercase>
-                {prio.label}
-              </AppText>
-            </View>
-            {task.repeat === 'daily' ? (
-              <View style={[styles.tag, { borderColor: t.ink }]}>
-                <Icon name="repeat" size={9} color={t.ink} />
-                <AppText variant="micro" color={t.ink} uppercase>
-                  daily
+              {showDate ? (
+                <AppText variant="micro" color={t.ink3} uppercase>
+                  {relativeDay(date)}
                 </AppText>
-              </View>
-            ) : null}
-            {statusChip ? (
+              ) : null}
               <View style={[styles.tag, { borderColor: t.line }]}>
+                <View style={[styles.prioDot, { backgroundColor: prio.color }]} />
                 <AppText variant="micro" color={t.ink2} uppercase>
-                  {statusChip}
+                  {prio.label}
                 </AppText>
               </View>
-            ) : null}
+              {task.repeat === 'daily' ? (
+                <View style={[styles.tag, { borderColor: t.ink }]}>
+                  <Icon name="repeat" size={9} color={t.ink} />
+                  <AppText variant="micro" color={t.ink} uppercase>
+                    daily
+                  </AppText>
+                </View>
+              ) : null}
+              {statusChip ? (
+                <View style={[styles.tag, { borderColor: t.line }]}>
+                  <AppText variant="micro" color={t.ink2} uppercase>
+                    {statusChip}
+                  </AppText>
+                </View>
+              ) : null}
+              {highlighted ? (
+                <View style={[styles.tag, { borderColor: t.accent, backgroundColor: t.accent }]}>
+                  <Icon name="bell" size={9} color={t.onAccent} />
+                  <AppText variant="micro" color={t.onAccent} uppercase>
+                    reminder
+                  </AppText>
+                </View>
+              ) : null}
+            </View>
+
+            <Pressable
+              accessibilityRole="button"
+              accessibilityLabel={`Edit ${task.title}`}
+              hitSlop={8}
+              onPress={() => {
+                tapHaptic(vibration);
+                onEdit(task);
+              }}
+              style={({ pressed }) => [
+                styles.edit,
+                {
+                  borderColor: t.line,
+                  backgroundColor: pressed ? t.surface2 : 'transparent',
+                },
+              ]}>
+              <Icon name="edit-2" size={13} color={t.ink2} />
+            </Pressable>
           </View>
+
           <AppText
             variant="bodyStrong"
             color={done ? t.ink3 : t.ink}
@@ -109,7 +143,7 @@ export function TaskRow({
               {task.desc}
             </AppText>
           ) : null}
-        </Pressable>
+        </View>
       </View>
     </View>
   );
@@ -145,7 +179,18 @@ const styles = StyleSheet.create({
     marginTop: 1,
   },
   main: { flex: 1, minWidth: 0 },
-  top: { flexDirection: 'row', alignItems: 'center', gap: 7, flexWrap: 'wrap' },
+  topRow: {
+    flexDirection: 'row',
+    alignItems: 'flex-start',
+    gap: 8,
+  },
+  tags: {
+    flex: 1,
+    flexDirection: 'row',
+    alignItems: 'center',
+    gap: 7,
+    flexWrap: 'wrap',
+  },
   tag: {
     flexDirection: 'row',
     alignItems: 'center',
@@ -156,5 +201,14 @@ const styles = StyleSheet.create({
     paddingVertical: 1,
   },
   prioDot: { width: 5, height: 5, borderRadius: 0 },
+  edit: {
+    width: 27,
+    height: 27,
+    borderWidth: 1,
+    alignItems: 'center',
+    justifyContent: 'center',
+    marginTop: -2,
+    marginRight: -2,
+  },
   title: { marginTop: 5, letterSpacing: -0.1, fontFamily: FONTS.semi },
 });

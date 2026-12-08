@@ -2,7 +2,7 @@ import AsyncStorage from '@react-native-async-storage/async-storage';
 import { create } from 'zustand';
 import { createJSONStorage, persist } from 'zustand/middleware';
 
-import { DEFAULT_SETTINGS } from '@/lib/backup';
+import { DEFAULT_SETTINGS, normalizeSettings } from '@/lib/backup';
 import { pruneSnoozes, snoozeKey } from '@/lib/reminder-plan';
 import { toggleInstance } from '@/lib/tasks';
 import type { Note, Settings, Task } from '@/lib/types';
@@ -149,6 +149,24 @@ export const useStore = create<State>()(
     {
       name: 'kadi-mobile-v1',
       storage: createJSONStorage(() => AsyncStorage),
+      version: 2,
+      // Older installs only stored sound/notifications. Fill in the newer
+      // appearance and alarm preferences instead of leaving them undefined.
+      migrate: (persisted) => {
+        const state = (persisted || {}) as Partial<State>;
+        return {
+          ...state,
+          settings: normalizeSettings(state.settings),
+        } as State;
+      },
+      merge: (persisted, current) => {
+        const state = (persisted || {}) as Partial<State>;
+        return {
+          ...current,
+          ...state,
+          settings: normalizeSettings(state.settings),
+        };
+      },
       partialize: (state) => ({
         tasks: state.tasks,
         notes: state.notes,

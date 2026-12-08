@@ -28,20 +28,22 @@ export interface Theme {
 }
 
 /**
- * ColrShade palette. The mobile app is intentionally light-only so the
- * warm gray / cream / orange identity stays consistent on every device.
+ * Cassette Deck — the current Kadi mix.
+ *
+ * Light is the reference palette. Dark keeps the same warm tape-deck
+ * character by shifting the paper to smoked brown and the ink to warm cream.
  */
 const palette = {
-  bg: '#DFDAD6',
-  bgSoft: '#D2CDC7',
-  surface: '#EDEAE4',
-  surface2: '#CFC9BE',
-  ink: '#171718',
-  muted: '#5E5B54',
-  primary: '#E0863B',
-  onPrimary: '#1D1206',
-  accent: '#8E6946',
-  pop: '#E0A36B',
+  bg: '#F0DCA9',
+  bgSoft: '#E7CFA0',
+  surface: '#E59579',
+  surface2: '#E9B244',
+  ink: '#3A3220',
+  muted: '#7A6E52',
+  primary: '#35301F',
+  onPrimary: '#F0DCA9',
+  accent: '#DDA826',
+  pop: '#8FA5C5',
 } as const;
 
 export const themes: Record<'light' | 'dark', Theme> = {
@@ -52,50 +54,50 @@ export const themes: Record<'light' | 'dark', Theme> = {
     surface: palette.surface,
     surface2: palette.surface2,
     ink: palette.ink,
-    ink2: palette.muted,
-    ink3: '#837E75',
-    line: '#C6C0B5',
+    ink2: '#584E36',
+    ink3: palette.muted,
+    line: '#C6AF78',
     lineStrong: palette.ink,
-    accent: palette.primary,
-    onAccent: palette.onPrimary,
+    accent: palette.accent,
+    onAccent: palette.ink,
     pop: palette.pop,
     brown: palette.accent,
     btnBg: palette.primary,
     btnFg: palette.onPrimary,
-    panel: palette.ink,
-    panelInk: palette.surface,
-    panelMuted: 'rgba(237, 234, 228, 0.62)',
-    danger: '#A4472F',
-    dangerTint: '#E3C8BF',
-    warn: palette.accent,
-    warnTint: '#E4D4C2',
-    overlay: 'rgba(23, 23, 24, 0.42)',
+    panel: palette.primary,
+    panelInk: palette.onPrimary,
+    panelMuted: 'rgba(240, 220, 169, 0.64)',
+    danger: '#9E3524',
+    dangerTint: '#E7B5A2',
+    warn: '#7E5700',
+    warnTint: palette.bgSoft,
+    overlay: 'rgba(58, 50, 32, 0.56)',
   },
   dark: {
     mode: 'dark',
-    bg: palette.bg,
-    bgSoft: palette.bgSoft,
-    surface: palette.surface,
-    surface2: palette.surface2,
-    ink: palette.ink,
-    ink2: palette.muted,
-    ink3: '#837E75',
-    line: '#C6C0B5',
-    lineStrong: palette.ink,
-    accent: palette.primary,
-    onAccent: palette.onPrimary,
+    bg: '#17140F',
+    bgSoft: '#211C13',
+    surface: '#2B251A',
+    surface2: '#3B3220',
+    ink: '#F3E4B9',
+    ink2: '#D0BE91',
+    ink3: '#A2916A',
+    line: '#4F4429',
+    lineStrong: '#F3E4B9',
+    accent: '#E9B244',
+    onAccent: '#231B0B',
     pop: palette.pop,
     brown: palette.accent,
-    btnBg: palette.primary,
-    btnFg: palette.onPrimary,
-    panel: palette.ink,
-    panelInk: palette.surface,
-    panelMuted: 'rgba(237, 234, 228, 0.62)',
-    danger: '#A4472F',
-    dangerTint: '#E3C8BF',
-    warn: palette.accent,
-    warnTint: '#E4D4C2',
-    overlay: 'rgba(23, 23, 24, 0.42)',
+    btnBg: '#E9B244',
+    btnFg: '#231B0B',
+    panel: '#0F0D09',
+    panelInk: '#F3E4B9',
+    panelMuted: 'rgba(243, 228, 185, 0.62)',
+    danger: '#E07A5F',
+    dangerTint: '#4A2A22',
+    warn: '#E9B244',
+    warnTint: '#4A3C18',
+    overlay: 'rgba(0, 0, 0, 0.64)',
   },
 };
 
@@ -130,3 +132,6 @@ export const FONTS = {
 export const shadow = { elevation: 0 } as object;
 
 export const shadowLg = { elevation: 0 } as object;
+
+/** Content stays readable on tablets and foldables instead of stretching. */
+export const MAX_CONTENT_WIDTH = 760;

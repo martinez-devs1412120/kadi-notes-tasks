@@ -5,11 +5,13 @@ import { Inter_700Bold } from '@expo-google-fonts/inter/700Bold';
 import { Inter_800ExtraBold } from '@expo-google-fonts/inter/800ExtraBold';
 import { Inter_900Black } from '@expo-google-fonts/inter/900Black';
 import { useFonts } from 'expo-font';
-import { DefaultTheme, Stack, ThemeProvider } from 'expo-router';
+import { DarkTheme, DefaultTheme, Stack, ThemeProvider } from 'expo-router';
 import * as SplashScreen from 'expo-splash-screen';
 import { StatusBar } from 'expo-status-bar';
-import { useEffect } from 'react';
+import * as SystemUI from 'expo-system-ui';
+import { useEffect, useMemo } from 'react';
 
+import { AlarmHost } from '@/components/AlarmHost';
 import { ToastHost } from '@/components/ToastHost';
 import { useHydrated } from '@/hooks/useHydrated';
 import { useNotificationObserver } from '@/hooks/useNotificationObserver';
@@ -26,8 +28,8 @@ installNotificationHandler();
 
 /**
  * Mounted only after the store is hydrated and the navigator exists, so a
- * notification that launched the app can act on real tasks and deep link
- * without racing startup.
+ * notification that launched the app can act on real tasks and highlight the
+ * task without racing startup.
  */
 function NotificationBridge() {
   useNotificationObserver();
@@ -57,11 +59,17 @@ function Shell() {
     });
   }, [ready]);
 
+  useEffect(() => {
+    SystemUI.setBackgroundColorAsync(t.bg).catch(() => {
+      /* web and older devices may not support this */
+    });
+  }, [t.bg]);
+
   if (!ready) return null;
 
   return (
     <>
-      <StatusBar style="dark" />
+      <StatusBar style={t.mode === 'dark' ? 'light' : 'dark'} />
       <Stack
         screenOptions={{
           headerShown: false,
@@ -80,22 +88,28 @@ function Shell() {
       </Stack>
       <NotificationBridge />
       <ToastHost />
+      <AlarmHost />
     </>
   );
 }
 
 export default function RootLayout() {
-  const navigationTheme = {
-    ...DefaultTheme,
-    colors: {
-      ...DefaultTheme.colors,
-      background: '#DFDAD6',
-      card: '#DFDAD6',
-      text: '#171718',
-      border: '#C6C0B5',
-      primary: '#E0863B',
-    },
-  };
+  const t = useTheme();
+  const navigationTheme = useMemo(() => {
+    const base = t.mode === 'dark' ? DarkTheme : DefaultTheme;
+    return {
+      ...base,
+      colors: {
+        ...base.colors,
+        background: t.bg,
+        card: t.bg,
+        text: t.ink,
+        border: t.line,
+        primary: t.accent,
+        notification: t.accent,
+      },
+    };
+  }, [t]);
 
   return (
     <ThemeProvider value={navigationTheme}>
