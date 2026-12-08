@@ -10,15 +10,25 @@ separate and keeps deploying to GitHub Pages.
 ## Features
 
 - Tasks, notes, daily repeats, completion history and the Monitor screen.
-- **Real local alarms** scheduled with the OS, so reminders fire while the app is
-  closed (permission required). Each alarm has **Mark done** and **Snooze 5m**
-  actions.
+- **Per-task alarms** scheduled with the OS. At the due time a full-screen alarm
+  loops sound and strong vibration until the task is marked done; the OS
+  notification keeps **Mark done** and **Snooze 5m** actions.
+- **Custom alarm sounds** picked from the phone and copied into app storage,
+  with the bundled tones as a fallback.
 - JSON backup export/import, compatible with the web app's backup files.
-- The light-only ColrShade rail design: warm gray and cream surfaces, sharp
-  corners, orange accents, hatched bar charts and donut/line metrics.
+- The **Cassette Deck** design system with light and dark themes, sharp corners,
+  gold accents, and a merged Tasks screen with a centered Add tab.
 
 There is no cloud sync or remote push. The app has no network code and needs no
 environment variables or backend.
+
+## Install the Android app
+
+Download the latest APK from
+[GitHub Releases](https://github.com/martinez-devs1412120/kadi-notes-tasks/releases/latest)
+(`kadi-1.2.0-alarm.apk`). Install it over an older Kadi build to update in place
+and keep local data - same package and signing certificate. The release notes
+include install steps, alarm behavior and a quick test checklist.
 
 ## Quick start
 
@@ -45,6 +55,8 @@ npm run ios       # macOS + Xcode only
 2. On Android 12+, allow **exact alarms** when prompted. Without it the OS may
    delay reminders by a few minutes; the app still schedules them.
 3. Create a task with a date, time and reminder lead time.
+4. Leave **Alarm at task time** on for the full-screen alarm, or turn it off for
+   a notification-only reminder.
 
 The planner schedules a "coming up" alarm before the task and a "due" alarm at
 the task time. Daily tasks are planned for the next 7 days and refreshed
@@ -73,7 +85,7 @@ src/app/                 Expo Router routes
   (tabs)/                Today · Tasks · Notes · Monitor · Settings
   task/[id].tsx          create / edit a task
   note/[id].tsx          create / edit a note
-src/components/          design system + task row, toasts, charts, heatmap, calendar
+src/components/          design system, task row, full-screen alarm, toasts, charts
 src/lib/                 pure logic: datetime, tasks, palette, reminder plan,
                          backup validation, notification scheduling
 src/store/               persisted Zustand store and toasts
@@ -105,16 +117,17 @@ integration lives in `src/lib/notifications.ts` and the hooks.
 - iOS allows at most 64 pending local notifications, so Kadi caps its plan at 48.
 - Android OEM battery managers can still delay alarms; exact-alarm permission and
   the `alarmClock` delivery mode help.
+- Android notification channels cannot loop arbitrary picked audio. When Kadi is
+  fully closed the notification plays the built-in tone once; the looping
+  full-screen alarm starts as soon as the app opens.
 - Backups are manual. Export after big changes and keep the file somewhere safe.
 - The app targets iOS and Android; the web PWA remains the web experience.
 
 ## Design
 
-The native app uses the **ColrShade rail** system: warm gray `#DFDAD6` page,
-cream `#EDEAE4` surfaces, ink `#171718` hairline borders, orange `#E0863B`
-primary actions and brown `#8E6946` secondary accents. Everything is
-square-edged — no rounded corners in the chrome. Labels and times use monospace
-type, tasks carry a thin earth-tone rail, and Monitor renders hatched bar
-charts, a 30-day line and a ring/donut over the HabitKit-style dot grid.
-The UI is intentionally light-only so the palette stays consistent on every
-device.
+The native app uses the **Cassette Deck** system: warm cream and charcoal
+surfaces, gold `#DDA826` accents, ink hairline borders and square-edged chrome.
+Labels and times use monospace type, and the merged Tasks screen has Today /
+Tomorrow / All ranges with a centered Add key in the tab bar. Light and dark
+themes follow the system by default and can be forced in Settings. Monitor keeps
+the HabitKit-style dot grid, hatched bars and donut/line metrics.
