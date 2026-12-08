@@ -12,18 +12,20 @@ GitHub Pages auto-deploys on every push to `main` (see
 ## Native Android & iOS app
 
 A native companion lives in [`apps/mobile`](./apps/mobile) — **Expo + React
-Native + TypeScript**, sharing the same data model and screen structure while
-using its own ColrShade rail design:
+Native + TypeScript**, sharing the same data model and screen structure with its
+own **Cassette Deck** design and light/dark themes:
 
-- **OS-scheduled local reminders** that fire with the app closed, with
-  **Done** and **Snooze 5m** notification actions.
+- **Per-task alarms** scheduled with the OS, including a full-screen alarm that
+  rings until the task is done. Notifications keep **Done** and **Snooze 5m**
+  actions.
+- **Custom alarm sounds** picked from the phone, with bundled tones as fallback.
 - Local-first storage with no account, server or network dependency.
 - JSON backup export/import compatible with the web app.
 - Same Today / Tasks / Notes / Monitor / Settings tabs.
 
-**Android download:** [Kadi 1.2.0 APK](https://github.com/martinez-devs1412120/kadi-notes-tasks/releases/latest)
-- install it over an older Kadi build to update in place and keep local data.
-The [release notes](https://github.com/martinez-devs1412120/kadi-notes-tasks/releases/latest)
+**Android download:** [Kadi 1.2.0 APK](https://github.com/martinez-devs1412120/kadi-notes-tasks/releases/latest).
+Install it over an older Kadi build to update in place and keep local data. The
+[release notes](https://github.com/martinez-devs1412120/kadi-notes-tasks/releases/latest)
 include install steps, alarm behavior, and a quick test checklist.
 
 The root React PWA is unchanged and keeps deploying to GitHub Pages. Setup and
