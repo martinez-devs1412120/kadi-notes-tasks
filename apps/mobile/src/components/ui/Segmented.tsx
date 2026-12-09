@@ -54,7 +54,7 @@ export function Segmented<T extends string>({
 }
 
 const styles = StyleSheet.create({
-  row: { flexDirection: 'row', gap: 6 },
+  row: { flexDirection: 'row', gap: 7 },
   option: {
     flex: 1,
     minWidth: 0,
@@ -63,7 +63,8 @@ const styles = StyleSheet.create({
     alignItems: 'center',
     justifyContent: 'center',
     paddingHorizontal: 4,
-    paddingVertical: 9,
+    paddingVertical: 10,
+    minHeight: 42,
   },
-  label: { fontSize: 9.5, letterSpacing: 0.7 },
+  label: { fontSize: 10.5, letterSpacing: 0.6 },
 });

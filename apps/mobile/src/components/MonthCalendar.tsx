@@ -11,6 +11,8 @@ import { IconButton } from './ui/IconButton';
 import { AppText } from './ui/Text';
 
 const WD = ['Mon', 'Tue', 'Wed', 'Thu', 'Fri', 'Sat', 'Sun'];
+/** The light blue "partial" cell keeps dark ink in both themes. */
+const POP_INK = '#2A2417';
 const MONTHS = [
   'January', 'February', 'March', 'April', 'May', 'June',
   'July', 'August', 'September', 'October', 'November', 'December',
@@ -51,13 +53,13 @@ export function MonthCalendar({
           <IconButton
             name="chevron-left"
             label="Previous month"
-            size={15}
+            size={16}
             onPress={() => onShift(-1)}
           />
           <IconButton
             name="chevron-right"
             label="Next month"
-            size={15}
+            size={16}
             onPress={() => onShift(1)}
           />
         </View>
@@ -66,7 +68,7 @@ export function MonthCalendar({
       <View style={styles.weekdays}>
         {WD.map((day) => (
           <View key={day} style={styles.wdCell}>
-            <AppText variant="micro" color={t.ink3} uppercase>
+            <AppText variant="micro" color={t.ink2} uppercase>
               {day.slice(0, 1)}
             </AppText>
           </View>
@@ -84,7 +86,7 @@ export function MonthCalendar({
           const missed = total > 0 && done === 0 && date < today;
 
           let bg = 'transparent';
-          let fg = t.ink3;
+          let fg = t.ink2;
           if (total > 0) {
             fg = t.ink;
             if (complete) {
@@ -92,6 +94,7 @@ export function MonthCalendar({
               fg = t.onAccent;
             } else if (partial) {
               bg = t.pop;
+              fg = POP_INK;
             } else if (missed) {
               bg = t.dangerTint;
               fg = t.danger;

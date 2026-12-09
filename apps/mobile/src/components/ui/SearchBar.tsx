@@ -17,7 +17,7 @@ export function SearchBar({
   const t = useTheme();
   return (
     <View style={[styles.wrap, { backgroundColor: t.surface, borderColor: t.lineStrong }]}>
-      <Icon name="search" size={15} color={t.ink2} />
+      <Icon name="search" size={16} color={t.ink2} />
       <TextInput
         value={value}
         onChangeText={onChangeText}
@@ -35,17 +35,17 @@ const styles = StyleSheet.create({
   wrap: {
     flexDirection: 'row',
     alignItems: 'center',
-    gap: 8,
+    gap: 9,
     borderWidth: 1,
     borderRadius: 0,
-    paddingHorizontal: 12,
-    marginTop: 8,
+    paddingHorizontal: 13,
+    marginTop: 10,
   },
   input: {
     flex: 1,
-    minHeight: 44,
-    fontSize: 13.5,
+    minHeight: 48,
+    fontSize: 15,
     fontFamily: FONTS.regular,
-    paddingVertical: 8,
+    paddingVertical: 9,
   },
 });

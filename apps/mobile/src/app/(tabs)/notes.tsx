@@ -4,14 +4,12 @@ import { Pressable, StyleSheet, View } from 'react-native';
 
 import { Button } from '@/components/ui/Button';
 import { EmptyState } from '@/components/ui/EmptyState';
-import { Fab } from '@/components/ui/Fab';
 import { Icon } from '@/components/ui/Icon';
-import { BrandHeader, Screen } from '@/components/ui/Screen';
+import { BrandHeader, PageTitle, Screen } from '@/components/ui/Screen';
 import { SearchBar } from '@/components/ui/SearchBar';
 import { AppText } from '@/components/ui/Text';
 import { useTheme } from '@/hooks/useTheme';
 import { fmtDateShort, todayStr } from '@/lib/datetime';
-import { FONTS } from '@/lib/theme';
 import type { Note } from '@/lib/types';
 import { useStore } from '@/store/useStore';
 
@@ -45,103 +43,95 @@ export default function NotesScreen() {
   const openNote = (note: Note) => router.push(`/note/${note.id}`);
 
   return (
-    <View style={styles.root}>
-      <Screen>
-        <BrandHeader />
-
-        <View style={styles.head}>
-          <AppText variant="title" style={{ fontFamily: FONTS.extra }}>
-            Notes
-          </AppText>
+    <Screen>
+      <BrandHeader />
+      <PageTitle
+        title="Notes"
+        right={
           <Button
             label="New note"
             variant="primary"
             compact
-            icon={<Icon name="plus" size={13} color={t.btnFg} />}
+            icon={<Icon name="plus" size={14} color={t.btnFg} />}
             onPress={() => router.push('/note/new')}
           />
-        </View>
+        }
+      />
 
-        <SearchBar value={query} onChangeText={setQuery} placeholder="Search notes" />
-        <View style={{ height: 16 }} />
+      <SearchBar value={query} onChangeText={setQuery} placeholder="Search notes" />
+      <View style={{ height: 18 }} />
 
-        {shown.length === 0 ? (
-          <EmptyState
-            icon="file-text"
-            message={
-              notes.filter((note) => !note.deletedAt).length === 0
-                ? 'No notes yet.'
-                : query.trim()
-                  ? `No notes matching “${query.trim()}”.`
-                  : 'No notes yet.'
-            }
-          />
-        ) : (
-          shown.map((note, index) => (
-            <Pressable
-              key={note.id}
-              accessibilityRole="button"
-              onPress={() => openNote(note)}
-              style={({ pressed }) => [
-                styles.card,
-                {
-                  backgroundColor: t.surface,
-                  borderColor: t.ink,
-                  opacity: pressed ? 0.78 : 1,
-                },
-              ]}>
-              <View style={[styles.cardRail, { backgroundColor: t.accent }]} />
-              <View style={styles.cardBody}>
-                <View style={styles.cardTop}>
-                  <AppText variant="micro" color={t.ink3} uppercase>
-                    Note / {String(index + 1).padStart(2, '0')}
-                  </AppText>
-                  <Icon name="arrow-up-right" size={14} color={t.ink3} />
-                </View>
-                <AppText variant="subtitle" numberOfLines={1} style={styles.title}>
-                  {note.title}
+      {shown.length === 0 ? (
+        <EmptyState
+          icon="file-text"
+          message={
+            notes.filter((note) => !note.deletedAt).length === 0
+              ? 'No notes yet.'
+              : query.trim()
+                ? `No notes matching “${query.trim()}”.`
+                : 'No notes yet.'
+          }
+        />
+      ) : (
+        shown.map((note, index) => (
+          <Pressable
+            key={note.id}
+            accessibilityRole="button"
+            onPress={() => openNote(note)}
+            style={({ pressed }) => [
+              styles.card,
+              {
+                backgroundColor: t.surface,
+                borderColor: t.ink,
+                opacity: pressed ? 0.78 : 1,
+              },
+            ]}>
+            <View style={[styles.cardRail, { backgroundColor: t.accent }]} />
+            <View style={styles.cardBody}>
+              <View style={styles.cardTop}>
+                <AppText variant="micro" color={t.ink2} uppercase>
+                  Note / {String(index + 1).padStart(2, '0')}
                 </AppText>
-                <AppText
-                  variant="small"
-                  color={t.ink2}
-                  numberOfLines={4}
-                  style={styles.excerpt}>
-                  {note.content || '(empty)'}
-                </AppText>
-                <AppText variant="micro" color={t.ink3} uppercase style={styles.time}>
-                  edited {timeAgo(note.updatedAt)}
-                </AppText>
+                <Icon name="arrow-up-right" size={15} color={t.ink2} />
               </View>
-            </Pressable>
-          ))
-        )}
-      </Screen>
-
-      <Fab onPress={() => router.push('/note/new')} label="New note" />
-    </View>
+              <AppText variant="subtitle" numberOfLines={1} style={styles.title}>
+                {note.title}
+              </AppText>
+              <AppText
+                variant="small"
+                color={t.ink2}
+                numberOfLines={4}
+                style={styles.excerpt}>
+                {note.content || '(empty)'}
+              </AppText>
+              <AppText variant="micro" color={t.ink2} uppercase style={styles.time}>
+                edited {timeAgo(note.updatedAt)}
+              </AppText>
+            </View>
+          </Pressable>
+        ))
+      )}
+    </Screen>
   );
 }
 
 const styles = StyleSheet.create({
-  root: { flex: 1 },
-  head: {
-    flexDirection: 'row',
-    alignItems: 'center',
-    justifyContent: 'space-between',
-    marginTop: 2,
-    marginBottom: 4,
-  },
   card: {
     flexDirection: 'row',
     borderRadius: 0,
     borderWidth: 1,
-    marginBottom: 10,
+    marginBottom: 12,
     overflow: 'hidden',
   },
-  cardRail: { width: 4 },
-  cardBody: { flex: 1, padding: 14 },
-  cardTop: { flexDirection: 'row', alignItems: 'center', justifyContent: 'space-between', gap: 8 },
-  title: { fontSize: 16.5, lineHeight: 21, marginTop: 3 },
-  excerpt: { marginTop: 6, lineHeight: 20 },
-  time: { marginTop: 9 },
+  cardRail: { width: 5 },
+  cardBody: { flex: 1, padding: 15 },
+  cardTop: {
+    flexDirection: 'row',
+    alignItems: 'center',
+    justifyContent: 'space-between',
+    gap: 8,
+  },
+  title: { fontSize: 17.5, lineHeight: 22, marginTop: 4 },
+  excerpt: { marginTop: 7, lineHeight: 20 },
+  time: { marginTop: 10 },
 });

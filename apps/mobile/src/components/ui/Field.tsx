@@ -28,14 +28,14 @@ export function Field({ label, hint, style, multiline, ...rest }: Props) {
             backgroundColor: t.surface,
             borderColor: t.lineStrong,
             color: t.ink,
-            minHeight: multiline ? 78 : undefined,
+            minHeight: multiline ? 92 : 48,
             textAlignVertical: multiline ? 'top' : 'center',
           },
           style,
         ]}
       />
       {hint ? (
-        <AppText variant="tiny" color={t.ink3} style={styles.hint}>
+        <AppText variant="tiny" color={t.ink2} style={styles.hint}>
           {hint}
         </AppText>
       ) : null}
@@ -49,11 +49,11 @@ const styles = StyleSheet.create({
     marginTop: 6,
     borderWidth: 1,
     borderRadius: 0,
-    paddingHorizontal: 12,
-    paddingVertical: 11,
-    fontSize: 14,
+    paddingHorizontal: 13,
+    paddingVertical: 12,
+    fontSize: 15,
     fontFamily: FONTS.regular,
-    lineHeight: 20,
+    lineHeight: 21,
   },
-  hint: { marginTop: 5 },
+  hint: { marginTop: 6 },
 });

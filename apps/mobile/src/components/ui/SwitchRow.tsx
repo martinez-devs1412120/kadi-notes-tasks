@@ -25,7 +25,7 @@ export function SwitchRow({
       <View style={styles.text}>
         <AppText variant="bodyStrong">{label}</AppText>
         {description ? (
-          <AppText variant="tiny" color={t.ink3} style={{ marginTop: 2 }}>
+          <AppText variant="tiny" color={t.ink2} style={{ marginTop: 3 }}>
             {description}
           </AppText>
         ) : null}
@@ -34,7 +34,7 @@ export function SwitchRow({
         style={[
           styles.track,
           {
-            backgroundColor: value ? t.accent : t.surface2,
+            backgroundColor: value ? t.accent : t.bg,
             borderColor: t.ink,
           },
         ]}>
@@ -42,7 +42,7 @@ export function SwitchRow({
           style={[
             styles.knob,
             {
-              left: value ? 21 : 3,
+              left: value ? 24 : 4,
               backgroundColor: value ? t.onAccent : t.ink,
             },
           ]}
@@ -58,21 +58,21 @@ const styles = StyleSheet.create({
     alignItems: 'center',
     justifyContent: 'space-between',
     gap: 16,
-    paddingVertical: 10,
+    paddingVertical: 11,
   },
   text: { flex: 1 },
   track: {
-    width: 42,
-    height: 24,
+    width: 46,
+    height: 26,
     borderRadius: 0,
     borderWidth: 1,
     justifyContent: 'center',
   },
   knob: {
     position: 'absolute',
-    width: 16,
-    height: 16,
+    width: 18,
+    height: 18,
     borderRadius: 0,
-    top: 3,
+    top: 4,
   },
 });

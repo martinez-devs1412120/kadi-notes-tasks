@@ -8,7 +8,7 @@ import { RailBarChart, RailDonut, RailLineChart } from '@/components/RailCharts'
 import { TaskRow } from '@/components/TaskRow';
 import { EmptyState } from '@/components/ui/EmptyState';
 import { Panel, SectionLabel } from '@/components/ui/Panel';
-import { BrandHeader, Screen } from '@/components/ui/Screen';
+import { BrandHeader, PageTitle, Screen } from '@/components/ui/Screen';
 import { AppText } from '@/components/ui/Text';
 import { useNow } from '@/hooks/useNow';
 import { useTheme } from '@/hooks/useTheme';
@@ -105,21 +105,16 @@ export default function MonitorScreen() {
     <Screen>
       <BrandHeader />
 
-      <View style={styles.pageHead}>
-        <View>
-          <AppText variant="micro" color={t.ink3} uppercase>
-            Metrics / local
-          </AppText>
-          <AppText variant="title" style={{ fontFamily: FONTS.extra }}>
-            Monitor
-          </AppText>
-        </View>
-        <View style={[styles.periodTag, { borderColor: t.line }]}>
-          <AppText variant="micro" color={t.ink2} uppercase>
-            30 days
-          </AppText>
-        </View>
-      </View>
+      <PageTitle
+        title="Monitor"
+        right={
+          <View style={[styles.periodTag, { borderColor: t.line }]}>
+            <AppText variant="micro" color={t.ink2} uppercase>
+              30 days
+            </AppText>
+          </View>
+        }
+      />
 
       <View
         style={[
@@ -146,27 +141,23 @@ export default function MonitorScreen() {
         <Figure index={3} value={String(stats.totalDone)} label="Total done" />
       </View>
 
-      <SectionLabel>Activity — last 7 days</SectionLabel>
+      <SectionLabel>Last 7 days</SectionLabel>
       <Panel>
         <View style={styles.chartHead}>
           <AppText variant="bodyStrong">Tasks completed</AppText>
-          <AppText variant="micro" color={t.ink3} uppercase>
+          <AppText variant="micro" color={t.ink2} uppercase>
             {stats.week.done}/{stats.week.total} this week
           </AppText>
         </View>
         <RailBarChart data={stats.weekBars} />
       </Panel>
 
-      <SectionLabel>Completion — 30 days</SectionLabel>
+      <SectionLabel>30-day rate</SectionLabel>
       <Panel>
         <View style={styles.rateRow}>
           <RailDonut pct={stats.rate30} label="30-day rate" />
           <View style={styles.rateCopy}>
-            <AppText variant="bodyStrong">Consistency rail</AppText>
-            <AppText variant="small" color={t.ink2} style={{ marginTop: 4 }}>
-              Solid bars are finished tasks. Hatched space is everything still on the
-              schedule.
-            </AppText>
+            <AppText variant="bodyStrong">Done vs scheduled</AppText>
             <View style={styles.legendRow}>
               <View style={[styles.legendSquare, { backgroundColor: t.accent }]} />
               <AppText variant="micro" color={t.ink2} uppercase>
@@ -182,7 +173,7 @@ export default function MonitorScreen() {
         <RailLineChart values={stats.lineValues} />
       </Panel>
 
-      <SectionLabel>Consistency — last 18 weeks</SectionLabel>
+      <SectionLabel>18-week grid</SectionLabel>
       <Panel>
         <DotGrid tasks={tasks} weeks={18} onPick={pickDate} />
         <View style={styles.chips}>
@@ -205,7 +196,7 @@ export default function MonitorScreen() {
         </View>
       </Panel>
 
-      <SectionLabel>History</SectionLabel>
+      <SectionLabel>Calendar</SectionLabel>
       <Panel>
         <MonthCalendar
           tasks={tasks}
@@ -218,7 +209,7 @@ export default function MonitorScreen() {
 
       <SectionLabel>
         {fmtDate(selected)}
-        {selected === today ? ' — today' : ''}
+        {selected === today ? ' · Today' : ''}
       </SectionLabel>
 
       {selectedInstances.length === 0 ? (
@@ -288,13 +279,6 @@ function Figure({
 }
 
 const styles = StyleSheet.create({
-  pageHead: {
-    flexDirection: 'row',
-    alignItems: 'flex-end',
-    justifyContent: 'space-between',
-    gap: 10,
-    marginBottom: 14,
-  },
   periodTag: {
     borderWidth: 1,
     paddingHorizontal: 8,
@@ -313,8 +297,8 @@ const styles = StyleSheet.create({
   figureValueRow: { flexDirection: 'row', alignItems: 'baseline', gap: 2 },
   figureValue: {
     fontFamily: FONTS.extra,
-    fontSize: 27,
-    lineHeight: 32,
+    fontSize: 30,
+    lineHeight: 35,
     letterSpacing: -0.8,
     fontVariant: ['tabular-nums'],
   },

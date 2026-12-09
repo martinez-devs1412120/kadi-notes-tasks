@@ -25,9 +25,9 @@ const VB_W = 320;
 /** Seven-day activity: solid ink/orange done bars with a hatched remainder. */
 export function RailBarChart({ data }: { data: RailDay[] }) {
   const t = useTheme();
-  const h = 118;
-  const baseline = 92;
-  const top = 10;
+  const h = 128;
+  const baseline = 98;
+  const top = 20;
   const span = baseline - top;
   const gap = 8;
   const barW = Math.max(12, (VB_W - gap * (data.length + 1)) / Math.max(1, data.length));
@@ -86,20 +86,20 @@ export function RailBarChart({ data }: { data: RailDay[] }) {
             ) : null}
             <SvgText
               x={x + barW / 2}
-              y={baseline + 12}
+              y={baseline + 15}
               textAnchor="middle"
-              fill={day.today ? t.ink : t.ink3}
-              fontSize={7.5}
+              fill={day.today ? t.ink : t.ink2}
+              fontSize={9.5}
               fontFamily={FONTS.mono}
               letterSpacing={0.4}>
               {day.label.toUpperCase()}
             </SvgText>
             <SvgText
               x={x + barW / 2}
-              y={baseline - full - 4}
+              y={baseline - full - 6}
               textAnchor="middle"
               fill={t.ink2}
-              fontSize={7}
+              fontSize={9}
               fontFamily={FONTS.mono}>
               {day.total > 0 ? `${day.done}/${day.total}` : '—'}
             </SvgText>
@@ -115,9 +115,9 @@ export function RailBarChart({ data }: { data: RailDay[] }) {
 /** 30-day completion percentage line, with a soft area under the rail. */
 export function RailLineChart({ values }: { values: number[] }) {
   const t = useTheme();
-  const h = 112;
-  const top = 12;
-  const bottom = 88;
+  const h = 118;
+  const top = 18;
+  const bottom = 90;
   const span = bottom - top;
   const max = 100;
   const n = Math.max(2, values.length);
@@ -148,22 +148,22 @@ export function RailLineChart({ values }: { values: number[] }) {
       {last ? (
         <Circle cx={last.x} cy={last.y} r={3.5} fill={t.accent} stroke={t.ink} strokeWidth={1} />
       ) : null}
-      <SvgText x={2} y={h - 4} fill={t.ink3} fontSize={7.5} fontFamily={FONTS.mono}>
+      <SvgText x={2} y={h - 4} fill={t.ink2} fontSize={9.5} fontFamily={FONTS.mono}>
         30D AGO
       </SvgText>
       <SvgText
         x={VB_W - 2}
         y={h - 4}
         textAnchor="end"
-        fill={t.ink3}
-        fontSize={7.5}
+        fill={t.ink2}
+        fontSize={9.5}
         fontFamily={FONTS.mono}>
         TODAY
       </SvgText>
-      <SvgText x={2} y={top + 6} fill={t.ink3} fontSize={7} fontFamily={FONTS.mono}>
+      <SvgText x={2} y={top - 3} fill={t.ink2} fontSize={9} fontFamily={FONTS.mono}>
         100%
       </SvgText>
-      <SvgText x={2} y={bottom + 7} fill={t.ink3} fontSize={7} fontFamily={FONTS.mono}>
+      <SvgText x={2} y={bottom + 9} fill={t.ink2} fontSize={9} fontFamily={FONTS.mono}>
         0%
       </SvgText>
     </Svg>
@@ -222,12 +222,12 @@ export function RailDonut({
       </SvgText>
       <SvgText
         x="50%"
-        y="63%"
+        y="64%"
         textAnchor="middle"
-        fill={t.ink3}
-        fontSize={7.5}
+        fill={t.ink2}
+        fontSize={9}
         fontFamily={FONTS.mono}
-        letterSpacing={1}>
+        letterSpacing={0.8}>
         {label.toUpperCase()}
       </SvgText>
     </Svg>

@@ -9,12 +9,12 @@ import { Alert, Linking, Platform, StyleSheet, View } from 'react-native';
 import { Button } from '@/components/ui/Button';
 import { Icon } from '@/components/ui/Icon';
 import { Panel, SectionLabel } from '@/components/ui/Panel';
-import { BrandHeader, Screen } from '@/components/ui/Screen';
+import { BrandHeader, PageTitle, Screen } from '@/components/ui/Screen';
 import { Segmented } from '@/components/ui/Segmented';
 import { SwitchRow } from '@/components/ui/SwitchRow';
 import { AppText } from '@/components/ui/Text';
 import { useTheme } from '@/hooks/useTheme';
-import { ALARM_TONES, alarmTone } from '@/lib/alarm-sounds';
+import { ALARM_TONES } from '@/lib/alarm-sounds';
 import { makeBackup, normalizeBackup } from '@/lib/backup';
 import {
   customAlarmExists,
@@ -31,7 +31,6 @@ import {
   scheduleTestNotification,
   type PermissionState,
 } from '@/lib/notifications';
-import { FONTS } from '@/lib/theme';
 import type { ThemeMode } from '@/lib/types';
 import { useAlarm } from '@/store/useAlarm';
 import { useStore } from '@/store/useStore';
@@ -81,16 +80,20 @@ export default function SettingsScreen() {
       if (next.granted) {
         setSettings({ notifications: true });
         await rescheduleFromStore();
-      } else {
-        Alert.alert(
-          'Notifications are off',
-          'Allow notifications in your device settings to get task reminders.',
-          [
-            { text: 'Not now', style: 'cancel' },
-            { text: 'Open settings', onPress: () => void Linking.openSettings() },
-          ],
-        );
+        return;
       }
+      Alert.alert(
+        'Notifications off',
+        next.canAskAgain
+          ? 'Reminders stay off until you enable them.'
+          : 'Allow them in device settings.',
+        next.canAskAgain
+          ? [{ text: 'OK' }]
+          : [
+              { text: 'Later', style: 'cancel' },
+              { text: 'Settings', onPress: () => void Linking.openSettings() },
+            ],
+      );
     } finally {
       setBusy(null);
     }
@@ -104,10 +107,7 @@ export default function SettingsScreen() {
       if (granted) {
         await rescheduleFromStore();
       } else {
-        Alert.alert(
-          'Still not allowed',
-          'Android may delay reminders by a few minutes. You can allow exact alarms later in device settings.',
-        );
+        Alert.alert('Exact alarms off', 'Reminders may arrive late.');
       }
     } finally {
       setBusy(null);
@@ -132,15 +132,15 @@ export default function SettingsScreen() {
       const next = await requestPermission();
       setPermission(next);
       if (!next.granted) {
-        Alert.alert('Notifications are off', 'Enable notifications first.');
+        Alert.alert('Notifications off', 'Turn on reminders first.');
         return;
       }
       await scheduleTestNotification(settings.sound, settings.alarmSound, settings.vibration);
-      Alert.alert('Test scheduled', 'A notification will appear in about 5 seconds.');
+      Alert.alert('Test scheduled', 'Arrives in about 5 seconds.');
     } catch (error) {
       Alert.alert(
         'Could not schedule',
-        error instanceof Error ? error.message : 'Something went wrong.',
+        error instanceof Error ? error.message : 'Try again.',
       );
     } finally {
       setBusy(null);
@@ -175,18 +175,14 @@ export default function SettingsScreen() {
         useStore.getState().settings.customAlarmUri,
       );
       setSettings({ customAlarmUri: saved.uri, customAlarmName: saved.name });
-      Alert.alert(
-        'Custom alarm sound',
-        `${saved.name} will play on the full-screen alarm.`,
-        [
-          { text: 'OK', style: 'cancel' },
-          { text: 'Test alarm', onPress: ringTest },
-        ],
-      );
+      Alert.alert('Custom sound', `${saved.name} is set.`, [
+        { text: 'OK', style: 'cancel' },
+        { text: 'Test', onPress: ringTest },
+      ]);
     } catch (error) {
       Alert.alert(
         'Could not use that sound',
-        error instanceof Error ? error.message : 'Choose a different audio file.',
+        error instanceof Error ? error.message : 'Choose a different file.',
       );
     } finally {
       setBusy(null);
@@ -217,7 +213,7 @@ export default function SettingsScreen() {
     } catch (error) {
       Alert.alert(
         'Export failed',
-        error instanceof Error ? error.message : 'Could not create the backup file.',
+        error instanceof Error ? error.message : 'Could not create the backup.',
       );
     } finally {
       setBusy(null);
@@ -247,13 +243,13 @@ export default function SettingsScreen() {
         !Array.isArray((parsed as { tasks?: unknown }).tasks) ||
         !Array.isArray((parsed as { notes?: unknown }).notes)
       ) {
-        Alert.alert('Not a Kadi backup', 'This file does not contain Kadi tasks and notes.');
+        Alert.alert('Not a Kadi backup', 'Missing tasks or notes.');
         return;
       }
       const data = normalizeBackup(parsed);
       Alert.alert(
         'Restore backup?',
-        `This replaces the data on this device with ${data.tasks.length} tasks and ${data.notes.length} notes.`,
+        `Replaces this device with ${data.tasks.length} tasks and ${data.notes.length} notes.`,
         [
           { text: 'Cancel', style: 'cancel' },
           {
@@ -276,44 +272,41 @@ export default function SettingsScreen() {
     }
   };
 
-  const permissionText = !permission
-    ? 'Checking permission…'
-    : permission.granted
-      ? 'Reminders can appear while the app is closed.'
-      : permission.canAskAgain
-        ? 'Not enabled yet. Turn on alarms to get reminded on time.'
-        : 'Blocked in device settings. In-app reminders still work.';
-
   const liveTasks = tasks.filter((task) => !task.deletedAt).length;
   const liveNotes = notes.filter((note) => !note.deletedAt).length;
   const version = Constants.expoConfig?.version || '1.2.0';
-  const tone = alarmTone(settings.alarmSound);
+
+  const remindersOn = !!permission?.granted && settings.notifications;
+  const statusText = !permission
+    ? '…'
+    : remindersOn
+      ? 'On'
+      : permission.granted || permission.canAskAgain
+        ? 'Off'
+        : 'Blocked';
+  const statusColors = remindersOn
+    ? { bg: t.accent, border: t.ink, fg: t.onAccent }
+    : permission && !permission.granted && !permission.canAskAgain
+      ? { bg: t.dangerTint, border: t.danger, fg: t.danger }
+      : { bg: 'transparent', border: t.line, fg: t.ink2 };
 
   return (
     <Screen>
       <BrandHeader />
-      <View style={styles.pageHead}>
-        <View>
-          <AppText variant="micro" color={t.ink3} uppercase>
-            Preferences / device
-          </AppText>
-          <AppText variant="title" style={{ fontFamily: FONTS.extra }}>
-            Settings
-          </AppText>
-        </View>
-        <View style={[styles.deviceTag, { borderColor: t.line }]}>
-          <AppText variant="micro" color={t.ink2} uppercase>
-            Local
-          </AppText>
-        </View>
-      </View>
+      <PageTitle
+        title="Settings"
+        right={
+          <View style={[styles.versionTag, { borderColor: t.line }]}>
+            <AppText variant="micro" color={t.ink2} uppercase>
+              v{version}
+            </AppText>
+          </View>
+        }
+      />
 
       <SectionLabel>Appearance</SectionLabel>
       <Panel>
         <AppText variant="bodyStrong">Theme</AppText>
-        <AppText variant="tiny" color={t.ink3} style={styles.caption}>
-          System follows your phone. Light and dark apply immediately.
-        </AppText>
         <View style={styles.segment}>
           <Segmented
             options={THEME_OPTIONS}
@@ -321,64 +314,87 @@ export default function SettingsScreen() {
             onChange={(theme) => setSettings({ theme })}
           />
         </View>
-        <View style={[styles.swatches, { borderColor: t.line }]}>
-          <View style={[styles.swatch, { backgroundColor: t.bg }]} />
-          <View style={[styles.swatch, { backgroundColor: t.surface }]} />
-          <View style={[styles.swatch, { backgroundColor: t.accent }]} />
-          <View style={[styles.swatch, { backgroundColor: t.pop }]} />
-          <View style={[styles.swatch, { backgroundColor: t.ink }]} />
-          <AppText variant="micro" color={t.ink3} uppercase style={{ marginLeft: 'auto' }}>
-            Cassette deck
-          </AppText>
-        </View>
       </Panel>
 
-      <SectionLabel>Alarms & reminders</SectionLabel>
+      <SectionLabel>Alerts</SectionLabel>
       <Panel>
         <View style={styles.row}>
           <View
             style={[
               styles.iconTile,
               {
-                backgroundColor: permission?.granted ? t.accent : t.surface2,
-                borderColor: permission?.granted ? t.ink : t.line,
+                backgroundColor: remindersOn ? t.accent : t.surface2,
+                borderColor: remindersOn ? t.ink : t.line,
               },
             ]}>
             <Icon
-              name={permission?.granted ? 'bell' : 'bell-off'}
-              size={17}
-              color={permission?.granted ? t.onAccent : t.ink2}
+              name={remindersOn ? 'bell' : 'bell-off'}
+              size={18}
+              color={remindersOn ? t.onAccent : t.ink2}
             />
           </View>
           <View style={styles.rowText}>
-            <AppText variant="bodyStrong">
-              {permission?.granted ? 'Reminders enabled' : 'Reminders'}
-            </AppText>
-            <AppText variant="tiny" color={t.ink3} style={{ marginTop: 2 }}>
-              {permissionText}
+            <AppText variant="bodyStrong">Notifications</AppText>
+          </View>
+          <View
+            style={[
+              styles.statusTag,
+              { backgroundColor: statusColors.bg, borderColor: statusColors.border },
+            ]}>
+            <AppText variant="micro" color={statusColors.fg} uppercase>
+              {statusText}
             </AppText>
           </View>
         </View>
 
         <View style={styles.buttonRow}>
-          <Button
-            label={permission?.granted ? 'Send test notification' : 'Enable notifications'}
-            variant="primary"
-            compact
-            disabled={busy !== null}
-            onPress={() => void (permission?.granted ? sendTest() : enableNotifications())}
-          />
-          <Button
-            label="Open settings"
-            compact
-            onPress={() => void Linking.openSettings()}
-          />
+          {permission?.granted ? (
+            <>
+              <Button
+                label="Test alarm"
+                variant="primary"
+                compact
+                icon={<Icon name="bell" size={14} color={t.btnFg} />}
+                onPress={ringTest}
+              />
+              <Button
+                label="Test notification"
+                compact
+                disabled={busy !== null}
+                onPress={() => void sendTest()}
+              />
+            </>
+          ) : (
+            <>
+              <Button
+                label={
+                  permission && !permission.canAskAgain ? 'Open settings' : 'Enable reminders'
+                }
+                variant="primary"
+                compact
+                disabled={busy !== null}
+                onPress={() => {
+                  if (permission && !permission.canAskAgain) {
+                    void Linking.openSettings();
+                  } else {
+                    void enableNotifications();
+                  }
+                }}
+              />
+              <Button
+                label="Test alarm"
+                compact
+                icon={<Icon name="bell" size={14} color={t.ink2} />}
+                onPress={ringTest}
+              />
+            </>
+          )}
         </View>
 
         {Platform.OS === 'android' && permission && !permission.exactAlarms ? (
           <View style={[styles.warnBox, { backgroundColor: t.warnTint, borderColor: t.warn }]}>
             <AppText variant="tiny" color={t.warn}>
-              Exact alarms are not allowed, so reminders can arrive a few minutes late.
+              Exact alarms off — reminders may be late.
             </AppText>
             <Button
               label="Allow exact alarms"
@@ -391,23 +407,20 @@ export default function SettingsScreen() {
 
         <View style={[styles.divider, { backgroundColor: t.line }]} />
         <SwitchRow
-          label="Scheduled alarms"
-          description="Notify before and at each task time"
+          label="Reminders"
           value={settings.notifications}
           onChange={(value) => void toggleReminders(value)}
         />
         <SwitchRow
-          label="Play sound"
-          description="Ring and vibrate for due tasks and the full-screen alarm"
+          label="Reminder sound"
           value={settings.sound}
-          onChange={(value) => setSettings({ sound: value })}
+          onChange={(sound) => setSettings({ sound })}
         />
+      </Panel>
 
-        <View style={[styles.divider, { backgroundColor: t.line }]} />
+      <SectionLabel>Sound & vibration</SectionLabel>
+      <Panel>
         <AppText variant="bodyStrong">Vibration</AppText>
-        <AppText variant="tiny" color={t.ink3} style={styles.caption}>
-          Used for task check-offs, the Add button and the full-screen alarm.
-        </AppText>
         <View style={styles.segment}>
           <Segmented
             options={VIBRATION_IDS.map((id) => ({ id, label: VIBRATION_LABELS[id] }))}
@@ -418,9 +431,6 @@ export default function SettingsScreen() {
 
         <View style={[styles.divider, { backgroundColor: t.line }]} />
         <AppText variant="bodyStrong">Alarm tone</AppText>
-        <AppText variant="tiny" color={t.ink3} style={styles.caption}>
-          {tone.description} · also used for OS notifications.
-        </AppText>
         <View style={styles.segment}>
           <Segmented
             options={ALARM_TONES.map((item) => ({ id: item.id, label: item.label }))}
@@ -430,129 +440,75 @@ export default function SettingsScreen() {
         </View>
 
         <View style={[styles.divider, { backgroundColor: t.line }]} />
-        <AppText variant="bodyStrong">Custom alarm sound</AppText>
-        <AppText variant="tiny" color={t.ink3} style={styles.caption}>
-          {settings.customAlarmName
-            ? `${settings.customAlarmName} plays on the full-screen alarm.`
-            : 'Pick a song or recording from your phone. It plays on the full-screen alarm.'}
+        <AppText variant="bodyStrong">Custom sound</AppText>
+        <AppText variant="tiny" color={t.ink2} numberOfLines={1} style={styles.soundName}>
+          {settings.customAlarmName || 'Built-in tone'}
         </AppText>
         <View style={styles.buttonRow}>
           <Button
-            label={settings.customAlarmUri ? 'Change sound' : 'Choose from phone'}
+            label={settings.customAlarmUri ? 'Change file' : 'Choose file'}
             compact
             disabled={busy !== null}
-            icon={<Icon name="music" size={13} color={t.ink2} />}
+            icon={<Icon name="music" size={14} color={t.ink2} />}
             onPress={() => void pickCustomSound()}
           />
           {settings.customAlarmUri ? (
             <Button
-              label="Use built-in"
+              label="Remove"
               compact
               disabled={busy !== null}
               onPress={clearCustomSound}
             />
           ) : null}
         </View>
-        <AppText variant="tiny" color={t.ink3} style={{ marginTop: 8 }}>
-          Custom audio is used whenever Kadi is open. Background notifications still use the
-          built-in tone above.
-        </AppText>
-
-        <View style={styles.buttonRow}>
-          <Button
-            label="Test alarm"
-            variant="primary"
-            compact
-            icon={<Icon name="bell" size={13} color={t.btnFg} />}
-            onPress={ringTest}
-          />
-          <Button
-            label={busy === 'test' ? 'Scheduling…' : 'Test notification'}
-            compact
-            disabled={busy !== null}
-            onPress={() => void sendTest()}
-          />
-        </View>
-        <AppText variant="tiny" color={t.ink3} style={{ marginTop: 8 }}>
-          Test alarm rings in the app right now. Test notification arrives in about 5 seconds,
-          even if Kadi is in the background.
-        </AppText>
+        {settings.customAlarmUri ? (
+          <AppText variant="micro" color={t.ink2} uppercase style={styles.soundNote}>
+            Full-screen alarm only
+          </AppText>
+        ) : null}
       </Panel>
 
       <SectionLabel>Data</SectionLabel>
       <Panel>
         <View style={styles.row}>
           <View style={[styles.iconTile, { backgroundColor: t.accent, borderColor: t.ink }]}>
-            <Icon name="smartphone" size={17} color={t.onAccent} />
+            <Icon name="smartphone" size={18} color={t.onAccent} />
           </View>
           <View style={styles.rowText}>
-            <AppText variant="bodyStrong">This device only</AppText>
-            <AppText variant="tiny" color={t.ink3} style={{ marginTop: 2 }}>
-              No account or server. {liveTasks} tasks and {liveNotes} notes are stored locally.
+            <AppText variant="bodyStrong">On this device</AppText>
+            <AppText variant="small" color={t.ink2} style={styles.countLine}>
+              {liveTasks} tasks · {liveNotes} notes
             </AppText>
           </View>
         </View>
+
         <View style={[styles.divider, { backgroundColor: t.line }]} />
         <View style={styles.buttonRow}>
           <Button
             label={busy === 'export' ? 'Preparing…' : 'Export backup'}
             compact
             disabled={busy !== null}
-            icon={<Icon name="download" size={13} color={t.ink2} />}
+            icon={<Icon name="download" size={14} color={t.ink2} />}
             onPress={() => void exportBackup()}
           />
           <Button
             label={busy === 'import' ? 'Reading…' : 'Import backup'}
             compact
             disabled={busy !== null}
-            icon={<Icon name="upload" size={13} color={t.ink2} />}
+            icon={<Icon name="upload" size={14} color={t.ink2} />}
             onPress={() => void importBackup()}
           />
         </View>
-        <AppText variant="tiny" color={t.ink3} style={{ marginTop: 10 }}>
-          Backups are JSON and work with both the mobile app and the Kadi web app. Export
-          regularly if you want a copy outside this phone.
+        <AppText variant="micro" color={t.ink2} uppercase style={styles.dataNote}>
+          JSON · works with the web app
         </AppText>
       </Panel>
-
-      <SectionLabel>About</SectionLabel>
-      <Panel>
-        <InfoRow label="Version" value={version} />
-        <InfoRow label="Built with" value="Expo + React Native" />
-        <InfoRow label="Storage" value="This device only" />
-        <InfoRow label="Web app" value="Still available at the original URL" last />
-      </Panel>
-
-      <AppText variant="tiny" color={t.ink3} style={styles.footer}>
-        Kadi keeps your notes and tasks close. No ads, no tracking.
-      </AppText>
     </Screen>
   );
 }
 
-function InfoRow({ label, value, last }: { label: string; value: string; last?: boolean }) {
-  const t = useTheme();
-  return (
-    <View style={[styles.infoRow, !last && { borderBottomWidth: 1, borderBottomColor: t.line }]}>
-      <AppText variant="micro" color={t.ink3} uppercase>
-        {label}
-      </AppText>
-      <AppText variant="small" color={t.ink2} style={{ maxWidth: '68%', textAlign: 'right' }}>
-        {value}
-      </AppText>
-    </View>
-  );
-}
-
 const styles = StyleSheet.create({
-  pageHead: {
-    flexDirection: 'row',
-    alignItems: 'flex-end',
-    justifyContent: 'space-between',
-    gap: 10,
-    marginBottom: 2,
-  },
-  deviceTag: {
+  versionTag: {
     borderWidth: 1,
     paddingHorizontal: 8,
     paddingVertical: 4,
@@ -561,33 +517,26 @@ const styles = StyleSheet.create({
   row: { flexDirection: 'row', alignItems: 'center', gap: 12 },
   rowText: { flex: 1 },
   iconTile: {
-    width: 38,
-    height: 38,
+    width: 40,
+    height: 40,
     borderRadius: 0,
     borderWidth: 1,
     alignItems: 'center',
     justifyContent: 'center',
   },
+  statusTag: {
+    borderWidth: 1,
+    paddingHorizontal: 8,
+    paddingVertical: 4,
+    minWidth: 46,
+    alignItems: 'center',
+  },
   buttonRow: { flexDirection: 'row', flexWrap: 'wrap', gap: 8, marginTop: 14 },
-  divider: { height: 1, marginVertical: 12 },
-  warnBox: { borderRadius: 0, borderWidth: 1, padding: 10, gap: 8, marginTop: 12 },
-  caption: { marginTop: 2 },
+  divider: { height: 1, marginVertical: 14 },
+  warnBox: { borderRadius: 0, borderWidth: 1, padding: 11, gap: 9, marginTop: 14 },
   segment: { marginTop: 10 },
-  swatches: {
-    flexDirection: 'row',
-    alignItems: 'center',
-    gap: 6,
-    marginTop: 12,
-    paddingTop: 12,
-    borderTopWidth: 1,
-  },
-  swatch: { width: 18, height: 18, borderWidth: 1, borderColor: 'rgba(58, 50, 32, 0.25)' },
-  infoRow: {
-    flexDirection: 'row',
-    alignItems: 'center',
-    justifyContent: 'space-between',
-    gap: 12,
-    paddingVertical: 10,
-  },
-  footer: { textAlign: 'center', marginTop: 22 },
+  soundName: { marginTop: 3 },
+  soundNote: { marginTop: 12 },
+  countLine: { marginTop: 2 },
+  dataNote: { marginTop: 12 },
 });

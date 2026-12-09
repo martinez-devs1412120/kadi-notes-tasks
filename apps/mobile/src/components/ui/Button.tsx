@@ -57,8 +57,8 @@ export function Button({
         uppercase
         style={{
           fontFamily: FONTS.mono,
-          fontSize: compact ? 9.5 : 11,
-          letterSpacing: 1.1,
+          fontSize: compact ? 10.5 : 12,
+          letterSpacing: 0.9,
         }}>
         {label}
       </AppText>
@@ -68,9 +68,9 @@ export function Button({
 
 const styles = StyleSheet.create({
   base: {
-    minHeight: 44,
-    paddingHorizontal: 15,
-    paddingVertical: 9,
+    minHeight: 46,
+    paddingHorizontal: 16,
+    paddingVertical: 10,
     borderRadius: 0,
     borderWidth: 1,
     flexDirection: 'row',
@@ -78,6 +78,6 @@ const styles = StyleSheet.create({
     justifyContent: 'center',
     gap: 7,
   },
-  compact: { minHeight: 34, paddingHorizontal: 11, paddingVertical: 5 },
+  compact: { minHeight: 38, paddingHorizontal: 12, paddingVertical: 6 },
   icon: { marginTop: -1 },
 });

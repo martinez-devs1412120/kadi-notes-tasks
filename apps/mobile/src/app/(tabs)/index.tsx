@@ -14,7 +14,7 @@ import { EmptyState } from '@/components/ui/EmptyState';
 import { Icon } from '@/components/ui/Icon';
 import { SectionLabel } from '@/components/ui/Panel';
 import { ProgressRing } from '@/components/ui/ProgressRing';
-import { BrandHeader, Screen } from '@/components/ui/Screen';
+import { BrandHeader, PageTitle, Screen } from '@/components/ui/Screen';
 import { SearchBar } from '@/components/ui/SearchBar';
 import { Segmented } from '@/components/ui/Segmented';
 import { AppText } from '@/components/ui/Text';
@@ -169,7 +169,8 @@ export default function TasksScreen() {
 
   return (
     <Screen scrollRef={scrollRef}>
-      <BrandHeader subtitle="Tasks" />
+      <BrandHeader />
+      <PageTitle title="Tasks" />
 
       <View
         style={[
@@ -335,8 +336,19 @@ export default function TasksScreen() {
         </View>
       ) : null}
 
-      <SectionLabel>
-        Schedule — {range === 'all' ? 'everything' : range}
+      <SectionLabel
+        right={
+          <AppText variant="micro" color={t.ink2} uppercase>
+            {list.length} {list.length === 1 ? 'task' : 'tasks'}
+          </AppText>
+        }>
+        {query.trim()
+          ? 'Results'
+          : range === 'all'
+            ? 'All tasks'
+            : range === 'today'
+              ? 'Today'
+              : 'Tomorrow'}
       </SectionLabel>
 
       {list.length === 0 ? (

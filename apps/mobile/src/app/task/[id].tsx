@@ -30,7 +30,7 @@ import {
 } from '@/lib/datetime';
 import { COLORS, autoColor, colorHex, ON_CARD } from '@/lib/palette';
 import { PRIORITIES, PRIORITY_IDS, REMIND_OPTIONS } from '@/lib/tasks';
-import { FONTS } from '@/lib/theme';
+import { FONTS, MAX_CONTENT_WIDTH } from '@/lib/theme';
 import type { ColorId, Priority, Repeat } from '@/lib/types';
 import { uid } from '@/lib/uid';
 import { useStore } from '@/store/useStore';
@@ -171,7 +171,7 @@ export default function TaskEditorScreen() {
               variant="micro"
               color={t.onAccent}
               uppercase
-              style={{ fontFamily: FONTS.mono, fontSize: 10 }}>
+              style={{ fontFamily: FONTS.mono, fontSize: 11.5 }}>
               Save
             </AppText>
           </Pressable>
@@ -207,7 +207,7 @@ export default function TaskEditorScreen() {
                 setShowTime(false);
               }}
               style={[styles.pickerBox, { backgroundColor: t.surface, borderColor: t.lineStrong }]}>
-              <AppText variant="label" color={t.ink3} uppercase>
+              <AppText variant="label" color={t.ink2} uppercase>
                 Date
               </AppText>
               <AppText variant="bodyStrong" style={{ marginTop: 4 }}>
@@ -221,7 +221,7 @@ export default function TaskEditorScreen() {
                 setShowDate(false);
               }}
               style={[styles.pickerBox, { backgroundColor: t.surface, borderColor: t.lineStrong }]}>
-              <AppText variant="label" color={t.ink3} uppercase>
+              <AppText variant="label" color={t.ink2} uppercase>
                 Time
               </AppText>
               <AppText variant="bodyStrong" style={{ marginTop: 4 }}>
@@ -268,7 +268,7 @@ export default function TaskEditorScreen() {
             </View>
           ) : null}
 
-          <AppText variant="label" color={t.ink3} uppercase style={styles.label}>
+          <AppText variant="label" color={t.ink2} uppercase style={styles.label}>
             Priority
           </AppText>
           <View style={styles.wrapRow}>
@@ -300,7 +300,7 @@ export default function TaskEditorScreen() {
             })}
           </View>
 
-          <AppText variant="label" color={t.ink3} uppercase style={styles.label}>
+          <AppText variant="label" color={t.ink2} uppercase style={styles.label}>
             Color
           </AppText>
           <View style={styles.swatches}>
@@ -331,7 +331,7 @@ export default function TaskEditorScreen() {
             ]}>
             <View style={[styles.previewRail, { backgroundColor: colorHex(form.color) }]} />
             <View style={styles.previewBody}>
-              <AppText variant="micro" color={t.ink3} uppercase>
+              <AppText variant="micro" color={t.ink2} uppercase>
                 Preview / {fmtTime12(form.time)}
               </AppText>
               <AppText variant="bodyStrong" color={t.ink} numberOfLines={1}>
@@ -340,7 +340,7 @@ export default function TaskEditorScreen() {
             </View>
           </View>
 
-          <AppText variant="label" color={t.ink3} uppercase style={styles.label}>
+          <AppText variant="label" color={t.ink2} uppercase style={styles.label}>
             Reminder
           </AppText>
           <View style={styles.wrapRow}>
@@ -380,7 +380,7 @@ export default function TaskEditorScreen() {
             ]}>
             <SwitchRow
               label="Alarm at task time"
-              description="Full-screen sound and vibration. It keeps ringing until you tap Done on the task."
+              description="Full screen · rings until done"
               value={form.alarm}
               onChange={(alarm) => setForm((f) => ({ ...f, alarm }))}
             />
@@ -389,7 +389,7 @@ export default function TaskEditorScreen() {
           <View style={[styles.repeatRow, { borderColor: t.line }]}>
             <SwitchRow
               label="Repeat daily"
-              description="A new instance every day, completed one day at a time"
+              description="New instance every day"
               value={form.repeat === 'daily'}
               onChange={(value) =>
                 setForm((f) => ({ ...f, repeat: value ? 'daily' : 'none' }))
@@ -444,7 +444,14 @@ const styles = StyleSheet.create({
     borderRadius: 0,
     borderWidth: 1,
   },
-  content: { paddingHorizontal: 18, paddingTop: 14, paddingBottom: 40 },
+  content: {
+    width: '100%',
+    alignSelf: 'center',
+    maxWidth: MAX_CONTENT_WIDTH,
+    paddingHorizontal: 18,
+    paddingTop: 14,
+    paddingBottom: 40,
+  },
   twoCols: { flexDirection: 'row', gap: 10 },
   pickerBox: {
     flex: 1,

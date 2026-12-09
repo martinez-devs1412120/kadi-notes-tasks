@@ -35,7 +35,7 @@ export function Chip({
         variant="tiny"
         color={active ? t.onAccent : t.ink2}
         uppercase
-        style={{ fontFamily: FONTS.mono, fontSize: 10, letterSpacing: 0.9 }}>
+        style={{ fontFamily: FONTS.mono, fontSize: 10.5, letterSpacing: 0.7 }}>
         {label}
       </AppText>
     </Pressable>
@@ -44,9 +44,9 @@ export function Chip({
 
 const styles = StyleSheet.create({
   chip: {
-    minHeight: 34,
-    paddingHorizontal: 12,
-    paddingVertical: 6,
+    minHeight: 36,
+    paddingHorizontal: 13,
+    paddingVertical: 7,
     borderRadius: 0,
     borderWidth: 1,
     flexDirection: 'row',

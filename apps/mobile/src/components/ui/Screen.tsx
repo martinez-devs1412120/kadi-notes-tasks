@@ -57,6 +57,16 @@ export function Screen({
   );
 }
 
+/** Shared page title so every tab starts with the same type scale. */
+export function PageTitle({ title, right }: { title: string; right?: ReactNode }) {
+  return (
+    <View style={styles.pageTitle}>
+      <AppText variant="title">{title}</AppText>
+      {right}
+    </View>
+  );
+}
+
 export function BrandHeader({ subtitle, right }: { subtitle?: string; right?: ReactNode }) {
   const t = useTheme();
   return (
@@ -70,7 +80,7 @@ export function BrandHeader({ subtitle, right }: { subtitle?: string; right?: Re
             Kadi
           </AppText>
           {subtitle ? (
-            <AppText variant="micro" color={t.ink3} uppercase>
+            <AppText variant="micro" color={t.ink2} uppercase>
               {subtitle}
             </AppText>
           ) : null}
@@ -86,25 +96,33 @@ const styles = StyleSheet.create({
   content: {
     width: '100%',
     alignSelf: 'center',
-    paddingTop: 8,
-    paddingBottom: 132,
+    paddingTop: 10,
+    paddingBottom: 148,
   },
   fill: { flex: 1 },
+  pageTitle: {
+    flexDirection: 'row',
+    alignItems: 'flex-end',
+    justifyContent: 'space-between',
+    gap: 12,
+    marginTop: 4,
+    marginBottom: 16,
+  },
   header: {
     flexDirection: 'row',
     alignItems: 'center',
     justifyContent: 'space-between',
     gap: 12,
-    paddingBottom: 14,
-    marginBottom: 14,
+    paddingBottom: 12,
+    marginBottom: 16,
     borderBottomWidth: 1,
   },
-  brand: { flexDirection: 'row', alignItems: 'center', gap: 10 },
+  brand: { flexDirection: 'row', alignItems: 'center', gap: 11 },
   brandMark: {
-    width: 30,
-    height: 30,
+    width: 32,
+    height: 32,
     borderRadius: 0,
-    borderWidth: 1,
+    borderWidth: 1.5,
     alignItems: 'center',
     justifyContent: 'center',
   },
@@ -119,9 +137,9 @@ const styles = StyleSheet.create({
   },
   brandName: {
     fontFamily: FONTS.black,
-    fontSize: 18,
-    lineHeight: 21,
-    letterSpacing: 2.6,
+    fontSize: 19,
+    lineHeight: 22,
+    letterSpacing: 2.4,
     textTransform: 'uppercase',
   },
 });

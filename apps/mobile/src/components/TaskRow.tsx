@@ -43,7 +43,7 @@ export function TaskRow({
         {
           backgroundColor: highlighted ? t.bgSoft : t.surface,
           borderColor: highlighted ? t.accent : past ? t.danger : t.ink,
-          opacity: done ? 0.62 : 1,
+          opacity: done ? 0.85 : 1,
         },
       ]}>
       <View style={[styles.colorRail, { backgroundColor: cardColor }]} />
@@ -64,17 +64,17 @@ export function TaskRow({
               backgroundColor: done ? t.accent : 'transparent',
             },
           ]}>
-          {done ? <Icon name="check" size={13} color={t.onAccent} /> : null}
+          {done ? <Icon name="check" size={15} color={t.onAccent} /> : null}
         </Pressable>
 
         <View style={styles.main}>
           <View style={styles.topRow}>
             <View style={styles.tags}>
-              <AppText variant="time" color={t.ink2}>
+              <AppText variant="time" color={t.ink}>
                 {fmtTime12(task.time)}
               </AppText>
               {showDate ? (
-                <AppText variant="micro" color={t.ink3} uppercase>
+                <AppText variant="micro" color={t.ink2} uppercase>
                   {relativeDay(date)}
                 </AppText>
               ) : null}
@@ -124,13 +124,13 @@ export function TaskRow({
                   backgroundColor: pressed ? t.surface2 : 'transparent',
                 },
               ]}>
-              <Icon name="edit-2" size={13} color={t.ink2} />
+              <Icon name="edit-2" size={14} color={t.ink2} />
             </Pressable>
           </View>
 
           <AppText
             variant="bodyStrong"
-            color={done ? t.ink3 : t.ink}
+            color={done ? t.ink2 : t.ink}
             numberOfLines={2}
             style={[
               styles.title,
@@ -139,7 +139,7 @@ export function TaskRow({
             {task.title}
           </AppText>
           {task.desc ? (
-            <AppText variant="small" color={t.ink3} numberOfLines={1}>
+            <AppText variant="small" color={t.ink2} numberOfLines={1}>
               {task.desc}
             </AppText>
           ) : null}
@@ -158,20 +158,20 @@ const styles = StyleSheet.create({
     flexDirection: 'row',
     borderWidth: 1,
     borderRadius: 0,
-    marginBottom: 10,
+    marginBottom: 12,
     overflow: 'hidden',
   },
-  colorRail: { width: 4 },
+  colorRail: { width: 5 },
   body: {
     flex: 1,
     flexDirection: 'row',
-    gap: 11,
-    padding: 12,
+    gap: 12,
+    padding: 13,
     alignItems: 'flex-start',
   },
   check: {
-    width: 24,
-    height: 24,
+    width: 26,
+    height: 26,
     borderRadius: 0,
     borderWidth: 1.5,
     alignItems: 'center',
@@ -197,18 +197,24 @@ const styles = StyleSheet.create({
     gap: 4,
     borderWidth: 1,
     borderRadius: 0,
-    paddingHorizontal: 5,
-    paddingVertical: 1,
+    paddingHorizontal: 6,
+    paddingVertical: 2,
   },
-  prioDot: { width: 5, height: 5, borderRadius: 0 },
+  prioDot: { width: 6, height: 6, borderRadius: 0 },
   edit: {
-    width: 27,
-    height: 27,
+    width: 30,
+    height: 30,
     borderWidth: 1,
     alignItems: 'center',
     justifyContent: 'center',
-    marginTop: -2,
-    marginRight: -2,
+    marginTop: -3,
+    marginRight: -3,
   },
-  title: { marginTop: 5, letterSpacing: -0.1, fontFamily: FONTS.semi },
+  title: {
+    marginTop: 6,
+    letterSpacing: -0.1,
+    fontFamily: FONTS.semi,
+    fontSize: 15.5,
+    lineHeight: 20,
+  },
 });

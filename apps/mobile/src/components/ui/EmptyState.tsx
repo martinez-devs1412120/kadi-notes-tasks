@@ -9,8 +9,8 @@ export function EmptyState({ icon = 'calendar', message }: { icon?: IconName; me
   const t = useTheme();
   return (
     <View style={styles.wrap}>
-      <View style={[styles.badge, { borderColor: t.line }]}>
-        <Icon name={icon} size={20} color={t.ink2} />
+      <View style={[styles.badge, { borderColor: t.line, backgroundColor: t.surface }]}>
+        <Icon name={icon} size={22} color={t.ink2} />
       </View>
       <AppText variant="small" color={t.ink2} style={styles.text}>
         {message}
@@ -20,13 +20,13 @@ export function EmptyState({ icon = 'calendar', message }: { icon?: IconName; me
 }
 
 const styles = StyleSheet.create({
-  wrap: { alignItems: 'center', paddingVertical: 46, gap: 10 },
+  wrap: { alignItems: 'center', paddingVertical: 50, gap: 12 },
   badge: {
-    width: 44,
-    height: 44,
+    width: 48,
+    height: 48,
     borderWidth: 1,
     alignItems: 'center',
     justifyContent: 'center',
   },
-  text: { textAlign: 'center' },
+  text: { textAlign: 'center', maxWidth: 280 },
 });

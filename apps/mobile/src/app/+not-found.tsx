@@ -12,7 +12,7 @@ export default function NotFoundScreen() {
       <Stack.Screen options={{ title: 'Not found' }} />
       <View style={[styles.wrap, { backgroundColor: t.bg }]}>
         <AppText variant="title">Nothing here.</AppText>
-        <AppText variant="small" color={t.ink3}>
+        <AppText variant="small" color={t.ink2}>
           That screen does not exist.
         </AppText>
         <Button label="Back to Today" variant="primary" onPress={() => router.replace('/')} />

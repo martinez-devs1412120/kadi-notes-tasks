@@ -65,13 +65,13 @@ export function KadiTabBar({ state, navigateToTab }: BottomTabBarProps) {
                     styles.addButton,
                     { backgroundColor: t.accent, borderColor: t.ink },
                   ]}>
-                  <Icon name="plus" size={24} color={t.onAccent} />
+                  <Icon name="plus" size={26} color={t.onAccent} />
                 </View>
                 <AppText
                   variant="micro"
-                  color={t.ink2}
+                  color={t.ink}
                   uppercase
-                  style={styles.label}>
+                  style={[styles.label, styles.addLabel]}>
                   Add
                 </AppText>
               </Pressable>
@@ -100,10 +100,13 @@ export function KadiTabBar({ state, navigateToTab }: BottomTabBarProps) {
                 focused && { backgroundColor: t.accent },
                 pressed && !focused && { backgroundColor: t.surface2 },
               ]}>
+              {focused ? (
+                <View style={[styles.activeRail, { backgroundColor: t.ink }]} />
+              ) : null}
               <View>
                 <Icon
                   name={meta.icon}
-                  size={18}
+                  size={21}
                   color={focused ? t.onAccent : t.ink2}
                 />
                 {badge > 0 ? (
@@ -120,7 +123,7 @@ export function KadiTabBar({ state, navigateToTab }: BottomTabBarProps) {
               </View>
               <AppText
                 variant="micro"
-                color={focused ? t.onAccent : t.ink2}
+                color={focused ? t.onAccent : t.ink}
                 uppercase
                 style={[styles.label, { fontFamily: focused ? FONTS.bold : FONTS.mono }]}>
                 {meta.label}
@@ -151,40 +154,42 @@ const styles = StyleSheet.create({
     flex: 1,
     alignItems: 'center',
     justifyContent: 'center',
-    gap: 3,
-    paddingTop: 8,
-    paddingBottom: 7,
-    minHeight: 50,
+    gap: 5,
+    paddingTop: 10,
+    paddingBottom: 8,
+    minHeight: 60,
     borderRadius: 0,
   },
+  activeRail: { position: 'absolute', top: 0, left: 0, right: 0, height: 3 },
   addSlot: {
     flex: 1,
     alignItems: 'center',
     justifyContent: 'flex-end',
-    gap: 3,
-    marginTop: -18,
-    paddingBottom: 7,
+    gap: 4,
+    marginTop: -20,
+    paddingBottom: 8,
     zIndex: 2,
   },
   addButton: {
-    width: 46,
-    height: 46,
-    borderWidth: 1,
+    width: 50,
+    height: 50,
+    borderWidth: 1.5,
     alignItems: 'center',
     justifyContent: 'center',
   },
-  label: { fontSize: 8.5, letterSpacing: 0.6 },
+  label: { fontSize: 10.5, letterSpacing: 0.6 },
+  addLabel: { fontFamily: FONTS.bold },
   badge: {
     position: 'absolute',
-    top: -5,
-    right: -9,
-    minWidth: 15,
-    height: 15,
+    top: -6,
+    right: -10,
+    minWidth: 17,
+    height: 17,
     borderRadius: 0,
     borderWidth: 1.5,
     alignItems: 'center',
     justifyContent: 'center',
     paddingHorizontal: 2,
   },
-  badgeText: { fontSize: 8, lineHeight: 10 },
+  badgeText: { fontSize: 9.5, lineHeight: 12 },
 });

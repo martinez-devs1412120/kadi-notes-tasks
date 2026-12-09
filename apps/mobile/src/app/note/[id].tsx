@@ -16,7 +16,7 @@ import { Field } from '@/components/ui/Field';
 import { Icon } from '@/components/ui/Icon';
 import { AppText } from '@/components/ui/Text';
 import { useTheme } from '@/hooks/useTheme';
-import { FONTS } from '@/lib/theme';
+import { FONTS, MAX_CONTENT_WIDTH } from '@/lib/theme';
 import { uid } from '@/lib/uid';
 import { useStore } from '@/store/useStore';
 
@@ -105,7 +105,7 @@ export default function NoteEditorScreen() {
               variant="micro"
               color={t.onAccent}
               uppercase
-              style={{ fontFamily: FONTS.mono, fontSize: 10 }}>
+              style={{ fontFamily: FONTS.mono, fontSize: 11.5 }}>
               Save
             </AppText>
           </Pressable>
@@ -132,7 +132,7 @@ export default function NoteEditorScreen() {
             maxLength={20000}
             style={styles.body}
           />
-          <AppText variant="tiny" color={t.ink3} style={styles.hint}>
+          <AppText variant="tiny" color={t.ink2} style={styles.hint}>
             {content.trim().length} characters
           </AppText>
           {note ? (
@@ -176,7 +176,14 @@ const styles = StyleSheet.create({
     borderRadius: 0,
     borderWidth: 1,
   },
-  content: { paddingHorizontal: 18, paddingTop: 14, paddingBottom: 40 },
+  content: {
+    width: '100%',
+    alignSelf: 'center',
+    maxWidth: MAX_CONTENT_WIDTH,
+    paddingHorizontal: 18,
+    paddingTop: 14,
+    paddingBottom: 40,
+  },
   body: { minHeight: 260, textAlignVertical: 'top' },
   hint: { textAlign: 'right' },
   missing: {
