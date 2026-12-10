@@ -49,25 +49,38 @@ export function planReminders(
 
     const dates: string[] = [];
     if (task.repeat === 'daily') {
-      for (let i = 0; i <= horizonDays; i++) {
+      // Include yesterday so a snooze that crosses midnight survives the
+      // midnight reschedule. Past dates without an active snooze are dropped
+      // by the due-time check below.
+      for (let i = -1; i <= horizonDays; i++) {
         const date = addDays(today, i);
         if (date < task.date) continue;
         if (isInstanceDone(task, date)) continue;
         dates.push(date);
       }
     } else {
-      if (task.done || task.date < today) continue;
+      if (task.done) continue;
+      // Keep a past one-time task only when it is still snoozed; otherwise the
+      // due-time check below drops it.
+      if (task.date < today) {
+        const key = `${task.id}|${task.date}`;
+        const snoozeMs = Date.parse(snoozes[key] || '');
+        if (!(Number.isFinite(snoozeMs) && snoozeMs > nowMs)) continue;
+      }
       dates.push(task.date);
     }
 
     for (const date of dates) {
       const due = dateToISO(date, task.time);
-      if (!due || due.getTime() <= nowMs) continue;
+      if (!due) continue;
 
       const key = `${task.id}|${date}`;
       const snoozeMs = Date.parse(snoozes[key] || '');
       const group: PlannedReminder[] = [];
 
+      // An active snooze outranks the original due moment. This is the normal
+      // case when the user snoozes a ringing alarm: the due time is already in
+      // the past, but the alarm must ring again at the snooze time.
       if (Number.isFinite(snoozeMs) && snoozeMs > nowMs) {
         group.push({
           key: `${key}|due`,
@@ -78,6 +91,7 @@ export function planReminders(
           snoozed: true,
         });
       } else {
+        if (due.getTime() <= nowMs) continue;
         if (task.remindBefore > 0) {
           const leadAt = due.getTime() - task.remindBefore * 60_000;
           if (leadAt > nowMs + 5_000) {

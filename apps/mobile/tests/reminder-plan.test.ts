@@ -78,6 +78,42 @@ describe('planReminders', () => {
     expect(plan[0]).toMatchObject({ stage: 'due', snoozed: true, fireAt: at(10, 30) });
   });
 
+  it('keeps an active snooze after the original due time', () => {
+    // Tapping Snooze happens at/after the due time; the snooze must still be
+    // scheduled instead of being dropped with the past due moment.
+    const snoozes = {
+      [snoozeKey('t1', '2026-12-03')]: new Date(2026, 11, 3, 10, 15).toISOString(),
+    };
+    const plan = planReminders([make()], { now: new Date(2026, 11, 3, 10, 5), snoozes });
+    expect(plan).toHaveLength(1);
+    expect(plan[0]).toMatchObject({ stage: 'due', snoozed: true, fireAt: at(10, 15) });
+  });
+
+  it('drops an expired snooze after the due time', () => {
+    const snoozes = {
+      [snoozeKey('t1', '2026-12-03')]: new Date(2026, 11, 3, 10, 5).toISOString(),
+    };
+    const plan = planReminders([make()], { now: new Date(2026, 11, 3, 10, 10), snoozes });
+    expect(plan).toHaveLength(0);
+  });
+
+  it('keeps a snooze that crosses midnight', () => {
+    const snoozes = {
+      [snoozeKey('t1', '2026-12-03')]: new Date(2026, 11, 4, 0, 3).toISOString(),
+    };
+    const plan = planReminders([make({ time: '23:58' })], {
+      now: new Date(2026, 11, 4, 0, 1),
+      snoozes,
+    });
+    expect(plan).toHaveLength(1);
+    expect(plan[0]).toMatchObject({
+      date: '2026-12-03',
+      stage: 'due',
+      snoozed: true,
+      fireAt: new Date(2026, 11, 4, 0, 3).getTime(),
+    });
+  });
+
   it('ignores expired snoozes', () => {
     const snoozes = {
       [snoozeKey('t1', '2026-12-03')]: new Date(2026, 11, 3, 7, 0).toISOString(),

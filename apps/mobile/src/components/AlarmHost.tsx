@@ -205,7 +205,9 @@ export function AlarmHost() {
   if (!alarm) return null;
 
   const done = () => {
-    if (alarm.native) void stopNativeAlarm();
+    // Always stop the service: it may own the ringing even if the first JS
+    // sync missed the native-active event and fell back to the in-app alarm.
+    void stopNativeAlarm();
     if (alarm.taskId && alarm.date) {
       const current = useStore.getState().tasks.find((item) => item.id === alarm.taskId);
       if (current && !isInstanceDone(current, alarm.date)) {
