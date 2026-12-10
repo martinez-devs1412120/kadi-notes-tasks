@@ -1,0 +1,17 @@
+plugins {
+  id 'com.android.library'
+  id 'expo-module-gradle-plugin'
+}
+
+group = 'expo.modules.kadialarm'
+version = '0.1.0'
+
+android {
+  namespace "expo.modules.kadialarm"
+}
+
+dependencies {
+  // NotificationCompat is also available through expo-modules-core, but this
+  // module uses it directly for the full-screen alarm notification.
+  implementation 'androidx.core:core:1.17.0'
+}

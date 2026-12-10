@@ -5,7 +5,15 @@ import { AppState, Platform } from 'react-native';
 import { alarmSoundFile, ALARM_SOUND_IDS, alarmTone } from './alarm-sounds';
 import { fmtTime12, timeStrFromDate } from './datetime';
 import { VIBRATION_IDS, VIBRATION_LABELS, vibrationPattern } from './haptics';
-import { planReminders, reminderTitle } from './reminder-plan';
+import {
+  buildNativeAlarmSpec,
+  canUseNativeFullScreenIntent,
+  cancelNativeAlarms,
+  isNativeAlarmAvailable,
+  scheduleNativeAlarms,
+  type NativeAlarmInput,
+} from './native-alarm';
+import { planReminders, reminderTitle, type PlannedReminder } from './reminder-plan';
 import { isInstanceDone } from './tasks';
 import type { AlarmSoundId, Task, VibrationMode } from './types';
 import { useStore } from '@/store/useStore';
@@ -24,6 +32,8 @@ export interface PermissionState {
   /** e.g. granted, denied, undetermined */
   status: string;
   exactAlarms: boolean;
+  /** Android 14+: may Kadi show the alarm over the lock screen? */
+  fullScreenIntent: boolean;
 }
 
 let configuredKey = '';
@@ -145,11 +155,15 @@ export async function getPermissionState(): Promise<PermissionState> {
     permissions.ios?.status === Notifications.IosAuthorizationStatus.PROVISIONAL ||
     permissions.ios?.status === Notifications.IosAuthorizationStatus.EPHEMERAL;
   let exactAlarms = true;
+  let fullScreenIntent = true;
   if (Platform.OS === 'android') {
     try {
       exactAlarms = (await Notifications.getExactAlarmPermissionsAsync()).granted;
     } catch {
       exactAlarms = true;
+    }
+    if (isNativeAlarmAvailable()) {
+      fullScreenIntent = await canUseNativeFullScreenIntent();
     }
   }
   return {
@@ -157,6 +171,7 @@ export async function getPermissionState(): Promise<PermissionState> {
     canAskAgain: permissions.canAskAgain,
     status: permissions.status,
     exactAlarms,
+    fullScreenIntent,
   };
 }
 
@@ -215,6 +230,7 @@ export async function requestExactAlarmPermission(): Promise<boolean> {
 
 /** Remove only KADI reminders, never other local notifications. */
 export async function cancelReminders(): Promise<void> {
+  await cancelNativeAlarms();
   try {
     const scheduled = await Notifications.getAllScheduledNotificationsAsync();
     await Promise.all(
@@ -254,10 +270,79 @@ export function rescheduleReminders(
   sound = true,
   alarmSound: AlarmSoundId = DEFAULT_ALARM_SOUND,
   vibration: VibrationMode = DEFAULT_VIBRATION,
+  customAlarmUri: string | null = null,
 ): Promise<number> {
   return enqueueSchedule(() =>
-    replaceReminders(tasks, snoozes, enabled, sound, alarmSound, vibration),
+    replaceReminders(
+      tasks,
+      snoozes,
+      enabled,
+      sound,
+      alarmSound,
+      vibration,
+      customAlarmUri,
+    ),
   );
+}
+
+function reminderContent(reminder: PlannedReminder): {
+  isDue: boolean;
+  alarmEnabled: boolean;
+  title: string;
+  body: string;
+} {
+  const task = reminder.task;
+  const isDue = reminder.stage === 'due';
+  const alarmEnabled = task.alarm !== false;
+  const title = reminderTitle(task, reminder.snoozed ? 'snooze' : reminder.stage);
+  const body = reminder.snoozed
+    ? `Snoozed until ${fmtTime12(timeStrFromDate(new Date(reminder.fireAt)))} — still not done.`
+    : isDue
+      ? `Scheduled for ${fmtTime12(task.time)}${task.repeat === 'daily' ? ' (daily)' : ''}`
+      : `Starts at ${fmtTime12(task.time)}`;
+  return { isDue, alarmEnabled, title, body };
+}
+
+async function scheduleExpoReminder(
+  reminder: PlannedReminder,
+  content: ReturnType<typeof reminderContent>,
+  soundFile: string | false,
+  channelId: string,
+  canUseAlarmClock: boolean,
+): Promise<void> {
+  const task = reminder.task;
+  await Notifications.scheduleNotificationAsync({
+    content: {
+      title: content.title,
+      body: content.body,
+      data: {
+        app: NOTIFICATION_APP_TAG,
+        taskId: task.id,
+        date: reminder.date,
+        stage: reminder.stage,
+        snoozed: reminder.snoozed,
+        alarm: content.alarmEnabled,
+      },
+      categoryIdentifier: CATEGORY_ID,
+      color: '#DDA826',
+      sound: soundFile,
+      priority:
+        content.isDue && content.alarmEnabled
+          ? Notifications.AndroidNotificationPriority.MAX
+          : Notifications.AndroidNotificationPriority.HIGH,
+      interruptionLevel:
+        content.isDue && content.alarmEnabled ? 'timeSensitive' : 'active',
+    },
+    trigger: {
+      type: Notifications.SchedulableTriggerInputTypes.DATE,
+      date: new Date(reminder.fireAt),
+      channelId,
+      delivery:
+        content.isDue && content.alarmEnabled && canUseAlarmClock
+          ? 'alarmClock'
+          : 'bestEffort',
+    },
+  });
 }
 
 async function replaceReminders(
@@ -267,6 +352,7 @@ async function replaceReminders(
   sound: boolean,
   alarmSound: AlarmSoundId,
   vibration: VibrationMode,
+  customAlarmUri: string | null,
 ): Promise<number> {
   await configureNotifications(sound, alarmSound, vibration);
   await cancelReminders();
@@ -276,53 +362,74 @@ async function replaceReminders(
   if (!permission.granted) return 0;
 
   const canUseAlarmClock = Platform.OS === 'android' && permission.exactAlarms;
+  const nativeAvailable = Platform.OS === 'android' && isNativeAlarmAvailable();
   const channelId = channelIdFor(sound, alarmSound, vibration);
   const soundFile = sound ? alarmSoundFile(alarmSound) : false;
   const plan = planReminders(tasks, { snoozes });
+  const nativeAlarms: NativeAlarmInput[] = [];
   let scheduled = 0;
+
   for (const reminder of plan) {
     try {
-      const task = reminder.task;
-      const isDue = reminder.stage === 'due';
-      const alarmEnabled = task.alarm !== false;
-      const title = reminderTitle(task, reminder.snoozed ? 'snooze' : reminder.stage);
-      const body = reminder.snoozed
-        ? `Snoozed until ${fmtTime12(timeStrFromDate(new Date(reminder.fireAt)))} — still not done.`
-        : isDue
-          ? `Scheduled for ${fmtTime12(task.time)}${task.repeat === 'daily' ? ' (daily)' : ''}`
-          : `Starts at ${fmtTime12(task.time)}`;
+      const content = reminderContent(reminder);
 
-      await Notifications.scheduleNotificationAsync({
-        content: {
-          title,
-          body,
-          data: {
-            app: NOTIFICATION_APP_TAG,
-            taskId: task.id,
+      // Due alarms are handed to the native service on Android so they ring
+      // full-screen even when Kadi has been swiped away or the phone is asleep.
+      if (nativeAvailable && content.isDue && content.alarmEnabled) {
+        nativeAlarms.push(
+          buildNativeAlarmSpec({
+            id: reminder.key,
+            taskId: reminder.task.id,
             date: reminder.date,
-            stage: reminder.stage,
-            snoozed: reminder.snoozed,
-            alarm: alarmEnabled,
-          },
-          categoryIdentifier: CATEGORY_ID,
-          color: '#DDA826',
-          sound: soundFile,
-          priority:
-            isDue && alarmEnabled
-              ? Notifications.AndroidNotificationPriority.MAX
-              : Notifications.AndroidNotificationPriority.HIGH,
-          interruptionLevel: isDue && alarmEnabled ? 'timeSensitive' : 'active',
-        },
-        trigger: {
-          type: Notifications.SchedulableTriggerInputTypes.DATE,
-          date: new Date(reminder.fireAt),
-          channelId,
-          delivery: isDue && alarmEnabled && canUseAlarmClock ? 'alarmClock' : 'bestEffort',
-        },
-      });
+            stage: reminder.snoozed ? 'snooze' : 'due',
+            fireAt: reminder.fireAt,
+            title: content.title,
+            body: content.body,
+            settings: {
+              sound,
+              alarmSound,
+              vibration,
+              customAlarmUri,
+            },
+          }),
+        );
+        scheduled++;
+        continue;
+      }
+
+      await scheduleExpoReminder(
+        reminder,
+        content,
+        soundFile,
+        channelId,
+        canUseAlarmClock,
+      );
       scheduled++;
     } catch {
       /* skip a single bad reminder; keep scheduling the rest */
+    }
+  }
+
+  if (nativeAlarms.length > 0) {
+    const accepted = await scheduleNativeAlarms(nativeAlarms);
+    if (accepted < nativeAlarms.length) {
+      // Extremely unlikely once the module is linked, but never leave a due
+      // alarm unscheduled: fall back to a normal local notification.
+      for (const spec of nativeAlarms) {
+        const reminder = plan.find((item) => item.key === spec.id);
+        if (!reminder) continue;
+        try {
+          await scheduleExpoReminder(
+            reminder,
+            reminderContent(reminder),
+            soundFile,
+            channelId,
+            canUseAlarmClock,
+          );
+        } catch {
+          /* skip this fallback too */
+        }
+      }
     }
   }
   return scheduled;
@@ -341,6 +448,7 @@ export async function rescheduleFromStore(): Promise<number> {
     settings.sound,
     settings.alarmSound || DEFAULT_ALARM_SOUND,
     settings.vibration || DEFAULT_VIBRATION,
+    settings.customAlarmUri,
   );
 }
 

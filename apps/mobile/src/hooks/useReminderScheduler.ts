@@ -16,6 +16,7 @@ export function useReminderScheduler(): void {
   const sound = useStore((s) => s.settings.sound);
   const alarmSound = useStore((s) => s.settings.alarmSound);
   const vibration = useStore((s) => s.settings.vibration);
+  const customAlarmUri = useStore((s) => s.settings.customAlarmUri);
   const timer = useRef<ReturnType<typeof setTimeout> | null>(null);
 
   useEffect(() => {
@@ -23,7 +24,15 @@ export function useReminderScheduler(): void {
     if (timer.current) clearTimeout(timer.current);
     timer.current = setTimeout(() => {
       timer.current = null;
-      void rescheduleReminders(tasks, snoozes, enabled, sound, alarmSound, vibration);
+      void rescheduleReminders(
+        tasks,
+        snoozes,
+        enabled,
+        sound,
+        alarmSound,
+        vibration,
+        customAlarmUri,
+      );
     }, 500);
     return () => {
       if (timer.current) {
@@ -31,7 +40,7 @@ export function useReminderScheduler(): void {
         timer.current = null;
       }
     };
-  }, [alarmSound, enabled, hydrated, snoozes, sound, tasks, vibration]);
+  }, [alarmSound, customAlarmUri, enabled, hydrated, snoozes, sound, tasks, vibration]);
 
   useEffect(() => {
     const subscription = AppState.addEventListener('change', (state) => {
@@ -44,6 +53,7 @@ export function useReminderScheduler(): void {
         current.settings.sound,
         current.settings.alarmSound,
         current.settings.vibration,
+        current.settings.customAlarmUri,
       );
     });
     return () => subscription.remove();
@@ -63,6 +73,7 @@ export function useReminderScheduler(): void {
         current.settings.sound,
         current.settings.alarmSound,
         current.settings.vibration,
+        current.settings.customAlarmUri,
       );
     };
     const scheduleMidnight = () => {

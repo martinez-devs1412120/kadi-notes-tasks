@@ -4,7 +4,21 @@ import { useEffect, useRef } from 'react';
 import { AppState } from 'react-native';
 
 import { fmtTime12, dateToISO, todayStr } from '@/lib/datetime';
-import { applyNotificationAction, notificationData } from '@/lib/notifications';
+import {
+  consumeNativeAlarmAction,
+  getActiveNativeAlarm,
+  isNativeAlarmAvailable,
+  subscribeNativeAlarmAction,
+  subscribeNativeAlarmState,
+  stopNativeAlarm,
+  type NativeAlarmRecord,
+} from '@/lib/native-alarm';
+import {
+  applyNotificationAction,
+  dismissTaskNotifications,
+  notificationData,
+  rescheduleFromStore,
+} from '@/lib/notifications';
 import { isInstanceDone } from '@/lib/tasks';
 import type { Task, Toast, ToastStage } from '@/lib/types';
 import { useAlarm } from '@/store/useAlarm';
@@ -85,6 +99,85 @@ function ringDueAlarm(now: Date = new Date()): boolean {
   return false;
 }
 
+function ringNativeAlarm(active: NativeAlarmRecord): void {
+  if (active.taskId && active.date) {
+    const task = useStore.getState().tasks.find((item) => item.id === active.taskId);
+    if (task && isInstanceDone(task, active.date)) {
+      void stopNativeAlarm();
+      if (useAlarm.getState().alarm?.native) useAlarm.getState().dismiss();
+      return;
+    }
+    rungThisSession.add(`${active.taskId}|${active.date}`);
+  }
+
+  const id = `native-${active.id}`;
+  if (useAlarm.getState().alarm?.id === id) return;
+  useAlarm.getState().ring({
+    id,
+    taskId: active.taskId ?? undefined,
+    date: active.date ?? undefined,
+    title: active.title || 'Task alarm',
+    body: active.body || '',
+    stage: active.stage === 'test' ? 'test' : active.stage === 'snooze' ? 'snooze' : 'due',
+    native: true,
+  });
+}
+
+/** Mirror the Android foreground service's alarm into the React alarm host. */
+async function syncNativeAlarm(): Promise<boolean> {
+  if (!isNativeAlarmAvailable()) return false;
+  const active = await getActiveNativeAlarm();
+  if (!active) {
+    if (useAlarm.getState().alarm?.native) useAlarm.getState().dismiss();
+    return false;
+  }
+  ringNativeAlarm(active);
+  return true;
+}
+
+/** Apply a Done/Snooze tap made on the native ongoing notification. */
+async function applyPendingNativeAction(): Promise<void> {
+  const pending = await consumeNativeAlarmAction();
+  if (!pending) return;
+
+  if (pending.action === 'done') {
+    if (pending.taskId && pending.date) {
+      const task = useStore.getState().tasks.find((item) => item.id === pending.taskId);
+      if (task && !isInstanceDone(task, pending.date)) {
+        useStore.getState().toggleTask(pending.taskId, pending.date);
+      }
+      void dismissTaskNotifications(pending.taskId, pending.date);
+      useUiStore.getState().focusTask(pending.taskId, pending.date);
+      setTimeout(() => {
+        router.navigate('/');
+      }, 300);
+    }
+    if (useAlarm.getState().alarm?.native) useAlarm.getState().dismiss();
+  } else if (pending.action === 'snooze' && pending.taskId && pending.date) {
+    const until =
+      pending.snoozeAt && pending.snoozeAt > Date.now()
+        ? new Date(pending.snoozeAt)
+        : new Date(Date.now() + 5 * 60_000);
+    useStore.getState().setSnooze(pending.taskId, pending.date, until.toISOString());
+    useUiStore.getState().focusTask(pending.taskId, pending.date);
+  }
+
+  if (pending.taskId && pending.date) {
+    await rescheduleFromStore();
+  }
+}
+
+/**
+ * Apply notification actions first, then mirror any ringing native alarm.
+ * Doing it in this order prevents a Done tap from briefly re-ringing the task
+ * through the in-app catch-up path before the store is marked done.
+ */
+async function refreshAlarms(): Promise<void> {
+  await applyPendingNativeAction();
+  const nativeRinging = await syncNativeAlarm();
+  if (!nativeRinging) ringDueAlarm();
+}
+
 /**
  * Foreground alarms take over the screen; gentle "coming up" reminders stay
  * as toasts. Tapping any OS notification only opens Kadi and highlights the
@@ -139,7 +232,8 @@ export function useNotificationObserver(): void {
         data.stage === 'due' &&
         data.alarm !== false &&
         result.taskId &&
-        result.date
+        result.date &&
+        !useAlarm.getState().alarm?.native
       ) {
         const task = useStore.getState().tasks.find((item) => item.id === result.taskId);
         if (task && !isInstanceDone(task, result.date)) {
@@ -153,6 +247,11 @@ export function useNotificationObserver(): void {
           });
         }
       }
+
+      if (result.type === 'done' && useAlarm.getState().alarm?.native) {
+        void stopNativeAlarm();
+        useAlarm.getState().dismiss();
+      }
     };
 
     if (!handledInitial.current) {
@@ -161,8 +260,19 @@ export function useNotificationObserver(): void {
       if (last) respond(last);
     }
 
+    const nativeState = subscribeNativeAlarmState((active) => {
+      if (active) {
+        ringNativeAlarm(active);
+      } else if (useAlarm.getState().alarm?.native) {
+        useAlarm.getState().dismiss();
+      }
+    });
+    const nativeAction = subscribeNativeAlarmAction(() => {
+      void applyPendingNativeAction();
+    });
+
     const initialTimer = setTimeout(() => {
-      ringDueAlarm();
+      void refreshAlarms();
     }, 900);
 
     // Notification permission can be denied, or an OEM may drop an exact
@@ -170,7 +280,9 @@ export function useNotificationObserver(): void {
     let poller: ReturnType<typeof setInterval> | null = null;
     const startPolling = () => {
       if (poller) return;
-      poller = setInterval(() => ringDueAlarm(), 10_000);
+      poller = setInterval(() => {
+        void refreshAlarms();
+      }, 10_000);
     };
     const stopPolling = () => {
       if (!poller) return;
@@ -181,7 +293,7 @@ export function useNotificationObserver(): void {
 
     const appState = AppState.addEventListener('change', (state) => {
       if (state === 'active') {
-        ringDueAlarm();
+        void refreshAlarms();
         startPolling();
       } else {
         stopPolling();
@@ -194,6 +306,8 @@ export function useNotificationObserver(): void {
       stopPolling();
       received.remove();
       response.remove();
+      nativeState.remove();
+      nativeAction.remove();
       appState.remove();
     };
   }, []);

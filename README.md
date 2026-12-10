@@ -15,15 +15,16 @@ A native companion lives in [`apps/mobile`](./apps/mobile) — **Expo + React
 Native + TypeScript**, sharing the same data model and screen structure with its
 own **Cassette Deck** design and light/dark themes:
 
-- **Per-task alarms** scheduled with the OS, including a full-screen alarm that
-  rings until the task is done. Notifications keep **Done** and **Snooze 5m**
+- **Per-task alarms** scheduled with the OS, including a native Android alarm
+  service that rings full-screen over the lock screen until the task is done,
+  even when the app is closed. Notifications keep **Done** and **Snooze 5m**
   actions.
 - **Custom alarm sounds** picked from the phone, with bundled tones as fallback.
 - Local-first storage with no account, server or network dependency.
 - JSON backup export/import compatible with the web app.
 - Same Today / Tasks / Notes / Monitor / Settings tabs.
 
-**Android download:** [Kadi 1.3.0 APK](https://github.com/martinez-devs1412120/kadi-notes-tasks/releases/latest).
+**Android download:** [Kadi 1.4.0 APK](https://github.com/martinez-devs1412120/kadi-notes-tasks/releases/latest).
 Install it over an older Kadi build to update in place and keep local data. The
 [release notes](https://github.com/martinez-devs1412120/kadi-notes-tasks/releases/latest)
 include install steps, alarm behavior, and a quick test checklist.

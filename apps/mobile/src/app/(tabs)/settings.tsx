@@ -24,6 +24,12 @@ import {
 import { todayStr } from '@/lib/datetime';
 import { VIBRATION_IDS, VIBRATION_LABELS } from '@/lib/haptics';
 import {
+  buildNativeAlarmSpec,
+  isNativeAlarmAvailable,
+  openNativeFullScreenIntentSettings,
+  previewNativeAlarm,
+} from '@/lib/native-alarm';
+import {
   getPermissionState,
   requestExactAlarmPermission,
   requestPermission,
@@ -147,7 +153,26 @@ export default function SettingsScreen() {
     }
   };
 
-  const ringTest = () => {
+  const ringTest = async () => {
+    if (Platform.OS === 'android' && isNativeAlarmAvailable()) {
+      const current = useStore.getState().settings;
+      const started = await previewNativeAlarm(
+        buildNativeAlarmSpec({
+          id: `kadi-preview-${Date.now()}`,
+          stage: 'test',
+          fireAt: Date.now(),
+          title: 'Test alarm',
+          body: 'Sound, vibration and the full-screen alarm are working.',
+          settings: {
+            sound: current.sound,
+            alarmSound: current.alarmSound,
+            vibration: current.vibration,
+            customAlarmUri: current.customAlarmUri,
+          },
+        }),
+      );
+      if (started) return;
+    }
     useAlarm.getState().ring({
       stage: 'test',
       title: 'Test alarm',
@@ -405,6 +430,20 @@ export default function SettingsScreen() {
           </View>
         ) : null}
 
+        {Platform.OS === 'android' && permission && !permission.fullScreenIntent ? (
+          <View style={[styles.warnBox, { backgroundColor: t.warnTint, borderColor: t.warn }]}>
+            <AppText variant="tiny" color={t.warn}>
+              Full-screen alarms off — Kadi may not cover the lock screen. The alarm still
+              rings.
+            </AppText>
+            <Button
+              label="Allow full-screen alarms"
+              compact
+              onPress={() => void openNativeFullScreenIntentSettings()}
+            />
+          </View>
+        ) : null}
+
         <View style={[styles.divider, { backgroundColor: t.line }]} />
         <SwitchRow
           label="Reminders"
@@ -463,7 +502,7 @@ export default function SettingsScreen() {
         </View>
         {settings.customAlarmUri ? (
           <AppText variant="micro" color={t.ink2} uppercase style={styles.soundNote}>
-            Full-screen alarm only
+            Full-screen and Android lock-screen alarms
           </AppText>
         ) : null}
       </Panel>

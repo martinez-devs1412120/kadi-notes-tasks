@@ -7,6 +7,8 @@ export interface AlarmEvent {
   title: string;
   body: string;
   stage: 'due' | 'snooze' | 'test';
+  /** True when the Android foreground service owns audio/vibration. */
+  native?: boolean;
 }
 
 interface AlarmState {

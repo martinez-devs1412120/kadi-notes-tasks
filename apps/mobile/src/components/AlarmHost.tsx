@@ -26,6 +26,7 @@ import {
   impactStyle,
   VIBRATION_LABELS,
 } from '@/lib/haptics';
+import { stopNativeAlarm } from '@/lib/native-alarm';
 import { dismissTaskNotifications } from '@/lib/notifications';
 import { isInstanceDone } from '@/lib/tasks';
 import { FONTS } from '@/lib/theme';
@@ -59,13 +60,16 @@ export function AlarmHost() {
   const task = useStore((s) =>
     alarm?.taskId ? s.tasks.find((item) => item.id === alarm.taskId) : undefined,
   );
+  const native = !!alarm?.native;
 
   const tone = alarmTone(alarmSound);
   const customSource = useMemo(
     () => (customAlarmExists(customAlarmUri) ? { uri: customAlarmUri as string } : null),
     [customAlarmUri],
   );
-  const source = sound ? customSource ?? tone.source : null;
+  // The Android foreground service owns audio and vibration, so the in-app
+  // player stays silent to avoid doubling the alarm.
+  const source = sound && !native ? customSource ?? tone.source : null;
   const player = useAudioPlayer(source);
   const status = useAudioPlayerStatus(player);
   const [pulse] = useState(() => new Animated.Value(1));
@@ -117,7 +121,7 @@ export function AlarmHost() {
   // If the native loop ever stops at the end of a short clip, restart it. This
   // is what keeps a custom 5-second sound ringing until the task is done.
   useEffect(() => {
-    if (!alarm || !sound) return;
+    if (!alarm || !sound || alarm.native) return;
     if (status.didJustFinish) {
       void player
         .seekTo(0)
@@ -132,7 +136,7 @@ export function AlarmHost() {
     if (!alarm) return;
     let cancelled = false;
 
-    if (sound) {
+    if (sound && !native) {
       void (async () => {
         try {
           // expo-audio exposes these mutable controls on its player instance.
@@ -152,7 +156,7 @@ export function AlarmHost() {
     });
 
     let iosTimer: ReturnType<typeof setInterval> | null = null;
-    if (vibration !== 'off') {
+    if (vibration !== 'off' && !native) {
       if (Platform.OS === 'android') {
         // Android's repeating waveform is the strongest continuous vibration
         // available without a custom native module.
@@ -174,18 +178,24 @@ export function AlarmHost() {
 
     return () => {
       cancelled = true;
-      player.pause();
-      Vibration.cancel();
-      if (iosTimer) clearInterval(iosTimer);
+      if (!native) {
+        // Always silence the JS player so a native alarm that replaces this
+        // one never doubles the tone. Vibration is only cancelled when no
+        // native alarm has taken over; otherwise we would kill its waveform.
+        player.pause();
+        if (!useAlarm.getState().alarm?.native) Vibration.cancel();
+        if (iosTimer) clearInterval(iosTimer);
+      }
       deactivateKeepAwake('kadi-alarm').catch(() => {
         /* already released */
       });
     };
-  }, [alarm, player, sound, vibration]);
+  }, [alarm, native, player, sound, vibration]);
 
   // If the task is completed from the notification action, stop the ringing.
   useEffect(() => {
     if (!alarm || alarm.stage === 'test' || !taskDone) return;
+    if (alarm.native) void stopNativeAlarm();
     if (alarm.taskId && alarm.date) {
       void dismissTaskNotifications(alarm.taskId, alarm.date);
     }
@@ -195,6 +205,7 @@ export function AlarmHost() {
   if (!alarm) return null;
 
   const done = () => {
+    if (alarm.native) void stopNativeAlarm();
     if (alarm.taskId && alarm.date) {
       const current = useStore.getState().tasks.find((item) => item.id === alarm.taskId);
       if (current && !isInstanceDone(current, alarm.date)) {
@@ -205,7 +216,10 @@ export function AlarmHost() {
     dismiss();
   };
 
-  const closeTest = () => dismiss();
+  const closeTest = () => {
+    if (alarm.native) void stopNativeAlarm();
+    dismiss();
+  };
 
   const time = fmtTime12(nowTime(now));
   const [hhmm, meridiem] = time.split(' ');

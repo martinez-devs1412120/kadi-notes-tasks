@@ -11,8 +11,10 @@ separate and keeps deploying to GitHub Pages.
 
 - Tasks, notes, daily repeats, completion history and the Monitor screen.
 - **Per-task alarms** scheduled with the OS. At the due time a full-screen alarm
-  loops sound and strong vibration until the task is marked done; the OS
-  notification keeps **Mark done** and **Snooze 5m** actions.
+  loops sound and strong vibration until the task is marked done. On Android a
+  native foreground service rings over the lock screen even when Kadi is closed
+  or the phone is asleep, and the notification keeps **Mark done** and
+  **Snooze 5m** actions.
 - **Custom alarm sounds** picked from the phone and copied into app storage,
   with the bundled tones as a fallback.
 - JSON backup export/import, compatible with the web app's backup files.
@@ -26,7 +28,7 @@ environment variables or backend.
 
 Download the latest APK from
 [GitHub Releases](https://github.com/martinez-devs1412120/kadi-notes-tasks/releases/latest)
-(`kadi-1.3.0-alarm.apk`). Install it over an older Kadi build to update in place
+(`kadi-1.4.0-alarm.apk`). Install it over an older Kadi build to update in place
 and keep local data - same package and signing certificate. The release notes
 include install steps, alarm behavior and a quick test checklist.
 
@@ -54,8 +56,11 @@ npm run ios       # macOS + Xcode only
 1. Open **Settings → Notifications → Enable notifications**.
 2. On Android 12+, allow **exact alarms** when prompted. Without it the OS may
    delay reminders by a few minutes; the app still schedules them.
-3. Create a task with a date, time and reminder lead time.
-4. Leave **Alarm at task time** on for the full-screen alarm, or turn it off for
+3. On Android 14+, allow **full-screen alarms** so a due alarm can cover the lock
+   screen. The alarm still rings if this is off - it just cannot take over the
+   screen by itself.
+4. Create a task with a date, time and reminder lead time.
+5. Leave **Alarm at task time** on for the full-screen alarm, or turn it off for
    a notification-only reminder.
 
 The planner schedules a "coming up" alarm before the task and a "due" alarm at
@@ -117,9 +122,9 @@ integration lives in `src/lib/notifications.ts` and the hooks.
 - iOS allows at most 64 pending local notifications, so Kadi caps its plan at 48.
 - Android OEM battery managers can still delay alarms; exact-alarm permission and
   the `alarmClock` delivery mode help.
-- Android notification channels cannot loop arbitrary picked audio. When Kadi is
-  fully closed the notification plays the built-in tone once; the looping
-  full-screen alarm starts as soon as the app opens.
+- On Android, due alarms are played by a native foreground service on the alarm
+  audio stream (custom sounds included), so they keep ringing when Kadi is closed
+  or the phone is asleep. Android force-stop still cancels everything.
 - Backups are manual. Export after big changes and keep the file somewhere safe.
 - The app targets iOS and Android; the web PWA remains the web experience.
 
