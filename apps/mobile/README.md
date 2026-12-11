@@ -28,7 +28,7 @@ environment variables or backend.
 
 Download the latest APK from
 [GitHub Releases](https://github.com/martinez-devs1412120/kadi-notes-tasks/releases/latest)
-(`kadi-1.4.0-alarm.apk`). Install it over an older Kadi build to update in place
+(`kadi-1.4.1-alarm.apk`). Install it over an older Kadi build to update in place
 and keep local data - same package and signing certificate. The release notes
 include install steps, alarm behavior and a quick test checklist.
 
@@ -59,8 +59,11 @@ npm run ios       # macOS + Xcode only
 3. On Android 14+, allow **full-screen alarms** so a due alarm can cover the lock
    screen. The alarm still rings if this is off - it just cannot take over the
    screen by itself.
-4. Create a task with a date, time and reminder lead time.
-5. Leave **Alarm at task time** on for the full-screen alarm, or turn it off for
+4. Alarm vibration is registered with Android's alarm usage, so it keeps working
+   while Kadi is closed and in Do Not Disturb. System vibration must be on for
+   the phone to buzz.
+5. Create a task with a date, time and reminder lead time.
+6. Leave **Alarm at task time** on for the full-screen alarm, or turn it off for
    a notification-only reminder.
 
 The planner schedules a "coming up" alarm before the task and a "due" alarm at

@@ -24,7 +24,7 @@ own **Cassette Deck** design and light/dark themes:
 - JSON backup export/import compatible with the web app.
 - Same Today / Tasks / Notes / Monitor / Settings tabs.
 
-**Android download:** [Kadi 1.4.0 APK](https://github.com/martinez-devs1412120/kadi-notes-tasks/releases/latest).
+**Android download:** [Kadi 1.4.1 APK](https://github.com/martinez-devs1412120/kadi-notes-tasks/releases/latest).
 Install it over an older Kadi build to update in place and keep local data. The
 [release notes](https://github.com/martinez-devs1412120/kadi-notes-tasks/releases/latest)
 include install steps, alarm behavior, and a quick test checklist.

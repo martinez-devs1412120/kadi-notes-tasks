@@ -7,6 +7,7 @@ import android.media.AudioManager
 import android.media.MediaPlayer
 import android.net.Uri
 import android.os.Build
+import android.os.VibrationAttributes
 import android.os.VibrationEffect
 import android.os.Vibrator
 import android.os.VibratorManager
@@ -59,10 +60,7 @@ class AlarmPlayer(
   }
 
   private fun startAudio() {
-    val attributes = AudioAttributes.Builder()
-      .setUsage(AudioAttributes.USAGE_ALARM)
-      .setContentType(AudioAttributes.CONTENT_TYPE_SONIFICATION)
-      .build()
+    val attributes = alarmAudioAttributes()
     requestFocus(attributes)
 
     if (!playUri(spec.soundUri, attributes)) {
@@ -170,6 +168,11 @@ class AlarmPlayer(
     audioManager = null
   }
 
+  /**
+   * Android only allows background apps to vibrate when the effect carries an
+   * alarm/ringtone/notification usage. Without it the tone below still rings
+   * while Kadi is closed, but the vibration is silently dropped.
+   */
   private fun startVibration() {
     val mode = spec.vibration ?: "medium"
     if (mode == "off") return
@@ -180,7 +183,10 @@ class AlarmPlayer(
       @Suppress("DEPRECATION")
       context.getSystemService(Context.VIBRATOR_SERVICE) as? Vibrator
     } ?: return
-    if (!device.hasVibrator()) return
+    if (!device.hasVibrator()) {
+      Log.w("KadiAlarm", "No vibrator available for ${spec.id}")
+      return
+    }
 
     vibrator = device
     val timings: LongArray
@@ -200,11 +206,43 @@ class AlarmPlayer(
       }
     }
 
-    if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.O) {
-      device.vibrate(VibrationEffect.createWaveform(timings, amplitudes, 0))
-    } else {
-      @Suppress("DEPRECATION")
-      device.vibrate(timings, 0)
+    try {
+      if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.TIRAMISU) {
+        val attributes = VibrationAttributes.createForUsage(VibrationAttributes.USAGE_ALARM)
+        device.vibrate(vibrationEffect(device, timings, amplitudes), attributes)
+      } else if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.O) {
+        @Suppress("DEPRECATION")
+        device.vibrate(vibrationEffect(device, timings, amplitudes), alarmAudioAttributes())
+      } else {
+        @Suppress("DEPRECATION")
+        device.vibrate(timings, REPEAT_FROM_START, alarmAudioAttributes())
+      }
+    } catch (error: Exception) {
+      Log.e("KadiAlarm", "Could not start alarm vibration for ${spec.id}", error)
     }
+  }
+
+  private fun vibrationEffect(
+    device: Vibrator,
+    timings: LongArray,
+    amplitudes: IntArray,
+  ): VibrationEffect {
+    // Some devices report no amplitude control; use the on/off overload there
+    // instead of passing amplitudes the hardware may reject.
+    return if (device.hasAmplitudeControl()) {
+      VibrationEffect.createWaveform(timings, amplitudes, REPEAT_FROM_START)
+    } else {
+      VibrationEffect.createWaveform(timings, REPEAT_FROM_START)
+    }
+  }
+
+  private fun alarmAudioAttributes(): AudioAttributes =
+    AudioAttributes.Builder()
+      .setUsage(AudioAttributes.USAGE_ALARM)
+      .setContentType(AudioAttributes.CONTENT_TYPE_SONIFICATION)
+      .build()
+
+  companion object {
+    private const val REPEAT_FROM_START = 0
   }
 }

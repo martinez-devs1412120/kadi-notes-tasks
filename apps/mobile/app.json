@@ -2,7 +2,7 @@
   "expo": {
     "name": "Kadi",
     "slug": "kadi",
-    "version": "1.4.0",
+    "version": "1.4.1",
     "orientation": "portrait",
     "icon": "./assets/images/icon.png",
     "scheme": "kadi",
@@ -20,7 +20,7 @@
     },
     "android": {
       "package": "com.kadi.notes",
-      "versionCode": 4,
+      "versionCode": 5,
       "predictiveBackGestureEnabled": false,
       "adaptiveIcon": {
         "backgroundColor": "#F0DCA9",
