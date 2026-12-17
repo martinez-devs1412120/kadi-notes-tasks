@@ -5,7 +5,7 @@ import { fmtTime12, isPast, relativeDay } from '@/lib/datetime';
 import { tapHaptic } from '@/lib/haptics';
 import { autoColor, colorHex } from '@/lib/palette';
 import { PRIORITIES, isInstanceDone } from '@/lib/tasks';
-import { FONTS } from '@/lib/theme';
+import { FONTS, RADIUS } from '@/lib/theme';
 import type { DayInstance, Task } from '@/lib/types';
 import { useStore } from '@/store/useStore';
 
@@ -33,6 +33,7 @@ export function TaskRow({
   const vibration = useStore((s) => s.settings.vibration);
   const done = isInstanceDone(task, date);
   const past = isPast(date, task.time) && !done;
+  const showLate = past && !statusChip && !showDate;
   const prio = PRIORITIES[task.priority] || PRIORITIES.medium;
   const cardColor = colorHex(task.color || autoColor(task.id));
 
@@ -41,12 +42,11 @@ export function TaskRow({
       style={[
         styles.card,
         {
-          backgroundColor: highlighted ? t.bgSoft : t.surface,
-          borderColor: highlighted ? t.accent : past ? t.danger : t.ink,
-          opacity: done ? 0.85 : 1,
+          backgroundColor: highlighted ? t.surface2 : t.surface,
+          borderColor: highlighted ? t.accent : t.line,
+          opacity: done ? 0.62 : 1,
         },
       ]}>
-      <View style={[styles.colorRail, { backgroundColor: cardColor }]} />
       <View style={styles.body}>
         <Pressable
           accessibilityRole="checkbox"
@@ -60,7 +60,7 @@ export function TaskRow({
           style={[
             styles.check,
             {
-              borderColor: done ? t.ink : t.ink2,
+              borderColor: done ? t.accent : t.lineStrong,
               backgroundColor: done ? t.accent : 'transparent',
             },
           ]}>
@@ -70,40 +70,48 @@ export function TaskRow({
         <View style={styles.main}>
           <View style={styles.topRow}>
             <View style={styles.tags}>
-              <AppText variant="time" color={t.ink}>
+              <View style={[styles.colorDot, { backgroundColor: cardColor }]} />
+              <AppText variant="time" color={t.ink} style={styles.time}>
                 {fmtTime12(task.time)}
               </AppText>
               {showDate ? (
-                <AppText variant="micro" color={t.ink2} uppercase>
+                <AppText variant="tiny" color={t.ink2}>
                   {relativeDay(date)}
                 </AppText>
               ) : null}
-              <View style={[styles.tag, { borderColor: t.line }]}>
+              <View style={styles.prio}>
                 <View style={[styles.prioDot, { backgroundColor: prio.color }]} />
-                <AppText variant="micro" color={t.ink2} uppercase>
+                <AppText variant="tiny" color={t.ink2}>
                   {prio.label}
                 </AppText>
               </View>
               {task.repeat === 'daily' ? (
-                <View style={[styles.tag, { borderColor: t.ink }]}>
-                  <Icon name="repeat" size={9} color={t.ink} />
-                  <AppText variant="micro" color={t.ink} uppercase>
+                <View style={styles.prio}>
+                  <Icon name="repeat" size={10} color={t.ink2} />
+                  <AppText variant="tiny" color={t.ink2}>
                     daily
                   </AppText>
                 </View>
               ) : null}
+              {showLate ? (
+                <AppText
+                  variant="micro"
+                  color={t.danger}
+                  uppercase
+                  style={{ fontFamily: FONTS.semi }}>
+                  late
+                </AppText>
+              ) : null}
               {statusChip ? (
-                <View style={[styles.tag, { borderColor: t.line }]}>
-                  <AppText variant="micro" color={t.ink2} uppercase>
-                    {statusChip}
-                  </AppText>
-                </View>
+                <AppText variant="micro" color={t.ink2} uppercase>
+                  {statusChip}
+                </AppText>
               ) : null}
               {highlighted ? (
-                <View style={[styles.tag, { borderColor: t.accent, backgroundColor: t.accent }]}>
-                  <Icon name="bell" size={9} color={t.onAccent} />
-                  <AppText variant="micro" color={t.onAccent} uppercase>
-                    reminder
+                <View style={styles.reminder}>
+                  <Icon name="bell" size={10} color={t.ink} />
+                  <AppText variant="micro" color={t.ink} uppercase>
+                    now
                   </AppText>
                 </View>
               ) : null}
@@ -119,12 +127,9 @@ export function TaskRow({
               }}
               style={({ pressed }) => [
                 styles.edit,
-                {
-                  borderColor: t.line,
-                  backgroundColor: pressed ? t.surface2 : 'transparent',
-                },
+                { backgroundColor: pressed ? t.surface2 : t.bgSoft },
               ]}>
-              <Icon name="edit-2" size={14} color={t.ink2} />
+              <Icon name="edit-2" size={13} color={t.ink2} />
             </Pressable>
           </View>
 
@@ -155,24 +160,21 @@ export function instanceKey(instance: DayInstance): string {
 
 const styles = StyleSheet.create({
   card: {
-    flexDirection: 'row',
     borderWidth: 1,
-    borderRadius: 0,
-    marginBottom: 12,
-    overflow: 'hidden',
+    borderRadius: 20,
+    marginBottom: 10,
   },
-  colorRail: { width: 5 },
   body: {
     flex: 1,
     flexDirection: 'row',
     gap: 12,
-    padding: 13,
+    padding: 14,
     alignItems: 'flex-start',
   },
   check: {
-    width: 26,
-    height: 26,
-    borderRadius: 0,
+    width: 28,
+    height: 28,
+    borderRadius: RADIUS.pill,
     borderWidth: 1.5,
     alignItems: 'center',
     justifyContent: 'center',
@@ -188,33 +190,28 @@ const styles = StyleSheet.create({
     flex: 1,
     flexDirection: 'row',
     alignItems: 'center',
-    gap: 7,
+    gap: 8,
     flexWrap: 'wrap',
   },
-  tag: {
-    flexDirection: 'row',
-    alignItems: 'center',
-    gap: 4,
-    borderWidth: 1,
-    borderRadius: 0,
-    paddingHorizontal: 6,
-    paddingVertical: 2,
-  },
-  prioDot: { width: 6, height: 6, borderRadius: 0 },
+  colorDot: { width: 7, height: 7, borderRadius: RADIUS.pill },
+  time: { fontFamily: FONTS.semi, fontSize: 12.5, lineHeight: 16, letterSpacing: 0 },
+  prio: { flexDirection: 'row', alignItems: 'center', gap: 4 },
+  prioDot: { width: 6, height: 6, borderRadius: RADIUS.pill },
+  reminder: { flexDirection: 'row', alignItems: 'center', gap: 4 },
   edit: {
     width: 30,
     height: 30,
-    borderWidth: 1,
+    borderRadius: RADIUS.pill,
     alignItems: 'center',
     justifyContent: 'center',
-    marginTop: -3,
-    marginRight: -3,
+    marginTop: -6,
+    marginRight: -6,
   },
   title: {
-    marginTop: 6,
-    letterSpacing: -0.1,
+    marginTop: 5,
+    letterSpacing: -0.2,
     fontFamily: FONTS.semi,
-    fontSize: 15.5,
-    lineHeight: 20,
+    fontSize: 16,
+    lineHeight: 21,
   },
 });

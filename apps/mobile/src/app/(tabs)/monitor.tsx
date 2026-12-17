@@ -22,7 +22,7 @@ import {
   isInstanceDone,
   weekInfo,
 } from '@/lib/tasks';
-import { FONTS } from '@/lib/theme';
+import { FONTS, RADIUS } from '@/lib/theme';
 import type { Task } from '@/lib/types';
 import { useStore } from '@/store/useStore';
 
@@ -108,7 +108,7 @@ export default function MonitorScreen() {
       <PageTitle
         title="Monitor"
         right={
-          <View style={[styles.periodTag, { borderColor: t.line }]}>
+          <View style={[styles.periodTag, { backgroundColor: t.surface2 }]}>
             <AppText variant="micro" color={t.ink2} uppercase>
               30 days
             </AppText>
@@ -116,15 +116,7 @@ export default function MonitorScreen() {
         }
       />
 
-      <View
-        style={[
-          styles.figures,
-          {
-            backgroundColor: t.panel,
-            borderColor: t.ink,
-            borderTopColor: t.accent,
-          },
-        ]}>
+      <View style={[styles.figures, { backgroundColor: t.panel }]}>
         <Figure
           index={0}
           value={String(stats.streak)}
@@ -163,7 +155,12 @@ export default function MonitorScreen() {
               <AppText variant="micro" color={t.ink2} uppercase>
                 done
               </AppText>
-              <View style={[styles.legendSquare, { backgroundColor: t.surface2 }]} />
+              <View
+                style={[
+                  styles.legendSquare,
+                  { backgroundColor: t.surface2, borderWidth: 1, borderColor: t.lineStrong },
+                ]}
+              />
               <AppText variant="micro" color={t.ink2} uppercase>
                 remaining
               </AppText>
@@ -177,7 +174,7 @@ export default function MonitorScreen() {
       <Panel>
         <DotGrid tasks={tasks} weeks={18} onPick={pickDate} />
         <View style={styles.chips}>
-          <View style={[styles.statChip, { backgroundColor: t.surface2, borderColor: t.line }]}>
+          <View style={[styles.statChip, { backgroundColor: t.surface2 }]}>
             <AppText variant="small" color={t.ink2}>
               <AppText variant="small" color={t.ink} style={{ fontFamily: FONTS.bold }}>
                 {stats.streak}
@@ -185,7 +182,7 @@ export default function MonitorScreen() {
               {' day streak'}
             </AppText>
           </View>
-          <View style={[styles.statChip, { backgroundColor: t.surface2, borderColor: t.line }]}>
+          <View style={[styles.statChip, { backgroundColor: t.surface2 }]}>
             <AppText variant="small" color={t.ink2}>
               <AppText variant="small" color={t.ink} style={{ fontFamily: FONTS.bold }}>
                 {stats.week.done}
@@ -251,7 +248,7 @@ function Figure({
   index: number;
 }) {
   const t = useTheme();
-  const divider = 'rgba(237, 234, 228, 0.18)';
+  const divider = 'rgba(244, 241, 230, 0.14)';
   return (
     <View
       style={[
@@ -280,26 +277,24 @@ function Figure({
 
 const styles = StyleSheet.create({
   periodTag: {
-    borderWidth: 1,
-    paddingHorizontal: 8,
-    paddingVertical: 4,
-    marginBottom: 3,
+    paddingHorizontal: 12,
+    paddingVertical: 6,
+    borderRadius: RADIUS.pill,
+    marginBottom: 6,
   },
   figures: {
     flexDirection: 'row',
     flexWrap: 'wrap',
-    borderRadius: 0,
-    borderWidth: 1,
-    borderTopWidth: 3,
+    borderRadius: RADIUS.xl,
     overflow: 'hidden',
   },
-  figure: { width: '50%', paddingHorizontal: 13, paddingVertical: 13 },
+  figure: { width: '50%', paddingHorizontal: 18, paddingVertical: 18 },
   figureValueRow: { flexDirection: 'row', alignItems: 'baseline', gap: 2 },
   figureValue: {
     fontFamily: FONTS.extra,
-    fontSize: 30,
-    lineHeight: 35,
-    letterSpacing: -0.8,
+    fontSize: 36,
+    lineHeight: 42,
+    letterSpacing: -1.2,
     fontVariant: ['tabular-nums'],
   },
   chartHead: {
@@ -307,19 +302,18 @@ const styles = StyleSheet.create({
     alignItems: 'center',
     justifyContent: 'space-between',
     gap: 8,
-    marginBottom: 4,
+    marginBottom: 8,
   },
-  rateRow: { flexDirection: 'row', alignItems: 'center', gap: 14, marginBottom: 8 },
+  rateRow: { flexDirection: 'row', alignItems: 'center', gap: 16, marginBottom: 10 },
   rateCopy: { flex: 1 },
   legendRow: { flexDirection: 'row', alignItems: 'center', gap: 6, marginTop: 10 },
-  legendSquare: { width: 8, height: 8, marginLeft: 4 },
-  chips: { flexDirection: 'row', flexWrap: 'wrap', gap: 8, marginTop: 14 },
+  legendSquare: { width: 9, height: 9, borderRadius: 3, marginLeft: 4 },
+  chips: { flexDirection: 'row', flexWrap: 'wrap', gap: 8, marginTop: 16 },
   statChip: {
     flexDirection: 'row',
     alignItems: 'center',
-    paddingHorizontal: 10,
-    paddingVertical: 6,
-    borderRadius: 0,
-    borderWidth: 1,
+    paddingHorizontal: 12,
+    paddingVertical: 7,
+    borderRadius: RADIUS.pill,
   },
 });

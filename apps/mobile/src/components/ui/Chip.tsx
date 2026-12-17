@@ -1,7 +1,7 @@
 import { Pressable, StyleSheet, View } from 'react-native';
 
 import { useTheme } from '@/hooks/useTheme';
-import { FONTS } from '@/lib/theme';
+import { FONTS, RADIUS } from '@/lib/theme';
 
 import { AppText } from './Text';
 
@@ -25,17 +25,16 @@ export function Chip({
       style={({ pressed }) => [
         styles.chip,
         {
-          backgroundColor: active ? t.accent : t.surface,
-          borderColor: active ? t.ink : t.line,
-          opacity: pressed ? 0.75 : 1,
+          backgroundColor: active ? t.btnBg : t.surface,
+          borderColor: active ? t.btnBg : t.line,
+          opacity: pressed ? 0.7 : 1,
         },
       ]}>
       {dotColor ? <View style={[styles.dot, { backgroundColor: dotColor }]} /> : null}
       <AppText
         variant="tiny"
-        color={active ? t.onAccent : t.ink2}
-        uppercase
-        style={{ fontFamily: FONTS.mono, fontSize: 10.5, letterSpacing: 0.7 }}>
+        color={active ? t.btnFg : t.ink2}
+        style={{ fontFamily: FONTS.medium, fontSize: 12 }}>
         {label}
       </AppText>
     </Pressable>
@@ -44,14 +43,14 @@ export function Chip({
 
 const styles = StyleSheet.create({
   chip: {
-    minHeight: 36,
-    paddingHorizontal: 13,
+    minHeight: 38,
+    paddingHorizontal: 15,
     paddingVertical: 7,
-    borderRadius: 0,
+    borderRadius: RADIUS.pill,
     borderWidth: 1,
     flexDirection: 'row',
     alignItems: 'center',
     gap: 6,
   },
-  dot: { width: 6, height: 6, borderRadius: 0 },
+  dot: { width: 7, height: 7, borderRadius: RADIUS.pill },
 });

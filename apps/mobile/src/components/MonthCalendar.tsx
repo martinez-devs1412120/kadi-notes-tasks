@@ -4,15 +4,15 @@ import { Pressable, StyleSheet, View } from 'react-native';
 import { useTheme } from '@/hooks/useTheme';
 import { dayInfo } from '@/lib/tasks';
 import { pad, todayStr } from '@/lib/datetime';
-import { FONTS } from '@/lib/theme';
+import { FONTS, RADIUS } from '@/lib/theme';
 import type { Task } from '@/lib/types';
 
 import { IconButton } from './ui/IconButton';
 import { AppText } from './ui/Text';
 
 const WD = ['Mon', 'Tue', 'Wed', 'Thu', 'Fri', 'Sat', 'Sun'];
-/** The light blue "partial" cell keeps dark ink in both themes. */
-const POP_INK = '#2A2417';
+/** The butter "partial" cell keeps dark ink in both themes. */
+const POP_INK = '#24261B';
 const MONTHS = [
   'January', 'February', 'March', 'April', 'May', 'June',
   'July', 'August', 'September', 'October', 'November', 'December',
@@ -104,7 +104,7 @@ export function MonthCalendar({
           }
           if (isSelected) {
             bg = t.ink;
-            fg = t.surface;
+            fg = t.bg;
           }
 
           return (
@@ -119,7 +119,7 @@ export function MonthCalendar({
                     backgroundColor: bg,
                     borderColor:
                       isSelected || isToday ? t.ink : total > 0 ? t.line : 'transparent',
-                    opacity: pressed ? 0.75 : 1,
+                    opacity: pressed ? 0.7 : 1,
                   },
                 ]}>
                 <AppText
@@ -168,23 +168,23 @@ const styles = StyleSheet.create({
     flexDirection: 'row',
     alignItems: 'center',
     justifyContent: 'space-between',
-    marginBottom: 8,
+    marginBottom: 12,
   },
-  nav: { flexDirection: 'row', gap: 4 },
+  nav: { flexDirection: 'row', gap: 6 },
   weekdays: { flexDirection: 'row' },
   wdCell: { width: '14.2857%', alignItems: 'center', paddingBottom: 6 },
   grid: { flexDirection: 'row', flexWrap: 'wrap' },
-  cellWrap: { width: '14.2857%', padding: 2 },
+  cellWrap: { width: '14.2857%', padding: 2.5 },
   cell: {
     aspectRatio: 1,
-    borderRadius: 0,
+    borderRadius: 12,
     borderWidth: 1,
     alignItems: 'center',
     justifyContent: 'center',
     gap: 3,
   },
-  dot: { width: 4, height: 4, borderRadius: 0, opacity: 0.85 },
-  legend: { flexDirection: 'row', gap: 14, flexWrap: 'wrap', marginTop: 12 },
+  dot: { width: 4, height: 4, borderRadius: RADIUS.pill, opacity: 0.85 },
+  legend: { flexDirection: 'row', gap: 14, flexWrap: 'wrap', marginTop: 14 },
   legendItem: { flexDirection: 'row', alignItems: 'center', gap: 6 },
-  legendDot: { width: 9, height: 9, borderRadius: 0 },
+  legendDot: { width: 9, height: 9, borderRadius: RADIUS.pill },
 });

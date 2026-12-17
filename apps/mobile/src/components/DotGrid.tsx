@@ -27,9 +27,10 @@ export function DotGrid({
   const t = useTheme();
   const scroll = useRef<ScrollViewInstance | null>(null);
   const today = todayStr();
-  const rawStart = addDays(today, -(weeks * 7 - 1));
-  const startDow = (new Date(`${rawStart}T00:00`).getDay() + 6) % 7;
-  const gridStart = addDays(rawStart, -startDow);
+  const todayDow = (new Date(`${today}T00:00`).getDay() + 6) % 7;
+  // Anchor the grid on the current week so today is always the last column
+  // (future days in that week stay blank).
+  const gridStart = addDays(today, -((weeks - 1) * 7 + todayDow));
 
   const cols: (string | null)[][] = [];
   for (let w = 0; w < weeks; w++) {
@@ -55,6 +56,7 @@ export function DotGrid({
               return <View key={j} style={[styles.cell, styles.future]} />;
             }
             const { total, done } = dayInfo(tasks, ds);
+            const isToday = ds === today;
             const bg =
               total === 0
                 ? t.surface2
@@ -62,17 +64,22 @@ export function DotGrid({
                   ? t.accent
                   : done > 0
                     ? t.pop
-                    : t.dangerTint;
+                    : ds < today
+                      ? t.dangerTint
+                      : t.surface2;
             return (
               <Pressable
                 key={j}
                 accessibilityRole="button"
-                accessibilityLabel={`${ds}: ${done} of ${total} tasks done`}
+                accessibilityLabel={`${ds}${isToday ? ', today' : ''}: ${done} of ${total} tasks done`}
                 onPress={() => onPick(ds)}
                 style={({ pressed }) => [
                   styles.cell,
                   { backgroundColor: bg },
-                  ds === today && { borderWidth: 1, borderColor: t.ink },
+                  isToday && {
+                    borderWidth: 2,
+                    borderColor: t.ink,
+                  },
                   pressed && { transform: [{ scale: 1.18 }] },
                 ]}
               />
@@ -87,6 +94,6 @@ export function DotGrid({
 const styles = StyleSheet.create({
   row: { gap: GAP, paddingVertical: 2 },
   col: { gap: GAP },
-  cell: { width: CELL, height: CELL, borderRadius: 0 },
+  cell: { width: CELL, height: CELL, borderRadius: 4 },
   future: { opacity: 0 },
 });

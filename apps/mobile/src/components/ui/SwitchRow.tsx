@@ -1,6 +1,7 @@
 import { Pressable, StyleSheet, View } from 'react-native';
 
 import { useTheme } from '@/hooks/useTheme';
+import { RADIUS } from '@/lib/theme';
 
 import { AppText } from './Text';
 
@@ -33,17 +34,14 @@ export function SwitchRow({
       <View
         style={[
           styles.track,
-          {
-            backgroundColor: value ? t.accent : t.bg,
-            borderColor: t.ink,
-          },
+          { backgroundColor: value ? t.accent : t.surface2 },
         ]}>
         <View
           style={[
             styles.knob,
             {
-              left: value ? 24 : 4,
-              backgroundColor: value ? t.onAccent : t.ink,
+              left: value ? 23 : 3,
+              backgroundColor: value ? t.onAccent : t.ink3,
             },
           ]}
         />
@@ -62,17 +60,16 @@ const styles = StyleSheet.create({
   },
   text: { flex: 1 },
   track: {
-    width: 46,
-    height: 26,
-    borderRadius: 0,
-    borderWidth: 1,
+    width: 48,
+    height: 28,
+    borderRadius: RADIUS.pill,
     justifyContent: 'center',
   },
   knob: {
     position: 'absolute',
-    width: 18,
-    height: 18,
-    borderRadius: 0,
-    top: 4,
+    width: 22,
+    height: 22,
+    borderRadius: RADIUS.pill,
+    top: 3,
   },
 });

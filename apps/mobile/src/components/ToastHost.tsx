@@ -4,7 +4,7 @@ import { useSafeAreaInsets } from 'react-native-safe-area-context';
 
 import { useTheme } from '@/hooks/useTheme';
 import { isInstanceDone } from '@/lib/tasks';
-import { FONTS } from '@/lib/theme';
+import { FONTS, RADIUS } from '@/lib/theme';
 import type { Toast } from '@/lib/types';
 import { useStore } from '@/store/useStore';
 import { useToasts } from '@/store/useToasts';
@@ -54,9 +54,7 @@ function ToastCard({ toast }: { toast: Toast }) {
         styles.card,
         {
           backgroundColor: t.panel,
-          borderColor: t.ink,
-          borderTopWidth: 3,
-          borderTopColor: t.accent,
+          borderColor: t.line,
         },
       ]}>
       <View style={styles.top}>
@@ -94,11 +92,10 @@ function ToastCard({ toast }: { toast: Toast }) {
           }}
           style={({ pressed }) => [
             styles.action,
-            styles.done,
             { backgroundColor: t.accent, opacity: pressed ? 0.8 : 1 },
           ]}>
           <Icon name="check" size={13} color={t.onAccent} />
-          <AppText variant="tiny" color={t.onAccent} style={{ fontFamily: FONTS.bold }}>
+          <AppText variant="tiny" color={t.onAccent} style={{ fontFamily: FONTS.semi }}>
             Done
           </AppText>
         </Pressable>
@@ -110,10 +107,10 @@ function ToastCard({ toast }: { toast: Toast }) {
           }}
           style={({ pressed }) => [
             styles.action,
-            { borderColor: 'rgba(242,239,228,0.25)', opacity: pressed ? 0.7 : 1 },
+            { backgroundColor: 'rgba(244, 241, 230, 0.10)', opacity: pressed ? 0.7 : 1 },
           ]}>
           <Icon name="clock" size={13} color={t.panelInk} />
-          <AppText variant="tiny" color={t.panelInk} style={{ fontFamily: FONTS.bold }}>
+          <AppText variant="tiny" color={t.panelInk} style={{ fontFamily: FONTS.semi }}>
             Snooze 5m
           </AppText>
         </Pressable>
@@ -131,9 +128,9 @@ const styles = StyleSheet.create({
     zIndex: 100,
   },
   card: {
-    borderRadius: 0,
-    borderWidth: 1,
-    padding: 14,
+    borderRadius: RADIUS.lg,
+    borderWidth: 0,
+    padding: 16,
     gap: 4,
   },
   top: {
@@ -143,17 +140,14 @@ const styles = StyleSheet.create({
     marginBottom: 2,
   },
   labelRow: { flexDirection: 'row', alignItems: 'center', gap: 6 },
-  title: { fontSize: 16, lineHeight: 21 },
-  actions: { flexDirection: 'row', gap: 8, marginTop: 10 },
+  title: { fontSize: 16.5, lineHeight: 21 },
+  actions: { flexDirection: 'row', gap: 8, marginTop: 12 },
   action: {
     flexDirection: 'row',
     alignItems: 'center',
     gap: 6,
-    borderRadius: 0,
-    borderWidth: 1,
-    borderColor: 'transparent',
-    paddingHorizontal: 13,
-    paddingVertical: 7,
+    borderRadius: RADIUS.pill,
+    paddingHorizontal: 14,
+    paddingVertical: 8,
   },
-  done: { borderWidth: 1, borderColor: 'transparent' },
 });

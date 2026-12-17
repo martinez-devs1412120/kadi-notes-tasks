@@ -37,7 +37,7 @@ import {
   type PermissionState,
 } from '@/lib/notifications';
 import { countOverdue, filterTasks, instancesOn, isInstanceDone } from '@/lib/tasks';
-import { FONTS } from '@/lib/theme';
+import { FONTS, RADIUS } from '@/lib/theme';
 import type { Task } from '@/lib/types';
 import { useStore } from '@/store/useStore';
 import { useUiStore } from '@/store/useUiStore';
@@ -166,84 +166,110 @@ export default function TasksScreen() {
 
   const weekday = now.toLocaleDateString('en-US', { weekday: 'long' });
   const month = monthLabel(now.getFullYear(), now.getMonth()).split(' ')[0];
+  const openCount = Math.max(0, inst.length - doneCount);
 
   return (
     <Screen scrollRef={scrollRef}>
       <BrandHeader />
       <PageTitle title="Tasks" />
 
-      <View
-        style={[
-          styles.hero,
-          {
-            backgroundColor: t.panel,
-            borderColor: t.ink,
-            borderTopColor: t.accent,
-          },
-        ]}>
+      <View style={[styles.hero, { backgroundColor: t.panel }]}>
         <View style={styles.heroTop}>
-          <AppText variant="micro" color={t.accent} uppercase>
-            {weekday.slice(0, 3)} · {month}
+          <AppText variant="tiny" color={t.panelMuted}>
+            {greeting(now)}
           </AppText>
           <AppText variant="micro" color={t.panelMuted} uppercase>
-            {inst.length} scheduled
+            {weekday.slice(0, 3)} · {inst.length} scheduled
           </AppText>
         </View>
 
         <View style={styles.heroMain}>
           <View style={styles.heroLeft}>
-            <AppText variant="small" color={t.panelMuted}>
-              {greeting(now)}
-            </AppText>
             <View style={styles.heroDate}>
               <AppText
                 variant="number"
                 color={t.panelInk}
-                style={{ fontSize: 56, lineHeight: 58 }}>
+                style={styles.heroNumber}>
                 {now.getDate()}
               </AppText>
-              <AppText color={t.accent} style={styles.heroMonth}>
-                {month}
-              </AppText>
+              <View style={styles.heroMonthWrap}>
+                <AppText
+                  color={t.accent}
+                  style={styles.heroMonth}>
+                  {month}
+                </AppText>
+                <AppText variant="micro" color={t.panelMuted} style={{ marginTop: 1 }}>
+                  {now.getFullYear()}
+                </AppText>
+              </View>
             </View>
-            <AppText variant="tiny" color={t.panelMuted}>
-              {doneCount} of {inst.length} completed
+            <AppText variant="tiny" color={t.panelMuted} style={{ marginTop: 2 }}>
+              {doneCount} done · {openCount} open
+              {overdueTotal > 0 ? ` · ${overdueTotal} overdue` : ''}
             </AppText>
           </View>
           <ProgressRing
             pct={pct}
             accent={t.accent}
             ink={t.panelInk}
-            size={ringSize}
+            size={ringSize + 4}
           />
         </View>
+      </View>
 
-        <View style={[styles.heroFoot, { borderTopColor: 'rgba(240, 220, 169, 0.22)' }]}>
-          <View style={styles.mini}>
-            <AppText variant="subtitle" color={t.panelInk}>
-              {doneCount}
+      <View style={styles.quickRow}>
+        <Pressable
+          accessibilityRole="button"
+          accessibilityLabel="New alarm"
+          onPress={() =>
+            router.push({
+              pathname: '/task/[id]',
+              params: { id: 'new', date: range === 'tomorrow' ? tomorrow : today },
+            })
+          }
+          style={({ pressed }) => [
+            styles.quick,
+            { backgroundColor: t.accent, opacity: pressed ? 0.85 : 1 },
+          ]}>
+          <View style={styles.quickTop}>
+            <View style={[styles.quickIcon, { backgroundColor: t.panel }]}>
+              <Icon name="bell" size={17} color={t.accent} />
+            </View>
+            <Icon name="arrow-up-right" size={16} color={t.onAccent} />
+          </View>
+          <View style={styles.quickCopy}>
+            <AppText variant="bodyStrong" color={t.onAccent} style={styles.quickTitle}>
+              New alarm
             </AppText>
-            <AppText variant="micro" color={t.panelMuted} uppercase>
-              Done
+            <AppText variant="tiny" color={t.onAccent} style={{ opacity: 0.66 }}>
+              Task + reminder
             </AppText>
           </View>
-          <View style={[styles.mini, styles.miniDivider, { borderLeftColor: 'rgba(240, 220, 169, 0.22)' }]}>
-            <AppText variant="subtitle" color={t.panelInk}>
-              {Math.max(0, inst.length - doneCount)}
+        </Pressable>
+
+        <Pressable
+          accessibilityRole="button"
+          accessibilityLabel="New note"
+          onPress={() => router.push('/note/new')}
+          style={({ pressed }) => [
+            styles.quick,
+            { backgroundColor: t.surface, borderColor: t.line, borderWidth: 1, opacity: pressed ? 0.85 : 1 },
+          ]}>
+          <View style={styles.quickTop}>
+            <View style={[styles.quickIcon, { backgroundColor: t.surface2 }]}>
+              <Icon name="edit-3" size={17} color={t.ink} />
+            </View>
+            <Icon name="arrow-up-right" size={16} color={t.ink3} />
+          </View>
+          <View style={styles.quickCopy}>
+            <AppText variant="bodyStrong" style={styles.quickTitle}>
+              New note
             </AppText>
-            <AppText variant="micro" color={t.panelMuted} uppercase>
-              Open
+            <AppText variant="tiny" color={t.ink2}>
+              Quick capture
             </AppText>
           </View>
-          <View style={[styles.mini, styles.miniDivider, { borderLeftColor: 'rgba(240, 220, 169, 0.22)' }]}>
-            <AppText variant="subtitle" color={overdueTotal > 0 ? t.accent : t.panelInk}>
-              {overdueTotal}
-            </AppText>
-            <AppText variant="micro" color={t.panelMuted} uppercase>
-              Overdue
-            </AppText>
-          </View>
-        </View>
+        </Pressable>
       </View>
 
       <View style={styles.rangeRow}>
@@ -264,7 +290,6 @@ export default function TasksScreen() {
             styles.reminderNotice,
             {
               backgroundColor: t.warnTint,
-              borderColor: t.warn,
               opacity: pressed ? 0.8 : 1,
             },
           ]}>
@@ -289,7 +314,6 @@ export default function TasksScreen() {
             styles.notice,
             {
               backgroundColor: t.dangerTint,
-              borderColor: t.danger,
               opacity: pressed ? 0.8 : 1,
             },
           ]}>
@@ -301,23 +325,18 @@ export default function TasksScreen() {
       ) : null}
 
       {upcoming && range === 'today' && !query ? (
-        <View
-          style={[
-            styles.next,
-            {
-              backgroundColor: t.surface,
-              borderColor: t.ink,
-            },
-          ]}>
-          <View style={[styles.nextBar, { backgroundColor: t.accent }]} />
+        <View style={[styles.next, { backgroundColor: t.surface, borderColor: t.line }]}>
+          <View style={[styles.nextIcon, { backgroundColor: t.accent }]}>
+            <Icon name="bell" size={16} color={t.onAccent} />
+          </View>
           <View style={{ flex: 1 }}>
-            <AppText variant="label" color={t.ink2} uppercase>
+            <AppText variant="micro" color={t.ink2} uppercase>
               Next up
             </AppText>
-            <AppText variant="subtitle" numberOfLines={1} style={{ marginTop: 2 }}>
+            <AppText variant="bodyStrong" numberOfLines={1} style={{ marginTop: 2, fontSize: 16 }}>
               {upcoming.task.title}
             </AppText>
-            <AppText variant="small" color={t.ink2} style={{ marginTop: 1 }}>
+            <AppText variant="tiny" color={t.ink2} style={{ marginTop: 1 }}>
               {timeUntil(dateToISO(upcoming.date, upcoming.task.time) || now, now)} ·{' '}
               {fmtTime12(upcoming.task.time)}
             </AppText>
@@ -329,9 +348,9 @@ export default function TasksScreen() {
             onPress={() => editTask(upcoming.task)}
             style={({ pressed }) => [
               styles.nextEdit,
-              { borderColor: t.line, backgroundColor: pressed ? t.surface2 : 'transparent' },
+              { backgroundColor: pressed ? t.surface2 : t.bgSoft },
             ]}>
-            <Icon name="edit-2" size={13} color={t.ink2} />
+            <Icon name="edit-2" size={14} color={t.ink2} />
           </Pressable>
         </View>
       ) : null}
@@ -388,10 +407,8 @@ export default function TasksScreen() {
 
 const styles = StyleSheet.create({
   hero: {
-    borderWidth: 1,
-    borderTopWidth: 3,
-    borderRadius: 0,
-    padding: 16,
+    borderRadius: RADIUS.xl,
+    padding: 20,
     marginTop: 2,
   },
   heroTop: {
@@ -399,50 +416,66 @@ const styles = StyleSheet.create({
     alignItems: 'center',
     justifyContent: 'space-between',
     gap: 8,
-    paddingBottom: 10,
   },
   heroMain: {
     flexDirection: 'row',
     alignItems: 'center',
     justifyContent: 'space-between',
     gap: 14,
+    marginTop: 10,
   },
   heroLeft: { flex: 1, minWidth: 0 },
-  heroDate: { flexDirection: 'row', alignItems: 'baseline', gap: 9, marginTop: 2 },
+  heroDate: { flexDirection: 'row', alignItems: 'center', gap: 12 },
+  heroNumber: { fontSize: 82, lineHeight: 84, letterSpacing: -4 },
+  heroMonthWrap: { marginBottom: 8 },
   heroMonth: {
     fontFamily: FONTS.extra,
-    fontSize: 16,
-    letterSpacing: 1.8,
+    fontSize: 15,
+    letterSpacing: 2.2,
     textTransform: 'uppercase',
   },
-  heroFoot: {
-    flexDirection: 'row',
-    marginTop: 14,
-    paddingTop: 10,
-    borderTopWidth: 1,
+  quickRow: { flexDirection: 'row', gap: 10, marginTop: 12 },
+  quick: {
+    flex: 1,
+    minWidth: 0,
+    gap: 10,
+    borderRadius: 22,
+    paddingHorizontal: 14,
+    paddingVertical: 14,
+    minHeight: 112,
   },
-  mini: { flex: 1, gap: 1 },
-  miniDivider: { borderLeftWidth: 1, paddingLeft: 12 },
-  rangeRow: { marginTop: 14 },
+  quickTop: {
+    flexDirection: 'row',
+    alignItems: 'center',
+    justifyContent: 'space-between',
+  },
+  quickIcon: {
+    width: 36,
+    height: 36,
+    borderRadius: RADIUS.pill,
+    alignItems: 'center',
+    justifyContent: 'center',
+  },
+  quickCopy: { gap: 0 },
+  quickTitle: { fontSize: 15, letterSpacing: -0.2 },
+  rangeRow: { marginTop: 16 },
   notice: {
     flexDirection: 'row',
     alignItems: 'center',
     gap: 8,
-    paddingVertical: 10,
-    paddingLeft: 10,
+    paddingVertical: 12,
+    paddingLeft: 12,
     paddingRight: 14,
-    borderRadius: 0,
-    borderWidth: 1,
+    borderRadius: 16,
     marginTop: 14,
   },
   reminderNotice: {
     flexDirection: 'row',
     alignItems: 'center',
     gap: 10,
-    paddingVertical: 10,
-    paddingHorizontal: 12,
-    borderRadius: 0,
-    borderWidth: 1,
+    paddingVertical: 12,
+    paddingHorizontal: 13,
+    borderRadius: 16,
     marginTop: 14,
   },
   next: {
@@ -450,20 +483,22 @@ const styles = StyleSheet.create({
     alignItems: 'center',
     gap: 12,
     marginTop: 14,
-    paddingVertical: 13,
-    paddingRight: 14,
-    paddingLeft: 0,
-    borderRadius: 0,
+    padding: 14,
+    borderRadius: 20,
     borderWidth: 1,
-    overflow: 'hidden',
   },
-  nextBar: { width: 4, alignSelf: 'stretch', marginRight: 2 },
-  nextEdit: {
-    width: 27,
-    height: 27,
-    borderWidth: 1,
+  nextIcon: {
+    width: 40,
+    height: 40,
+    borderRadius: RADIUS.pill,
     alignItems: 'center',
     justifyContent: 'center',
-    alignSelf: 'flex-start',
+  },
+  nextEdit: {
+    width: 32,
+    height: 32,
+    borderRadius: RADIUS.pill,
+    alignItems: 'center',
+    justifyContent: 'center',
   },
 });

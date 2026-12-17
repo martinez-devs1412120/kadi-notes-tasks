@@ -17,7 +17,7 @@ export function Panel({
     <View
       style={[
         styles.panel,
-        { backgroundColor: t.surface, borderColor: t.ink },
+        { backgroundColor: t.surface, borderColor: t.line },
         style,
       ]}>
       {children}
@@ -25,6 +25,7 @@ export function Panel({
   );
 }
 
+/** Sparse section label: wide-tracked caps with room to breathe. */
 export function SectionLabel({
   children,
   right,
@@ -37,8 +38,7 @@ export function SectionLabel({
   const t = useTheme();
   return (
     <View style={[styles.sectionLabel, style]}>
-      <View style={[styles.tick, { backgroundColor: t.accent }]} />
-      <AppText variant="label" color={t.ink} uppercase style={styles.label}>
+      <AppText variant="label" color={t.ink2} uppercase style={styles.label}>
         {children}
       </AppText>
       <View style={[styles.rule, { backgroundColor: t.line }]} />
@@ -49,18 +49,18 @@ export function SectionLabel({
 
 const styles = StyleSheet.create({
   panel: {
-    borderRadius: 0,
+    borderRadius: 24,
     borderWidth: 1,
-    padding: 16,
+    padding: 18,
   },
   sectionLabel: {
     flexDirection: 'row',
     alignItems: 'center',
-    gap: 9,
+    gap: 10,
     marginTop: 26,
     marginBottom: 12,
+    paddingHorizontal: 2,
   },
-  tick: { width: 4, height: 15 },
   label: { flexShrink: 0 },
-  rule: { flex: 1, height: 1 },
+  rule: { flex: 1, height: 1, opacity: 0.8 },
 });

@@ -37,6 +37,7 @@ import {
   scheduleTestNotification,
   type PermissionState,
 } from '@/lib/notifications';
+import { RADIUS } from '@/lib/theme';
 import type { ThemeMode } from '@/lib/types';
 import { useAlarm } from '@/store/useAlarm';
 import { useStore } from '@/store/useStore';
@@ -299,7 +300,7 @@ export default function SettingsScreen() {
 
   const liveTasks = tasks.filter((task) => !task.deletedAt).length;
   const liveNotes = notes.filter((note) => !note.deletedAt).length;
-  const version = Constants.expoConfig?.version || '1.2.0';
+  const version = Constants.expoConfig?.version || '1.5.0';
 
   const remindersOn = !!permission?.granted && settings.notifications;
   const statusText = !permission
@@ -549,30 +550,30 @@ export default function SettingsScreen() {
 const styles = StyleSheet.create({
   versionTag: {
     borderWidth: 1,
-    paddingHorizontal: 8,
-    paddingVertical: 4,
-    marginBottom: 3,
+    borderRadius: RADIUS.pill,
+    paddingHorizontal: 11,
+    paddingVertical: 5,
+    marginBottom: 5,
   },
   row: { flexDirection: 'row', alignItems: 'center', gap: 12 },
   rowText: { flex: 1 },
   iconTile: {
-    width: 40,
-    height: 40,
-    borderRadius: 0,
-    borderWidth: 1,
+    width: 42,
+    height: 42,
+    borderRadius: 14,
     alignItems: 'center',
     justifyContent: 'center',
   },
   statusTag: {
-    borderWidth: 1,
-    paddingHorizontal: 8,
-    paddingVertical: 4,
+    borderRadius: RADIUS.pill,
+    paddingHorizontal: 10,
+    paddingVertical: 5,
     minWidth: 46,
     alignItems: 'center',
   },
   buttonRow: { flexDirection: 'row', flexWrap: 'wrap', gap: 8, marginTop: 14 },
   divider: { height: 1, marginVertical: 14 },
-  warnBox: { borderRadius: 0, borderWidth: 1, padding: 11, gap: 9, marginTop: 14 },
+  warnBox: { borderRadius: 16, borderWidth: 1, padding: 12, gap: 9, marginTop: 14 },
   segment: { marginTop: 10 },
   soundName: { marginTop: 3 },
   soundNote: { marginTop: 12 },

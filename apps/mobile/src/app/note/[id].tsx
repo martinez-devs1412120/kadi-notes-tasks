@@ -1,22 +1,22 @@
 import { router, useLocalSearchParams } from 'expo-router';
-import { useState } from 'react';
+import { useRef, useState } from 'react';
 import {
   Alert,
   KeyboardAvoidingView,
   Platform,
   Pressable,
-  ScrollView,
   StyleSheet,
+  TextInput,
   View,
+  type TextInputInstance,
 } from 'react-native';
 import { SafeAreaView } from 'react-native-safe-area-context';
 
 import { Button } from '@/components/ui/Button';
-import { Field } from '@/components/ui/Field';
 import { Icon } from '@/components/ui/Icon';
 import { AppText } from '@/components/ui/Text';
 import { useTheme } from '@/hooks/useTheme';
-import { FONTS, MAX_CONTENT_WIDTH } from '@/lib/theme';
+import { FONTS, MAX_CONTENT_WIDTH, RADIUS } from '@/lib/theme';
 import { uid } from '@/lib/uid';
 import { useStore } from '@/store/useStore';
 
@@ -31,6 +31,7 @@ export default function NoteEditorScreen() {
   const [newId] = useState(() => uid());
   const [title, setTitle] = useState(note?.title || '');
   const [content, setContent] = useState(note?.content || '');
+  const contentRef = useRef<TextInputInstance | null>(null);
 
   if (!isNew && !note) {
     return (
@@ -79,71 +80,84 @@ export default function NoteEditorScreen() {
       <KeyboardAvoidingView
         style={styles.fill}
         behavior={Platform.OS === 'ios' ? 'padding' : undefined}>
-        <View
-          style={[
-            styles.topBar,
-            { backgroundColor: t.surface, borderBottomColor: t.ink },
-          ]}>
+        <View style={styles.topBar}>
           <Pressable
             accessibilityRole="button"
             accessibilityLabel="Close"
             hitSlop={10}
             onPress={() => router.back()}
-            style={[styles.close, { borderColor: t.line }]}>
-            <Icon name="chevron-down" size={22} color={t.ink2} />
+            style={({ pressed }) => [
+              styles.close,
+              { backgroundColor: pressed ? t.surface2 : t.bgSoft },
+            ]}>
+            <Icon name="chevron-down" size={21} color={t.ink2} />
           </Pressable>
-          <AppText variant="bodyStrong">{isNew ? 'New note' : 'Edit note'}</AppText>
+          <AppText variant="label" color={t.ink2} uppercase>
+            {isNew ? 'New note' : 'Note'}
+          </AppText>
           <Pressable
             accessibilityRole="button"
             accessibilityLabel="Save note"
             onPress={save}
             style={({ pressed }) => [
               styles.save,
-              { backgroundColor: t.accent, borderColor: t.ink, opacity: pressed ? 0.8 : 1 },
+              { backgroundColor: t.btnBg, opacity: pressed ? 0.8 : 1 },
             ]}>
-            <AppText
-              variant="micro"
-              color={t.onAccent}
-              uppercase
-              style={{ fontFamily: FONTS.mono, fontSize: 11.5 }}>
+            <AppText variant="tiny" color={t.btnFg} style={styles.saveText}>
               Save
             </AppText>
           </Pressable>
         </View>
 
-        <ScrollView
-          contentContainerStyle={styles.content}
-          keyboardShouldPersistTaps="handled"
-          showsVerticalScrollIndicator={false}>
-          <Field
-            label="Title"
+        <View style={styles.body}>
+          <TextInput
             value={title}
             onChangeText={setTitle}
-            placeholder="Note title"
+            placeholder="Title"
+            placeholderTextColor={t.ink3}
             maxLength={120}
-            autoFocus={isNew}
+            returnKeyType="next"
+            blurOnSubmit={false}
+            onSubmitEditing={() => contentRef.current?.focus()}
+            style={[styles.titleInput, { color: t.ink }]}
           />
-          <Field
-            label="Note"
+          <View style={[styles.rule, { backgroundColor: t.line }]} />
+          {/* The note body scrolls inside its own full-height input. Nesting it
+              in a page ScrollView is what used to trap long notes. */}
+          <TextInput
+            ref={contentRef}
             value={content}
             onChangeText={setContent}
-            placeholder="Write anything… ideas, lists, thoughts."
+            placeholder="Start writing…"
+            placeholderTextColor={t.ink3}
             multiline
+            scrollEnabled
+            autoFocus={isNew}
             maxLength={20000}
-            style={styles.body}
+            textAlignVertical="top"
+            style={[styles.contentInput, { color: t.ink }]}
           />
-          <AppText variant="tiny" color={t.ink2} style={styles.hint}>
-            {content.trim().length} characters
-          </AppText>
-          {note ? (
-            <Button
-              label="Delete note"
-              variant="danger"
-              style={{ marginTop: 22 }}
-              onPress={confirmDelete}
-            />
-          ) : null}
-        </ScrollView>
+          <View style={styles.footer}>
+            <AppText variant="tiny" color={t.ink3}>
+              {content.trim().length} characters
+            </AppText>
+            {note ? (
+              <Pressable
+                accessibilityRole="button"
+                accessibilityLabel="Delete note"
+                hitSlop={10}
+                onPress={confirmDelete}>
+                <AppText variant="tiny" color={t.danger} style={{ fontFamily: FONTS.semi }}>
+                  Delete note
+                </AppText>
+              </Pressable>
+            ) : (
+              <AppText variant="tiny" color={t.ink3}>
+                Saved on this device
+              </AppText>
+            )}
+          </View>
+        </View>
       </KeyboardAvoidingView>
     </SafeAreaView>
   );
@@ -156,36 +170,58 @@ const styles = StyleSheet.create({
     flexDirection: 'row',
     alignItems: 'center',
     justifyContent: 'space-between',
-    paddingHorizontal: 14,
+    paddingHorizontal: 16,
     paddingVertical: 10,
-    borderBottomWidth: 1,
     gap: 12,
   },
   close: {
-    width: 34,
-    height: 34,
-    borderWidth: 1,
+    width: 38,
+    height: 38,
+    borderRadius: RADIUS.pill,
     alignItems: 'center',
     justifyContent: 'center',
   },
   save: {
-    minWidth: 64,
+    minWidth: 66,
     alignItems: 'center',
-    paddingHorizontal: 16,
-    paddingVertical: 8,
-    borderRadius: 0,
-    borderWidth: 1,
+    paddingHorizontal: 18,
+    paddingVertical: 10,
+    borderRadius: RADIUS.pill,
   },
-  content: {
+  saveText: { fontSize: 13, letterSpacing: 0 },
+  body: {
+    flex: 1,
     width: '100%',
     alignSelf: 'center',
     maxWidth: MAX_CONTENT_WIDTH,
-    paddingHorizontal: 18,
-    paddingTop: 14,
-    paddingBottom: 40,
+    paddingHorizontal: 20,
+    paddingTop: 6,
   },
-  body: { minHeight: 260, textAlignVertical: 'top' },
-  hint: { textAlign: 'right' },
+  titleInput: {
+    fontFamily: FONTS.bold,
+    fontSize: 25,
+    lineHeight: 32,
+    letterSpacing: -0.6,
+    paddingVertical: 8,
+    paddingHorizontal: 0,
+  },
+  rule: { height: 1, marginTop: 6, opacity: 0.9 },
+  contentInput: {
+    flex: 1,
+    fontFamily: FONTS.regular,
+    fontSize: 16,
+    lineHeight: 25,
+    paddingTop: 14,
+    paddingBottom: 10,
+    paddingHorizontal: 0,
+  },
+  footer: {
+    flexDirection: 'row',
+    alignItems: 'center',
+    justifyContent: 'space-between',
+    gap: 12,
+    paddingVertical: 10,
+  },
   missing: {
     flex: 1,
     alignItems: 'center',

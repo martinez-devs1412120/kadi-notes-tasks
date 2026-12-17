@@ -28,22 +28,22 @@ export interface Theme {
 }
 
 /**
- * Cassette Deck — the current Kadi mix.
+ * Linen & Olive — the minimal Kadi mix.
  *
- * Light is the reference palette. Dark keeps the same warm tape-deck
- * character by shifting the paper to smoked brown and the ink to warm cream.
+ * Light is the reference palette: warm linen paper, pale sage and butter
+ * accents, charcoal ink. Dark is the same room at night, not a different app.
  */
 const palette = {
-  bg: '#F0DCA9',
-  bgSoft: '#E7CFA0',
-  surface: '#ECAA8F',
-  surface2: '#E9B244',
-  ink: '#3A3220',
-  muted: '#7A6E52',
-  primary: '#35301F',
-  onPrimary: '#F0DCA9',
-  accent: '#DDA826',
-  pop: '#8FA5C5',
+  bg: '#F3F0E4',
+  bgSoft: '#E9E5D5',
+  surface: '#FBFAF5',
+  surface2: '#E2E7D2',
+  ink: '#21241B',
+  muted: '#5D6250',
+  primary: '#21241B',
+  onPrimary: '#F3F0E4',
+  accent: '#CBD79E',
+  pop: '#EFDF9F',
 } as const;
 
 export const themes: Record<'light' | 'dark', Theme> = {
@@ -54,50 +54,50 @@ export const themes: Record<'light' | 'dark', Theme> = {
     surface: palette.surface,
     surface2: palette.surface2,
     ink: palette.ink,
-    ink2: '#4A4028',
-    ink3: '#5C5035',
-    line: '#AE955D',
-    lineStrong: palette.ink,
+    ink2: palette.muted,
+    ink3: '#878B78',
+    line: '#DCD8C7',
+    lineStrong: '#C4C0AE',
     accent: palette.accent,
     onAccent: palette.ink,
     pop: palette.pop,
-    brown: palette.accent,
+    brown: '#8C7A4E',
     btnBg: palette.primary,
     btnFg: palette.onPrimary,
     panel: palette.primary,
-    panelInk: palette.onPrimary,
-    panelMuted: 'rgba(240, 220, 169, 0.74)',
-    danger: '#842618',
-    dangerTint: '#E7B5A2',
-    warn: '#684600',
-    warnTint: palette.bgSoft,
-    overlay: 'rgba(58, 50, 32, 0.56)',
+    panelInk: '#F4F1E6',
+    panelMuted: 'rgba(244, 241, 230, 0.62)',
+    danger: '#9A4B37',
+    dangerTint: '#F0DBD2',
+    warn: '#77601E',
+    warnTint: '#F4E9C5',
+    overlay: 'rgba(33, 36, 27, 0.45)',
   },
   dark: {
     mode: 'dark',
-    bg: '#17140F',
-    bgSoft: '#211C13',
-    surface: '#2B251A',
-    surface2: '#3B3220',
-    ink: '#F3E4B9',
-    ink2: '#D0BE91',
-    ink3: '#B0A078',
-    line: '#5F5230',
-    lineStrong: '#F3E4B9',
-    accent: '#E9B244',
-    onAccent: '#231B0B',
-    pop: palette.pop,
-    brown: palette.accent,
-    btnBg: '#E9B244',
-    btnFg: '#231B0B',
-    panel: '#0F0D09',
-    panelInk: '#F3E4B9',
-    panelMuted: 'rgba(243, 228, 185, 0.72)',
-    danger: '#E88B72',
-    dangerTint: '#4A2A22',
-    warn: '#E9B244',
-    warnTint: '#4A3C18',
-    overlay: 'rgba(0, 0, 0, 0.64)',
+    bg: '#14160F',
+    bgSoft: '#1C1F16',
+    surface: '#22251B',
+    surface2: '#2C3022',
+    ink: '#F1EEE2',
+    ink2: '#B8BAA8',
+    ink3: '#8E9180',
+    line: '#353928',
+    lineStrong: '#4A4F3B',
+    accent: palette.accent,
+    onAccent: '#1B1E14',
+    pop: '#E4D18C',
+    brown: '#C9B77F',
+    btnBg: palette.accent,
+    btnFg: '#1B1E14',
+    panel: '#0E100A',
+    panelInk: '#F1EEE2',
+    panelMuted: 'rgba(241, 238, 226, 0.60)',
+    danger: '#E79E86',
+    dangerTint: '#3B2720',
+    warn: '#E4CC8C',
+    warnTint: '#3B3318',
+    overlay: 'rgba(0, 0, 0, 0.60)',
   },
 };
 
@@ -110,12 +110,13 @@ export const SPACING = {
   xxl: 32,
 } as const;
 
-/** Sharp rail geometry: no rounded corners anywhere in the chrome. */
+/** Soft, rounded geometry. The UI reads as paper, not hardware. */
 export const RADIUS = {
-  sm: 0,
-  md: 0,
-  lg: 0,
-  pill: 0,
+  sm: 10,
+  md: 16,
+  lg: 22,
+  xl: 28,
+  pill: 999,
 } as const;
 
 export const FONTS = {
@@ -128,7 +129,7 @@ export const FONTS = {
   mono: Platform.OS === 'ios' ? 'Menlo' : 'monospace',
 } as const;
 
-/** Flat surfaces with hairline borders instead of soft cards and shadows. */
+/** Quiet surfaces: hairline borders and tint carry depth, not shadows. */
 export const shadow = { elevation: 0 } as object;
 
 export const shadowLg = { elevation: 0 } as object;

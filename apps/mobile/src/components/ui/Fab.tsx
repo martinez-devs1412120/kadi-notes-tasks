@@ -3,6 +3,7 @@ import { Pressable, StyleSheet } from 'react-native';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
 
 import { useTheme } from '@/hooks/useTheme';
+import { RADIUS } from '@/lib/theme';
 
 import { Icon } from './Icon';
 
@@ -21,12 +22,11 @@ export function Fab({ onPress, label = 'Add' }: { onPress: () => void; label?: s
         styles.fab,
         {
           bottom: Math.max(insets.bottom, 10) + 86,
-          backgroundColor: t.accent,
-          borderColor: t.ink,
+          backgroundColor: t.btnBg,
           transform: [{ scale: pressed ? 0.96 : 1 }],
         },
       ]}>
-      <Icon name="plus" size={24} color={t.onAccent} />
+      <Icon name="plus" size={24} color={t.btnFg} />
     </Pressable>
   );
 }
@@ -37,8 +37,7 @@ const styles = StyleSheet.create({
     right: 18,
     width: 56,
     height: 56,
-    borderRadius: 0,
-    borderWidth: 1,
+    borderRadius: RADIUS.pill,
     alignItems: 'center',
     justifyContent: 'center',
   },

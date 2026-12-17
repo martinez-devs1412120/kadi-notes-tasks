@@ -2,7 +2,7 @@
   "expo": {
     "name": "Kadi",
     "slug": "kadi",
-    "version": "1.4.1",
+    "version": "1.5.0",
     "orientation": "portrait",
     "icon": "./assets/images/icon.png",
     "scheme": "kadi",
@@ -20,10 +20,10 @@
     },
     "android": {
       "package": "com.kadi.notes",
-      "versionCode": 5,
+      "versionCode": 6,
       "predictiveBackGestureEnabled": false,
       "adaptiveIcon": {
-        "backgroundColor": "#F0DCA9",
+        "backgroundColor": "#F3F0E4",
         "foregroundImage": "./assets/images/android-icon-foreground.png",
         "monochromeImage": "./assets/images/android-icon-monochrome.png"
       },
@@ -43,11 +43,11 @@
       [
         "expo-splash-screen",
         {
-          "backgroundColor": "#F0DCA9",
+          "backgroundColor": "#F3F0E4",
           "image": "./assets/images/splash-icon.png",
           "imageWidth": 160,
           "dark": {
-            "backgroundColor": "#17140F",
+            "backgroundColor": "#14160F",
             "image": "./assets/images/splash-icon.png"
           }
         }
@@ -56,7 +56,7 @@
         "expo-notifications",
         {
           "icon": "./assets/images/notification-icon.png",
-          "color": "#DDA826",
+          "color": "#7F8F5A",
           "defaultChannel": "kadi-alarms-classic-medium",
           "sounds": [
             "./assets/sounds/alarm_classic.wav",

@@ -1,7 +1,7 @@
 import { Pressable, StyleSheet, View } from 'react-native';
 
 import { useTheme } from '@/hooks/useTheme';
-import { FONTS } from '@/lib/theme';
+import { FONTS, RADIUS } from '@/lib/theme';
 
 import { AppText } from './Text';
 
@@ -21,7 +21,7 @@ export function Segmented<T extends string>({
 }) {
   const t = useTheme();
   return (
-    <View style={styles.row}>
+    <View style={[styles.row, { backgroundColor: t.surface2 }]}>
       {options.map((option) => {
         const active = option.id === value;
         return (
@@ -33,17 +33,15 @@ export function Segmented<T extends string>({
             style={({ pressed }) => [
               styles.option,
               {
-                backgroundColor: active ? t.accent : t.surface,
-                borderColor: active ? t.ink : t.line,
-                opacity: pressed && !active ? 0.72 : 1,
+                backgroundColor: active ? t.btnBg : 'transparent',
+                opacity: pressed && !active ? 0.6 : 1,
               },
             ]}>
             <AppText
-              variant="micro"
-              color={active ? t.onAccent : t.ink2}
-              uppercase
+              variant="small"
+              color={active ? t.btnFg : t.ink2}
               numberOfLines={1}
-              style={[styles.label, active && { fontFamily: FONTS.bold }]}>
+              style={[styles.label, active && { fontFamily: FONTS.semi }]}>
               {option.label}
             </AppText>
           </Pressable>
@@ -54,17 +52,21 @@ export function Segmented<T extends string>({
 }
 
 const styles = StyleSheet.create({
-  row: { flexDirection: 'row', gap: 7 },
+  row: {
+    flexDirection: 'row',
+    gap: 3,
+    borderRadius: RADIUS.pill,
+    padding: 4,
+  },
   option: {
     flex: 1,
     minWidth: 0,
-    borderWidth: 1,
-    borderRadius: 0,
+    borderRadius: RADIUS.pill,
     alignItems: 'center',
     justifyContent: 'center',
-    paddingHorizontal: 4,
-    paddingVertical: 10,
-    minHeight: 42,
+    paddingHorizontal: 6,
+    paddingVertical: 9,
+    minHeight: 38,
   },
-  label: { fontSize: 10.5, letterSpacing: 0.6 },
+  label: { fontSize: 12.5, letterSpacing: -0.1 },
 });

@@ -2,7 +2,7 @@ import type { ReactNode } from 'react';
 import { Pressable, StyleSheet, View } from 'react-native';
 
 import { useTheme } from '@/hooks/useTheme';
-import { FONTS } from '@/lib/theme';
+import { FONTS, RADIUS } from '@/lib/theme';
 
 import { AppText } from './Text';
 
@@ -28,12 +28,12 @@ export function Button({
   const t = useTheme();
   const palette =
     variant === 'primary'
-      ? { bg: t.btnBg, border: t.ink, fg: t.btnFg }
+      ? { bg: t.btnBg, border: t.btnBg, fg: t.btnFg }
       : variant === 'danger'
-        ? { bg: 'transparent', border: t.danger, fg: t.danger }
+        ? { bg: 'transparent', border: t.dangerTint, fg: t.danger }
         : variant === 'ghost'
           ? { bg: 'transparent', border: 'transparent', fg: t.ink2 }
-          : { bg: t.surface, border: t.lineStrong, fg: t.ink };
+          : { bg: t.surface, border: t.line, fg: t.ink };
 
   return (
     <Pressable
@@ -54,11 +54,10 @@ export function Button({
       <AppText
         variant="tiny"
         color={palette.fg}
-        uppercase
         style={{
-          fontFamily: FONTS.mono,
-          fontSize: compact ? 10.5 : 12,
-          letterSpacing: 0.9,
+          fontFamily: FONTS.semi,
+          fontSize: compact ? 12 : 13.5,
+          letterSpacing: -0.1,
         }}>
         {label}
       </AppText>
@@ -68,16 +67,16 @@ export function Button({
 
 const styles = StyleSheet.create({
   base: {
-    minHeight: 46,
-    paddingHorizontal: 16,
-    paddingVertical: 10,
-    borderRadius: 0,
+    minHeight: 48,
+    paddingHorizontal: 20,
+    paddingVertical: 12,
+    borderRadius: RADIUS.pill,
     borderWidth: 1,
     flexDirection: 'row',
     alignItems: 'center',
     justifyContent: 'center',
     gap: 7,
   },
-  compact: { minHeight: 38, paddingHorizontal: 12, paddingVertical: 6 },
+  compact: { minHeight: 38, paddingHorizontal: 14, paddingVertical: 7 },
   icon: { marginTop: -1 },
 });

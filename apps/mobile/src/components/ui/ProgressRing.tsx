@@ -4,9 +4,9 @@ import { FONTS } from '@/lib/theme';
 
 export function ProgressRing({
   pct,
-  accent = '#DDA826',
-  ink = '#F0DCA9',
-  track = 'rgba(240, 220, 169, 0.2)',
+  accent = '#CBD79E',
+  ink = '#F4F1E6',
+  track = 'rgba(244, 241, 230, 0.18)',
   size = 62,
 }: {
   pct: number;
@@ -43,12 +43,11 @@ export function ProgressRing({
         r={radius}
         stroke={accent}
         strokeWidth={stroke}
-        strokeLinecap="butt"
+        strokeLinecap="round"
         strokeDasharray={`${circumference} ${circumference}`}
         strokeDashoffset={offset}
         fill="none"
-        rotation={-90}
-        origin={`${size / 2}, ${size / 2}`}
+        transform={`rotate(-90 ${size / 2} ${size / 2})`}
       />
       <SvgText
         x="50%"
@@ -56,7 +55,7 @@ export function ProgressRing({
         textAnchor="middle"
         fill={ink}
         fontSize={fontSize}
-        fontFamily={FONTS.mono}>
+        fontFamily={FONTS.semi}>
         {value}%
       </SvgText>
     </Svg>

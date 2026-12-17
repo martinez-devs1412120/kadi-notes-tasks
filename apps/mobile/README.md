@@ -18,8 +18,10 @@ separate and keeps deploying to GitHub Pages.
 - **Custom alarm sounds** picked from the phone and copied into app storage,
   with the bundled tones as a fallback.
 - JSON backup export/import, compatible with the web app's backup files.
-- The **Cassette Deck** design system with light and dark themes, sharp corners,
-  gold accents, and a merged Tasks screen with a centered Add tab.
+- The **Linen & Olive** design system with light and dark themes: linen paper,
+  sage and butter accents, charcoal panels, oversized numerals and rounded,
+  quiet cards. One-tap **New alarm** / **New note** actions and a centered Add
+  menu make capture fast.
 
 There is no cloud sync or remote push. The app has no network code and needs no
 environment variables or backend.
@@ -28,7 +30,7 @@ environment variables or backend.
 
 Download the latest APK from
 [GitHub Releases](https://github.com/martinez-devs1412120/kadi-notes-tasks/releases/latest)
-(`kadi-1.4.1-alarm.apk`). Install it over an older Kadi build to update in place
+(`kadi-1.5.0-alarm.apk`). Install it over an older Kadi build to update in place
 and keep local data - same package and signing certificate. The release notes
 include install steps, alarm behavior and a quick test checklist.
 
@@ -90,7 +92,7 @@ deletes it, so export a backup regularly if you want a copy outside the phone.
 ```
 src/app/                 Expo Router routes
   _layout.tsx            fonts, theme, hydration, notification/scheduler hooks
-  (tabs)/                Today · Tasks · Notes · Monitor · Settings
+  (tabs)/                Tasks · Notes · Monitor · Settings
   task/[id].tsx          create / edit a task
   note/[id].tsx          create / edit a note
 src/components/          design system, task row, full-screen alarm, toasts, charts
@@ -133,9 +135,9 @@ integration lives in `src/lib/notifications.ts` and the hooks.
 
 ## Design
 
-The native app uses the **Cassette Deck** system: warm cream and charcoal
-surfaces, gold `#DDA826` accents, ink hairline borders and square-edged chrome.
-Labels and times use monospace type, and the merged Tasks screen has Today /
-Tomorrow / All ranges with a centered Add key in the tab bar. Light and dark
-themes follow the system by default and can be forced in Settings. Monitor keeps
-the HabitKit-style dot grid, hatched bars and donut/line metrics.
+The native app uses the **Linen & Olive** system: warm linen paper, pale sage
+`#CBD79E` and butter `#EFDF9F` accents, charcoal panels and rounded cards.
+Labels stay sparse, dates and streak figures get oversized type, and a full-height
+note editor keeps long notes scrolling smoothly. Both themes follow the system by
+default and can be forced in Settings. Monitor keeps the HabitKit-style dot grid,
+hatched bars and donut/line metrics.

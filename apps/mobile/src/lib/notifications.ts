@@ -128,7 +128,7 @@ export async function configureNotifications(
       importance: Notifications.AndroidImportance.MAX,
       vibrationPattern: vibrationPattern(vibration),
       enableVibrate: vibration !== 'off',
-      lightColor: '#DDA826',
+      lightColor: '#7F8F5A',
       sound: sound ? tone.file : null,
       showBadge: true,
     });
@@ -324,7 +324,7 @@ async function scheduleExpoReminder(
         alarm: content.alarmEnabled,
       },
       categoryIdentifier: CATEGORY_ID,
-      color: '#DDA826',
+      color: '#7F8F5A',
       sound: soundFile,
       priority:
         content.isDue && content.alarmEnabled
@@ -465,7 +465,7 @@ export async function scheduleTestNotification(
       data: { app: NOTIFICATION_APP_TAG, test: true, alarm: true },
       sound: sound ? alarmSoundFile(alarmSound) : false,
       categoryIdentifier: CATEGORY_ID,
-      color: '#DDA826',
+      color: '#7F8F5A',
       interruptionLevel: 'timeSensitive',
     },
     trigger: {

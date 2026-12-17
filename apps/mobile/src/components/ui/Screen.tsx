@@ -67,18 +67,17 @@ export function PageTitle({ title, right }: { title: string; right?: ReactNode }
   );
 }
 
+/** A quiet wordmark: no rules, no ornaments, just the name. */
 export function BrandHeader({ subtitle, right }: { subtitle?: string; right?: ReactNode }) {
   const t = useTheme();
   return (
-    <View style={[styles.header, { borderBottomColor: t.line }]}>
+    <View style={styles.header}>
       <View style={styles.brand}>
-        <View style={[styles.brandMark, { backgroundColor: t.accent, borderColor: t.ink }]}>
+        <View style={[styles.brandMark, { backgroundColor: t.accent }]}>
           <View style={[styles.brandCheck, { borderColor: t.onAccent }]} />
         </View>
-        <View>
-          <AppText variant="subtitle" style={[styles.brandName, { color: t.ink }]}>
-            Kadi
-          </AppText>
+        <View style={styles.brandCopy}>
+          <AppText style={styles.brandName}>Kadi</AppText>
           {subtitle ? (
             <AppText variant="micro" color={t.ink2} uppercase>
               {subtitle}
@@ -96,8 +95,8 @@ const styles = StyleSheet.create({
   content: {
     width: '100%',
     alignSelf: 'center',
-    paddingTop: 10,
-    paddingBottom: 148,
+    paddingTop: 8,
+    paddingBottom: 150,
   },
   fill: { flex: 1 },
   pageTitle: {
@@ -105,29 +104,26 @@ const styles = StyleSheet.create({
     alignItems: 'flex-end',
     justifyContent: 'space-between',
     gap: 12,
-    marginTop: 4,
-    marginBottom: 16,
+    marginTop: 8,
+    marginBottom: 18,
   },
   header: {
     flexDirection: 'row',
     alignItems: 'center',
     justifyContent: 'space-between',
     gap: 12,
-    paddingBottom: 12,
-    marginBottom: 16,
-    borderBottomWidth: 1,
+    paddingBottom: 2,
   },
-  brand: { flexDirection: 'row', alignItems: 'center', gap: 11 },
+  brand: { flexDirection: 'row', alignItems: 'center', gap: 10 },
   brandMark: {
-    width: 32,
-    height: 32,
-    borderRadius: 0,
-    borderWidth: 1.5,
+    width: 30,
+    height: 30,
+    borderRadius: 10,
     alignItems: 'center',
     justifyContent: 'center',
   },
   brandCheck: {
-    width: 12,
+    width: 11,
     height: 7,
     borderLeftWidth: 2.5,
     borderBottomWidth: 2.5,
@@ -135,11 +131,11 @@ const styles = StyleSheet.create({
     marginTop: -2,
     marginLeft: 1,
   },
+  brandCopy: { gap: 1 },
   brandName: {
     fontFamily: FONTS.black,
-    fontSize: 19,
-    lineHeight: 22,
-    letterSpacing: 2.4,
-    textTransform: 'uppercase',
+    fontSize: 20,
+    lineHeight: 23,
+    letterSpacing: -0.6,
   },
 });

@@ -42,6 +42,10 @@ const STAGE_LABEL = {
   test: 'Test alarm',
 } as const;
 
+/** Cream hairlines and a sage wash, tuned for the charcoal alarm screen. */
+const ALARM_LINE = 'rgba(244, 241, 230, 0.16)';
+const ALARM_TINT = 'rgba(203, 215, 158, 0.10)';
+
 /**
  * Full-screen, looping alarm. The OS notification is the alarm when Kadi is
  * closed; while the app is open this takes over the screen. A real task alarm
@@ -257,24 +261,24 @@ export function AlarmHost() {
             style={[
               styles.bell,
               {
-                borderColor: t.accent,
-                backgroundColor: 'rgba(221, 168, 38, 0.12)',
+                borderColor: ALARM_LINE,
+                backgroundColor: ALARM_TINT,
                 transform: [{ scale: pulse }],
               },
             ]}>
-            <Icon name="bell" size={38} color={t.accent} />
+            <Icon name="bell" size={40} color={t.accent} />
           </Animated.View>
 
           <View style={styles.clock}>
             <AppText
               variant="number"
               color={t.panelInk}
-              style={{ fontSize: 68, lineHeight: 70, letterSpacing: -3 }}>
+              style={{ fontSize: 78, lineHeight: 80, letterSpacing: -4 }}>
               {hhmm}
             </AppText>
             <AppText
               color={t.accent}
-              style={{ fontFamily: FONTS.bold, fontSize: 16, marginBottom: 10 }}>
+              style={{ fontFamily: FONTS.bold, fontSize: 16, marginBottom: 12 }}>
               {meridiem}
             </AppText>
           </View>
@@ -296,14 +300,14 @@ export function AlarmHost() {
             </AppText>
           ) : null}
 
-          <View style={[styles.meta, { borderColor: 'rgba(240, 220, 169, 0.22)' }]}>
+          <View style={[styles.meta, { borderColor: ALARM_LINE }]}>
             <View style={styles.metaItem}>
               <Icon name={sound ? 'volume-2' : 'volume-x'} size={13} color={t.panelMuted} />
               <AppText variant="micro" color={t.panelMuted} uppercase>
                 {sound ? soundLabel : 'Silent'}
               </AppText>
             </View>
-            <View style={[styles.metaDivider, { backgroundColor: 'rgba(240, 220, 169, 0.22)' }]} />
+            <View style={[styles.metaDivider, { backgroundColor: ALARM_LINE }]} />
             <View style={styles.metaItem}>
               <Icon name="smartphone" size={13} color={t.panelMuted} />
               <AppText variant="micro" color={t.panelMuted} uppercase>
@@ -349,46 +353,48 @@ const styles = StyleSheet.create({
     paddingBottom: 6,
   },
   topLeft: { flexDirection: 'row', alignItems: 'center', gap: 7 },
-  liveDot: { width: 7, height: 7, borderRadius: 0 },
+  liveDot: { width: 7, height: 7, borderRadius: 999 },
   center: { flex: 1, alignItems: 'center', justifyContent: 'center', gap: 8 },
   bell: {
-    width: 92,
-    height: 92,
+    width: 104,
+    height: 104,
     borderWidth: 1,
+    borderRadius: 999,
     alignItems: 'center',
     justifyContent: 'center',
-    marginBottom: 10,
+    marginBottom: 14,
   },
   clock: { flexDirection: 'row', alignItems: 'baseline', gap: 7 },
   title: {
     textAlign: 'center',
-    fontSize: 24,
-    lineHeight: 29,
+    fontSize: 26,
+    lineHeight: 31,
     maxWidth: 340,
-    marginTop: 4,
+    marginTop: 6,
   },
   body: { textAlign: 'center', maxWidth: 320 },
   meta: {
     flexDirection: 'row',
     alignItems: 'center',
     borderWidth: 1,
-    marginTop: 14,
-    paddingHorizontal: 14,
-    paddingVertical: 8,
+    borderRadius: 999,
+    marginTop: 16,
+    paddingHorizontal: 16,
+    paddingVertical: 9,
   },
   metaItem: { flexDirection: 'row', alignItems: 'center', gap: 6 },
   metaDivider: { width: 1, height: 16, marginHorizontal: 12 },
   actions: { flexDirection: 'row', paddingBottom: 10 },
   button: {
     flex: 1,
-    minHeight: 56,
+    minHeight: 58,
     borderWidth: 1,
     flexDirection: 'row',
     alignItems: 'center',
     justifyContent: 'center',
     gap: 8,
-    borderRadius: 0,
+    borderRadius: 999,
   },
   doneButton: { borderColor: 'transparent' },
-  hint: { textAlign: 'center', paddingBottom: 10 },
+  hint: { textAlign: 'center', paddingBottom: 12 },
 });
