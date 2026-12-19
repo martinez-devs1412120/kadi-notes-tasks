@@ -30,7 +30,7 @@ environment variables or backend.
 
 Download the latest APK from
 [GitHub Releases](https://github.com/martinez-devs1412120/kadi-notes-tasks/releases/latest)
-(`kadi-1.5.0-alarm.apk`). Install it over an older Kadi build to update in place
+(`kadi-1.5.1-alarm.apk`). Install it over an older Kadi build to update in place
 and keep local data - same package and signing certificate. The release notes
 include install steps, alarm behavior and a quick test checklist.
 

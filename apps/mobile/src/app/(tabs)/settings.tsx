@@ -300,7 +300,7 @@ export default function SettingsScreen() {
 
   const liveTasks = tasks.filter((task) => !task.deletedAt).length;
   const liveNotes = notes.filter((note) => !note.deletedAt).length;
-  const version = Constants.expoConfig?.version || '1.5.0';
+  const version = Constants.expoConfig?.version || '1.5.1';
 
   const remindersOn = !!permission?.granted && settings.notifications;
   const statusText = !permission

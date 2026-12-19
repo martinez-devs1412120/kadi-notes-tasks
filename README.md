@@ -25,7 +25,7 @@ own **Linen & Olive** design and light/dark themes:
 - Same Tasks / Notes / Monitor / Settings tabs, with one-tap **New alarm** and
   **New note** actions.
 
-**Android download:** [Kadi 1.5.0 APK](https://github.com/martinez-devs1412120/kadi-notes-tasks/releases/latest).
+**Android download:** [Kadi 1.5.1 APK](https://github.com/martinez-devs1412120/kadi-notes-tasks/releases/latest).
 Install it over an older Kadi build to update in place and keep local data. The
 [release notes](https://github.com/martinez-devs1412120/kadi-notes-tasks/releases/latest)
 include install steps, alarm behavior, and a quick test checklist.

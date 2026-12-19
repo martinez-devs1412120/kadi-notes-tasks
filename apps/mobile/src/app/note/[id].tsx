@@ -3,7 +3,6 @@ import { useRef, useState } from 'react';
 import {
   Alert,
   KeyboardAvoidingView,
-  Platform,
   Pressable,
   StyleSheet,
   TextInput,
@@ -76,10 +75,14 @@ export default function NoteEditorScreen() {
   };
 
   return (
-    <SafeAreaView style={[styles.safe, { backgroundColor: t.bg }]} edges={['top', 'bottom']}>
-      <KeyboardAvoidingView
-        style={styles.fill}
-        behavior={Platform.OS === 'ios' ? 'padding' : undefined}>
+    // KeyboardAvoidingView is the outermost view so its measured frame matches
+    // the window. Expo apps are edge-to-edge on Android, so the window no
+    // longer resizes for the keyboard: without `behavior="padding"` here the
+    // keyboard covers the bottom of the note and its text cannot scroll above it.
+    <KeyboardAvoidingView
+      style={[styles.safe, { backgroundColor: t.bg }]}
+      behavior="padding">
+      <SafeAreaView style={styles.fill} edges={['top', 'bottom']}>
         <View style={styles.topBar}>
           <Pressable
             accessibilityRole="button"
@@ -158,8 +161,8 @@ export default function NoteEditorScreen() {
             )}
           </View>
         </View>
-      </KeyboardAvoidingView>
-    </SafeAreaView>
+      </SafeAreaView>
+    </KeyboardAvoidingView>
   );
 }
 

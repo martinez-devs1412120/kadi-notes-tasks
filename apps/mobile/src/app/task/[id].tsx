@@ -141,10 +141,12 @@ export default function TaskEditorScreen() {
   };
 
   return (
-    <SafeAreaView style={[styles.safe, { backgroundColor: t.bg }]} edges={['top', 'bottom']}>
-      <KeyboardAvoidingView
-        style={styles.fill}
-        behavior={Platform.OS === 'ios' ? 'padding' : undefined}>
+    // Outermost KAV so its frame matches the window; Android is edge-to-edge
+    // and needs `padding` on both platforms or the keyboard covers the form.
+    <KeyboardAvoidingView
+      style={[styles.safe, { backgroundColor: t.bg }]}
+      behavior="padding">
+      <SafeAreaView style={styles.fill} edges={['top', 'bottom']}>
         <View style={styles.topBar}>
           <Pressable
             accessibilityRole="button"
@@ -410,8 +412,8 @@ export default function TaskEditorScreen() {
             />
           ) : null}
         </ScrollView>
-      </KeyboardAvoidingView>
-    </SafeAreaView>
+      </SafeAreaView>
+    </KeyboardAvoidingView>
   );
 }
 
