@@ -1,0 +1,123 @@
+# Kadi design system: Sage & Signal
+
+The native app in `apps/mobile` uses one editorial system across every tab and
+editor: a muted sage canvas, near-black olive ink, a single orange-red signal
+colour, oversized monospaced numerals, hairline rules and vertical hatch blocks.
+Cards, shadows and decorative gradients are deliberately absent.
+
+Tokens live in [`apps/mobile/src/lib/theme.ts`](../apps/mobile/src/lib/theme.ts).
+Shared primitives live in [`apps/mobile/src/components/ui/`](../apps/mobile/src/components/ui).
+
+## Palette
+
+### Light
+
+| Token | Value | Use |
+| --- | --- | --- |
+| `bg` | `#BEC1AF` | Canvas |
+| `bgSoft` | `#B5B8A5` | Pressed and soft fills |
+| `surface` | `#C7C9B8` | Raised surface |
+| `surface2` | `#AEB19F` | Deep surface |
+| `ink` | `#1F221A` | Primary type, dark panels |
+| `ink2` | `#565B4A` | Secondary type |
+| `ink3` | `#7D816F` | Faded digits and meta |
+| `paper` | `#DDD6B8` | Warm accent |
+| `alert` | `#DC5A3A` | Overdue, alerts and the Add action |
+| `alertInk` | `#F7E9DC` | Type on alert panels |
+
+Rules use `ink` at 24% (`line`) and 50% (`lineStrong`). Hatch strokes use `ink`
+at 44%.
+
+### Dark
+
+| Token | Value | Use |
+| --- | --- | --- |
+| `bg` | `#14160F` | Canvas |
+| `surface` | `#20231A` | Raised surface |
+| `ink` | `#EDEBDD` | Primary type |
+| `ink2` | `#B0B3A2` | Secondary type |
+| `ink3` | `#808473` | Faded digits and meta |
+| `panel` | `#0B0D08` | Local-only and summary blocks |
+| `alert` | `#D95C3D` | Overdue, alerts and the Add action |
+| `alertInk` | `#F8EADF` | Type on alert panels |
+
+The orange signal colour is kept in both themes so alerts never lose their
+meaning.
+
+## Typography
+
+- **UI type:** Inter 400/500/600/700/800/900 through
+  `@expo-google-fonts/inter`. No other font package is used.
+- **Numerals:** the platform monospace face (`Menlo` on iOS, `monospace` on
+  Android), bold and tabular. This is what makes the figures read like a printed
+  budget sheet.
+- **Display numeral:** `DisplayNumber` defaults to 72 px with a 1.02 line height
+  and -5.5% tracking. The final digit is rendered in `ink3` (or `alertMuted` on
+  orange) so the figure fades instead of ending hard.
+- **Labels:** uppercase, 10-11 px, medium or semibold, with 1.5-2.5 px tracking.
+- **Micro copy:** small, muted, sentence case. Never use display type for body
+  copy.
+
+## Layout
+
+- Spacing scale: `4 / 8 / 12 / 16 / 22 / 32`.
+- Radii are nearly square: `2 / 3 / 4 / 6`. Full pills are reserved for avatars,
+  checkmarks and the circular arrow button.
+- `shadow` and `shadowLg` are both elevation 0. Depth comes from rules and hatch,
+  not from drop shadows.
+- `Hatch` draws 1 px vertical strokes with a 3 px gap (26 lines by default) and
+  clips overflow. It is visual ballast, so keep it out of the accessibility tree.
+- Content is capped at 760 px and centred, so tablets and foldables do not
+  stretch the editorial column.
+- Every tab follows the same rhythm: `BrandHeader` (avatar left, 3x3 dot grid
+  right), tracked date, page title, one display numeral, a rule, the content
+  stack, then an orange `AlertPanel` when something needs attention.
+
+## Primitives
+
+| Primitive | File | Notes |
+| --- | --- | --- |
+| `Rule` | `ui/Editorial.tsx` | One-pixel divider; the default separator everywhere |
+| `Hatch` | `ui/Editorial.tsx` | Dense vertical-line block used as ballast |
+| `DisplayNumber` | `ui/Editorial.tsx` | Oversized mono figure with a faded tail |
+| `AlertPanel` | `ui/AlertPanel.tsx` | Orange panel, outlined mark, translucent circle arrow, 58 px figure, cream hatch |
+| `DotMatrix` | `ui/DotMatrix.tsx` | 3x3 mark in the top-right; opens Settings |
+| `BrandHeader` | `ui/Screen.tsx` | Circular avatar, optional subtitle, dot grid |
+| `Screen` | `ui/Screen.tsx` | Safe area, scroll container, responsive gutter |
+| `PageTitle` | `ui/Screen.tsx` | Ruled heading for secondary screens |
+| `KadiTabBar` | `KadiTabBar.tsx` | Dark olive bar, raised orange Add button, dark Add sheet |
+
+Supporting controls (`Button`, `Field`, `SearchBar`, `Segmented`, `SwitchRow`,
+`IconButton`, `EmptyState`, `ProgressRing`, `TaskRow`, `RailCharts`,
+`MonthCalendar`, `ToastHost`, `AlarmHost`) all consume the same tokens.
+
+## Screen recipes
+
+- **Tasks:** `TODAY COMPLETE` numeral, ruled `TASKS` / `DONE` stat block with
+  hatch, orange **Overdue** panel, quick New alarm / New note cards, underline
+  search, square segmented filters and ruled task rows.
+- **Notes:** note-count numeral, orange **Quick capture** panel, underline search
+  and numbered ruled note rows.
+- **Monitor:** 30-day completion numeral, orange **Missed / 30 days** panel,
+  dark four-figure block, hatch-fill weekly bars, 30-day donut and line chart,
+  18-week dot grid and square month calendar.
+- **Settings:** version numeral, dark "No account. No cloud." block, sharp
+  segmented controls, square toggles and underline fields.
+- **Editors:** ruled top bar, display title, underline fields and a pinned save
+  action. Long notes must keep scrolling above the keyboard.
+
+## Icons and splash
+
+The launcher icon is a sage field with an orange rounded square and a cream
+check. The adaptive icon and splash use the sage canvas; the monochrome icon
+stays monochrome for themed launchers. Android notifications use the signal
+orange.
+
+## Contributing
+
+- Read colours from `useTheme()`; do not hard-code hex values in screens.
+- Prefer `Rule` and `Hatch` over borders, cards and shadows.
+- Keep numerals in the mono face and tabular.
+- Preserve the 3x3 dot grid as the shortcut to Settings.
+- Keep touch targets at least 44x44 and give icon-only controls an accessible
+  label.

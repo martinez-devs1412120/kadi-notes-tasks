@@ -15,7 +15,9 @@ A native companion lives in [`apps/mobile`](./apps/mobile) — **Expo + React
 Native + TypeScript**, sharing the same data model and screen structure with its
 own editorial sage design and light/dark themes: muted sage canvas, near-black
 olive ink, oversized monospaced numerals with a faded trailing digit, hairline
-rules, vertical-line hatch blocks and an orange-red alert panel.
+rules, vertical-line hatch blocks and an orange-red alert panel. The palette,
+type scale and shared editorial primitives are documented in
+[`docs/design-system.md`](./docs/design-system.md).
 
 - **Per-task alarms** scheduled with the OS, including a native Android alarm
   service that rings full-screen over the lock screen until the task is done,
