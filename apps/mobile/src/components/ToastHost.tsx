@@ -54,13 +54,13 @@ function ToastCard({ toast }: { toast: Toast }) {
         styles.card,
         {
           backgroundColor: t.panel,
-          borderColor: t.line,
+          borderLeftColor: t.alert,
         },
       ]}>
       <View style={styles.top}>
         <View style={styles.labelRow}>
-          <Icon name={toast.stage === 'snooze' ? 'clock' : 'bell'} size={12} color={t.accent} />
-          <AppText variant="label" color={t.accent}>
+          <Icon name={toast.stage === 'snooze' ? 'clock' : 'bell'} size={12} color={t.alert} />
+          <AppText variant="label" color={t.alert}>
             {STAGE_LABEL[toast.stage]}
           </AppText>
         </View>
@@ -92,10 +92,10 @@ function ToastCard({ toast }: { toast: Toast }) {
           }}
           style={({ pressed }) => [
             styles.action,
-            { backgroundColor: t.accent, opacity: pressed ? 0.8 : 1 },
+            { backgroundColor: t.alert, opacity: pressed ? 0.8 : 1 },
           ]}>
-          <Icon name="check" size={13} color={t.onAccent} />
-          <AppText variant="tiny" color={t.onAccent} style={{ fontFamily: FONTS.semi }}>
+          <Icon name="check" size={13} color={t.alertInk} />
+          <AppText variant="tiny" color={t.alertInk} style={{ fontFamily: FONTS.semi }}>
             Done
           </AppText>
         </Pressable>
@@ -107,7 +107,7 @@ function ToastCard({ toast }: { toast: Toast }) {
           }}
           style={({ pressed }) => [
             styles.action,
-            { backgroundColor: 'rgba(244, 241, 230, 0.10)', opacity: pressed ? 0.7 : 1 },
+            { borderColor: 'rgba(247, 233, 220, 0.30)', borderWidth: 1, opacity: pressed ? 0.7 : 1 },
           ]}>
           <Icon name="clock" size={13} color={t.panelInk} />
           <AppText variant="tiny" color={t.panelInk} style={{ fontFamily: FONTS.semi }}>
@@ -129,7 +129,7 @@ const styles = StyleSheet.create({
   },
   card: {
     borderRadius: RADIUS.lg,
-    borderWidth: 0,
+    borderLeftWidth: 3,
     padding: 16,
     gap: 4,
   },
@@ -146,7 +146,7 @@ const styles = StyleSheet.create({
     flexDirection: 'row',
     alignItems: 'center',
     gap: 6,
-    borderRadius: RADIUS.pill,
+    borderRadius: 1,
     paddingHorizontal: 14,
     paddingVertical: 8,
   },

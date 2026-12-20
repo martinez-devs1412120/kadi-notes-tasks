@@ -33,6 +33,7 @@ import { FONTS } from '@/lib/theme';
 import { useAlarm } from '@/store/useAlarm';
 import { useStore } from '@/store/useStore';
 
+import { DisplayNumber, Hatch } from './ui/Editorial';
 import { Icon } from './ui/Icon';
 import { AppText } from './ui/Text';
 
@@ -42,9 +43,9 @@ const STAGE_LABEL = {
   test: 'Test alarm',
 } as const;
 
-/** Cream hairlines and a sage wash, tuned for the charcoal alarm screen. */
-const ALARM_LINE = 'rgba(244, 241, 230, 0.16)';
-const ALARM_TINT = 'rgba(203, 215, 158, 0.10)';
+/** Signal-orange wash and cream hairlines on the dark alarm surface. */
+const ALARM_LINE = 'rgba(247, 233, 220, 0.18)';
+const ALARM_TINT = 'rgba(220, 90, 58, 0.14)';
 
 /**
  * Full-screen, looping alarm. The OS notification is the alarm when Kadi is
@@ -246,12 +247,12 @@ export function AlarmHost() {
         edges={['top', 'bottom']}>
         <View style={styles.top}>
           <View style={styles.topLeft}>
-            <View style={[styles.liveDot, { backgroundColor: t.accent }]} />
-            <AppText variant="label" color={t.accent} uppercase>
+            <View style={[styles.liveDot, { backgroundColor: t.alert }]} />
+            <AppText variant="label" color={t.alert}>
               Kadi alarm
             </AppText>
           </View>
-          <AppText variant="micro" color={t.panelMuted} uppercase>
+          <AppText variant="micro" color={t.panelMuted}>
             {STAGE_LABEL[alarm.stage]}
           </AppText>
         </View>
@@ -266,19 +267,25 @@ export function AlarmHost() {
                 transform: [{ scale: pulse }],
               },
             ]}>
-            <Icon name="bell" size={40} color={t.accent} />
+            <Icon name="bell" size={40} color={t.alert} />
           </Animated.View>
 
           <View style={styles.clock}>
-            <AppText
-              variant="number"
+            <DisplayNumber
+              value={hhmm.slice(0, -1)}
+              tail={hhmm.slice(-1)}
+              size={78}
               color={t.panelInk}
-              style={{ fontSize: 78, lineHeight: 80, letterSpacing: -4 }}>
-              {hhmm}
-            </AppText>
+              fadedColor={t.panelMuted}
+            />
             <AppText
-              color={t.accent}
-              style={{ fontFamily: FONTS.bold, fontSize: 16, marginBottom: 12 }}>
+              color={t.alert}
+              style={{
+                fontFamily: FONTS.monoBold,
+                fontWeight: '700',
+                fontSize: 16,
+                marginBottom: 12,
+              }}>
               {meridiem}
             </AppText>
           </View>
@@ -303,18 +310,19 @@ export function AlarmHost() {
           <View style={[styles.meta, { borderColor: ALARM_LINE }]}>
             <View style={styles.metaItem}>
               <Icon name={sound ? 'volume-2' : 'volume-x'} size={13} color={t.panelMuted} />
-              <AppText variant="micro" color={t.panelMuted} uppercase>
+              <AppText variant="micro" color={t.panelMuted}>
                 {sound ? soundLabel : 'Silent'}
               </AppText>
             </View>
             <View style={[styles.metaDivider, { backgroundColor: ALARM_LINE }]} />
             <View style={styles.metaItem}>
               <Icon name="smartphone" size={13} color={t.panelMuted} />
-              <AppText variant="micro" color={t.panelMuted} uppercase>
+              <AppText variant="micro" color={t.panelMuted}>
                 {VIBRATION_LABELS[vibration]} vibration
               </AppText>
             </View>
           </View>
+          <Hatch height={30} lines={26} color={ALARM_LINE} style={styles.hatch} />
         </View>
 
         <View style={styles.actions}>
@@ -325,10 +333,13 @@ export function AlarmHost() {
             style={({ pressed }) => [
               styles.button,
               styles.doneButton,
-              { backgroundColor: t.accent, opacity: pressed ? 0.8 : 1 },
+              { backgroundColor: t.alert, opacity: pressed ? 0.82 : 1 },
             ]}>
-            <Icon name="check" size={16} color={t.onAccent} />
-            <AppText variant="bodyStrong" color={t.onAccent}>
+            <Icon name="check" size={16} color={t.alertInk} />
+            <AppText
+              variant="bodyStrong"
+              color={t.alertInk}
+              style={{ textTransform: 'uppercase', letterSpacing: 1.2, fontSize: 13 }}>
               {alarm.stage === 'test' ? 'Stop' : 'Done'}
             </AppText>
           </Pressable>
@@ -376,24 +387,25 @@ const styles = StyleSheet.create({
   meta: {
     flexDirection: 'row',
     alignItems: 'center',
-    borderWidth: 1,
-    borderRadius: 999,
-    marginTop: 16,
-    paddingHorizontal: 16,
-    paddingVertical: 9,
+    borderTopWidth: 1,
+    borderBottomWidth: 1,
+    marginTop: 18,
+    paddingHorizontal: 10,
+    paddingVertical: 10,
   },
   metaItem: { flexDirection: 'row', alignItems: 'center', gap: 6 },
   metaDivider: { width: 1, height: 16, marginHorizontal: 12 },
+  hatch: { marginTop: 18, alignSelf: 'stretch' },
   actions: { flexDirection: 'row', paddingBottom: 10 },
   button: {
     flex: 1,
-    minHeight: 58,
+    minHeight: 56,
     borderWidth: 1,
     flexDirection: 'row',
     alignItems: 'center',
     justifyContent: 'center',
     gap: 8,
-    borderRadius: 999,
+    borderRadius: 1,
   },
   doneButton: { borderColor: 'transparent' },
   hint: { textAlign: 'center', paddingBottom: 12 },

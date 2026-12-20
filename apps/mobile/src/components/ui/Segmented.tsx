@@ -1,14 +1,14 @@
 import { Pressable, StyleSheet, View } from 'react-native';
 
 import { useTheme } from '@/hooks/useTheme';
-import { FONTS, RADIUS } from '@/lib/theme';
+import { FONTS } from '@/lib/theme';
 
 import { AppText } from './Text';
 
 /**
- * Equal-width option row. Unlike a horizontal chip scroller this always fits
- * the screen, which keeps Today / Tomorrow / All and the alarm options usable
- * on narrow phones.
+ * Equal-width option row with square geometry. Unlike a horizontal chip
+ * scroller this always fits the screen, which keeps Today / Tomorrow / All and
+ * the alarm options usable on narrow phones.
  */
 export function Segmented<T extends string>({
   options,
@@ -21,8 +21,8 @@ export function Segmented<T extends string>({
 }) {
   const t = useTheme();
   return (
-    <View style={[styles.row, { backgroundColor: t.surface2 }]}>
-      {options.map((option) => {
+    <View style={[styles.row, { borderColor: t.lineStrong }]}>
+      {options.map((option, index) => {
         const active = option.id === value;
         return (
           <Pressable
@@ -32,13 +32,14 @@ export function Segmented<T extends string>({
             onPress={() => onChange(option.id)}
             style={({ pressed }) => [
               styles.option,
+              index > 0 && { borderLeftWidth: 1, borderLeftColor: t.lineStrong },
               {
                 backgroundColor: active ? t.btnBg : 'transparent',
-                opacity: pressed && !active ? 0.6 : 1,
+                opacity: pressed && !active ? 0.55 : 1,
               },
             ]}>
             <AppText
-              variant="small"
+              variant="micro"
               color={active ? t.btnFg : t.ink2}
               numberOfLines={1}
               style={[styles.label, active && { fontFamily: FONTS.semi }]}>
@@ -54,19 +55,17 @@ export function Segmented<T extends string>({
 const styles = StyleSheet.create({
   row: {
     flexDirection: 'row',
-    gap: 3,
-    borderRadius: RADIUS.pill,
-    padding: 4,
+    borderWidth: 1,
+    borderRadius: 0,
   },
   option: {
     flex: 1,
     minWidth: 0,
-    borderRadius: RADIUS.pill,
     alignItems: 'center',
     justifyContent: 'center',
-    paddingHorizontal: 6,
+    paddingHorizontal: 5,
     paddingVertical: 9,
     minHeight: 38,
   },
-  label: { fontSize: 12.5, letterSpacing: -0.1 },
+  label: { fontSize: 10, letterSpacing: 1.1 },
 });

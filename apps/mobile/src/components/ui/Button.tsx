@@ -30,10 +30,10 @@ export function Button({
     variant === 'primary'
       ? { bg: t.btnBg, border: t.btnBg, fg: t.btnFg }
       : variant === 'danger'
-        ? { bg: 'transparent', border: t.dangerTint, fg: t.danger }
+        ? { bg: 'transparent', border: t.danger, fg: t.danger }
         : variant === 'ghost'
           ? { bg: 'transparent', border: 'transparent', fg: t.ink2 }
-          : { bg: t.surface, border: t.line, fg: t.ink };
+          : { bg: 'transparent', border: t.lineStrong, fg: t.ink };
 
   return (
     <Pressable
@@ -46,7 +46,7 @@ export function Button({
         {
           backgroundColor: palette.bg,
           borderColor: palette.border,
-          opacity: disabled ? 0.45 : pressed ? 0.72 : 1,
+          opacity: disabled ? 0.4 : pressed ? 0.7 : 1,
         },
         style,
       ]}>
@@ -56,8 +56,9 @@ export function Button({
         color={palette.fg}
         style={{
           fontFamily: FONTS.semi,
-          fontSize: compact ? 12 : 13.5,
-          letterSpacing: -0.1,
+          fontSize: compact ? 10.5 : 11.5,
+          letterSpacing: 1.1,
+          textTransform: 'uppercase',
         }}>
         {label}
       </AppText>
@@ -67,16 +68,16 @@ export function Button({
 
 const styles = StyleSheet.create({
   base: {
-    minHeight: 48,
-    paddingHorizontal: 20,
+    minHeight: 46,
+    paddingHorizontal: 18,
     paddingVertical: 12,
-    borderRadius: RADIUS.pill,
+    borderRadius: RADIUS.sm,
     borderWidth: 1,
     flexDirection: 'row',
     alignItems: 'center',
     justifyContent: 'center',
     gap: 7,
   },
-  compact: { minHeight: 38, paddingHorizontal: 14, paddingVertical: 7 },
+  compact: { minHeight: 36, paddingHorizontal: 12, paddingVertical: 8 },
   icon: { marginTop: -1 },
 });

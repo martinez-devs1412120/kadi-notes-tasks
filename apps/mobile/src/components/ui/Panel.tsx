@@ -5,6 +5,7 @@ import { useTheme } from '@/hooks/useTheme';
 
 import { AppText } from './Text';
 
+/** Flat ruled section. No cards, no fills — just rules and space. */
 export function Panel({
   children,
   style,
@@ -17,7 +18,7 @@ export function Panel({
     <View
       style={[
         styles.panel,
-        { backgroundColor: t.surface, borderColor: t.line },
+        { borderColor: t.line },
         style,
       ]}>
       {children}
@@ -25,7 +26,7 @@ export function Panel({
   );
 }
 
-/** Sparse section label: wide-tracked caps with room to breathe. */
+/** Sparse section label: wide-tracked caps with a hairline to the right. */
 export function SectionLabel({
   children,
   right,
@@ -38,7 +39,7 @@ export function SectionLabel({
   const t = useTheme();
   return (
     <View style={[styles.sectionLabel, style]}>
-      <AppText variant="label" color={t.ink2} uppercase style={styles.label}>
+      <AppText variant="label" color={t.ink2} style={styles.label}>
         {children}
       </AppText>
       <View style={[styles.rule, { backgroundColor: t.line }]} />
@@ -49,18 +50,19 @@ export function SectionLabel({
 
 const styles = StyleSheet.create({
   panel: {
-    borderRadius: 24,
-    borderWidth: 1,
-    padding: 18,
+    borderTopWidth: 1,
+    borderBottomWidth: 1,
+    paddingVertical: 16,
+    paddingHorizontal: 0,
+    backgroundColor: 'transparent',
   },
   sectionLabel: {
     flexDirection: 'row',
     alignItems: 'center',
     gap: 10,
-    marginTop: 26,
-    marginBottom: 12,
-    paddingHorizontal: 2,
+    marginTop: 28,
+    marginBottom: 10,
   },
   label: { flexShrink: 0 },
-  rule: { flex: 1, height: 1, opacity: 0.8 },
+  rule: { flex: 1, height: 1 },
 });

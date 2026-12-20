@@ -12,10 +12,11 @@ import {
 import { SafeAreaView } from 'react-native-safe-area-context';
 
 import { Button } from '@/components/ui/Button';
+import { Hatch, Rule } from '@/components/ui/Editorial';
 import { Icon } from '@/components/ui/Icon';
 import { AppText } from '@/components/ui/Text';
 import { useTheme } from '@/hooks/useTheme';
-import { FONTS, MAX_CONTENT_WIDTH, RADIUS } from '@/lib/theme';
+import { FONTS, MAX_CONTENT_WIDTH } from '@/lib/theme';
 import { uid } from '@/lib/uid';
 import { useStore } from '@/store/useStore';
 
@@ -91,11 +92,11 @@ export default function NoteEditorScreen() {
             onPress={() => router.back()}
             style={({ pressed }) => [
               styles.close,
-              { backgroundColor: pressed ? t.surface2 : t.bgSoft },
+              { borderColor: t.lineStrong, backgroundColor: pressed ? t.surface2 : 'transparent' },
             ]}>
-            <Icon name="chevron-down" size={21} color={t.ink2} />
+            <Icon name="chevron-down" size={20} color={t.ink} />
           </Pressable>
-          <AppText variant="label" color={t.ink2} uppercase>
+          <AppText variant="label" color={t.ink2}>
             {isNew ? 'New note' : 'Note'}
           </AppText>
           <Pressable
@@ -104,7 +105,7 @@ export default function NoteEditorScreen() {
             onPress={save}
             style={({ pressed }) => [
               styles.save,
-              { backgroundColor: t.btnBg, opacity: pressed ? 0.8 : 1 },
+              { backgroundColor: t.btnBg, opacity: pressed ? 0.78 : 1 },
             ]}>
             <AppText variant="tiny" color={t.btnFg} style={styles.saveText}>
               Save
@@ -113,6 +114,12 @@ export default function NoteEditorScreen() {
         </View>
 
         <View style={styles.body}>
+          <View style={styles.noteHead}>
+            <AppText variant="micro" color={t.ink2}>
+              Kadi note / {isNew ? 'new' : 'edit'}
+            </AppText>
+            <Hatch height={16} lines={13} />
+          </View>
           <TextInput
             value={title}
             onChangeText={setTitle}
@@ -124,7 +131,7 @@ export default function NoteEditorScreen() {
             onSubmitEditing={() => contentRef.current?.focus()}
             style={[styles.titleInput, { color: t.ink }]}
           />
-          <View style={[styles.rule, { backgroundColor: t.line }]} />
+          <Rule style={{ marginTop: 6 }} />
           {/* The note body scrolls inside its own full-height input. Nesting it
               in a page ScrollView is what used to trap long notes. */}
           <TextInput
@@ -140,7 +147,7 @@ export default function NoteEditorScreen() {
             textAlignVertical="top"
             style={[styles.contentInput, { color: t.ink }]}
           />
-          <View style={styles.footer}>
+          <View style={[styles.footer, { borderTopColor: t.line }]}>
             <AppText variant="tiny" color={t.ink3}>
               {content.trim().length} characters
             </AppText>
@@ -180,18 +187,18 @@ const styles = StyleSheet.create({
   close: {
     width: 38,
     height: 38,
-    borderRadius: RADIUS.pill,
+    borderWidth: 1,
     alignItems: 'center',
     justifyContent: 'center',
   },
   save: {
-    minWidth: 66,
+    minWidth: 64,
     alignItems: 'center',
-    paddingHorizontal: 18,
-    paddingVertical: 10,
-    borderRadius: RADIUS.pill,
+    paddingHorizontal: 16,
+    paddingVertical: 11,
+    borderRadius: 1,
   },
-  saveText: { fontSize: 13, letterSpacing: 0 },
+  saveText: { fontSize: 11, letterSpacing: 1.1, textTransform: 'uppercase' },
   body: {
     flex: 1,
     width: '100%',
@@ -200,20 +207,25 @@ const styles = StyleSheet.create({
     paddingHorizontal: 20,
     paddingTop: 6,
   },
+  noteHead: {
+    flexDirection: 'row',
+    alignItems: 'center',
+    justifyContent: 'space-between',
+    marginBottom: 10,
+  },
   titleInput: {
     fontFamily: FONTS.bold,
-    fontSize: 25,
-    lineHeight: 32,
-    letterSpacing: -0.6,
-    paddingVertical: 8,
+    fontSize: 28,
+    lineHeight: 35,
+    letterSpacing: -0.8,
+    paddingVertical: 6,
     paddingHorizontal: 0,
   },
-  rule: { height: 1, marginTop: 6, opacity: 0.9 },
   contentInput: {
     flex: 1,
     fontFamily: FONTS.regular,
     fontSize: 16,
-    lineHeight: 25,
+    lineHeight: 26,
     paddingTop: 14,
     paddingBottom: 10,
     paddingHorizontal: 0,
@@ -223,7 +235,8 @@ const styles = StyleSheet.create({
     alignItems: 'center',
     justifyContent: 'space-between',
     gap: 12,
-    paddingVertical: 10,
+    paddingVertical: 11,
+    borderTopWidth: 1,
   },
   missing: {
     flex: 1,

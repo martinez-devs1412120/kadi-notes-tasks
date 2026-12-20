@@ -13,7 +13,9 @@ GitHub Pages auto-deploys on every push to `main` (see
 
 A native companion lives in [`apps/mobile`](./apps/mobile) — **Expo + React
 Native + TypeScript**, sharing the same data model and screen structure with its
-own **Linen & Olive** design and light/dark themes:
+own editorial sage design and light/dark themes: muted sage canvas, near-black
+olive ink, oversized monospaced numerals with a faded trailing digit, hairline
+rules, vertical-line hatch blocks and an orange-red alert panel.
 
 - **Per-task alarms** scheduled with the OS, including a native Android alarm
   service that rings full-screen over the lock screen until the task is done,
@@ -25,7 +27,7 @@ own **Linen & Olive** design and light/dark themes:
 - Same Tasks / Notes / Monitor / Settings tabs, with one-tap **New alarm** and
   **New note** actions.
 
-**Android download:** [Kadi 1.5.1 APK](https://github.com/martinez-devs1412120/kadi-notes-tasks/releases/latest).
+**Android download:** [Kadi 1.6.0 APK](https://github.com/martinez-devs1412120/kadi-notes-tasks/releases/latest).
 Install it over an older Kadi build to update in place and keep local data. The
 [release notes](https://github.com/martinez-devs1412120/kadi-notes-tasks/releases/latest)
 include install steps, alarm behavior, and a quick test checklist.

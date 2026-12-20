@@ -25,25 +25,35 @@ export interface Theme {
   warn: string;
   warnTint: string;
   overlay: string;
+  /** Signal orange used for alerts, overdue panels and the add action. */
+  alert: string;
+  alertInk: string;
+  alertMuted: string;
+  alertSoft: string;
+  /** Vertical hatch strokes drawn on the canvas. */
+  hatch: string;
 }
 
 /**
- * Linen & Olive — the minimal Kadi mix.
+ * Sage & Signal — the Kadi editorial system.
  *
- * Light is the reference palette: warm linen paper, pale sage and butter
- * accents, charcoal ink. Dark is the same room at night, not a different app.
+ * The canvas is a muted grey-green, type is near-black olive, and a single
+ * orange-red carries anything that needs attention. Rules and vertical hatch
+ * blocks do the work that cards and shadows used to do.
  */
 const palette = {
-  bg: '#F3F0E4',
-  bgSoft: '#E9E5D5',
-  surface: '#FBFAF5',
-  surface2: '#E2E7D2',
-  ink: '#21241B',
-  muted: '#5D6250',
-  primary: '#21241B',
-  onPrimary: '#F3F0E4',
-  accent: '#CBD79E',
-  pop: '#EFDF9F',
+  bg: '#BEC1AF',
+  bgSoft: '#B5B8A5',
+  surface: '#C7C9B8',
+  surface2: '#AEB19F',
+  ink: '#1F221A',
+  muted: '#565B4A',
+  faint: '#7D816F',
+  primary: '#1F221A',
+  onPrimary: '#E9E7D8',
+  paper: '#DDD6B8',
+  alert: '#DC5A3A',
+  alertInk: '#F7E9DC',
 } as const;
 
 export const themes: Record<'light' | 'dark', Theme> = {
@@ -55,49 +65,59 @@ export const themes: Record<'light' | 'dark', Theme> = {
     surface2: palette.surface2,
     ink: palette.ink,
     ink2: palette.muted,
-    ink3: '#878B78',
-    line: '#DCD8C7',
-    lineStrong: '#C4C0AE',
-    accent: palette.accent,
-    onAccent: palette.ink,
-    pop: palette.pop,
-    brown: '#8C7A4E',
+    ink3: palette.faint,
+    line: 'rgba(31, 34, 26, 0.24)',
+    lineStrong: 'rgba(31, 34, 26, 0.50)',
+    accent: palette.primary,
+    onAccent: palette.onPrimary,
+    pop: palette.paper,
+    brown: '#6B7058',
     btnBg: palette.primary,
     btnFg: palette.onPrimary,
     panel: palette.primary,
-    panelInk: '#F4F1E6',
-    panelMuted: 'rgba(244, 241, 230, 0.62)',
-    danger: '#9A4B37',
-    dangerTint: '#F0DBD2',
-    warn: '#77601E',
-    warnTint: '#F4E9C5',
-    overlay: 'rgba(33, 36, 27, 0.45)',
+    panelInk: palette.onPrimary,
+    panelMuted: 'rgba(233, 231, 216, 0.60)',
+    danger: '#A8442D',
+    dangerTint: '#D9C0B0',
+    warn: '#6D5A1F',
+    warnTint: '#D6D0B3',
+    overlay: 'rgba(18, 20, 15, 0.56)',
+    alert: palette.alert,
+    alertInk: palette.alertInk,
+    alertMuted: 'rgba(247, 233, 220, 0.74)',
+    alertSoft: 'rgba(247, 233, 220, 0.20)',
+    hatch: 'rgba(31, 34, 26, 0.44)',
   },
   dark: {
     mode: 'dark',
     bg: '#14160F',
-    bgSoft: '#1C1F16',
-    surface: '#22251B',
-    surface2: '#2C3022',
-    ink: '#F1EEE2',
-    ink2: '#B8BAA8',
-    ink3: '#8E9180',
-    line: '#353928',
-    lineStrong: '#4A4F3B',
-    accent: palette.accent,
-    onAccent: '#1B1E14',
-    pop: '#E4D18C',
-    brown: '#C9B77F',
-    btnBg: palette.accent,
-    btnFg: '#1B1E14',
-    panel: '#0E100A',
-    panelInk: '#F1EEE2',
-    panelMuted: 'rgba(241, 238, 226, 0.60)',
-    danger: '#E79E86',
-    dangerTint: '#3B2720',
-    warn: '#E4CC8C',
-    warnTint: '#3B3318',
-    overlay: 'rgba(0, 0, 0, 0.60)',
+    bgSoft: '#1B1E15',
+    surface: '#20231A',
+    surface2: '#2A2D22',
+    ink: '#EDEBDD',
+    ink2: '#B0B3A2',
+    ink3: '#808473',
+    line: 'rgba(237, 235, 221, 0.18)',
+    lineStrong: 'rgba(237, 235, 221, 0.38)',
+    accent: '#EDEBDD',
+    onAccent: '#14160F',
+    pop: '#D8CFA9',
+    brown: '#B9B79F',
+    btnBg: '#EDEBDD',
+    btnFg: '#14160F',
+    panel: '#0B0D08',
+    panelInk: '#EDEBDD',
+    panelMuted: 'rgba(237, 235, 221, 0.58)',
+    danger: '#F08A6D',
+    dangerTint: '#3B261E',
+    warn: '#E1C987',
+    warnTint: '#342D18',
+    overlay: 'rgba(0, 0, 0, 0.66)',
+    alert: '#D95C3D',
+    alertInk: '#F8EADF',
+    alertMuted: 'rgba(248, 234, 223, 0.74)',
+    alertSoft: 'rgba(248, 234, 223, 0.20)',
+    hatch: 'rgba(237, 235, 221, 0.42)',
   },
 };
 
@@ -110,12 +130,12 @@ export const SPACING = {
   xxl: 32,
 } as const;
 
-/** Soft, rounded geometry. The UI reads as paper, not hardware. */
+/** Hardware geometry: almost no rounding, hairline edges, square marks. */
 export const RADIUS = {
-  sm: 10,
-  md: 16,
-  lg: 22,
-  xl: 28,
+  sm: 2,
+  md: 3,
+  lg: 4,
+  xl: 6,
   pill: 999,
 } as const;
 
@@ -127,9 +147,10 @@ export const FONTS = {
   extra: 'Inter_800ExtraBold',
   black: 'Inter_900Black',
   mono: Platform.OS === 'ios' ? 'Menlo' : 'monospace',
+  monoBold: Platform.OS === 'ios' ? 'Menlo-Bold' : 'monospace',
 } as const;
 
-/** Quiet surfaces: hairline borders and tint carry depth, not shadows. */
+/** Quiet surfaces: hairlines and hatch carry depth, not shadows. */
 export const shadow = { elevation: 0 } as object;
 
 export const shadowLg = { elevation: 0 } as object;

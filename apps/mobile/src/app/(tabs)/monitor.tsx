@@ -6,9 +6,11 @@ import { DotGrid } from '@/components/DotGrid';
 import { MonthCalendar } from '@/components/MonthCalendar';
 import { RailBarChart, RailDonut, RailLineChart } from '@/components/RailCharts';
 import { TaskRow } from '@/components/TaskRow';
+import { AlertPanel } from '@/components/ui/AlertPanel';
+import { DisplayNumber, Hatch, Rule } from '@/components/ui/Editorial';
 import { EmptyState } from '@/components/ui/EmptyState';
 import { Panel, SectionLabel } from '@/components/ui/Panel';
-import { BrandHeader, PageTitle, Screen } from '@/components/ui/Screen';
+import { BrandHeader, Screen } from '@/components/ui/Screen';
 import { AppText } from '@/components/ui/Text';
 import { useNow } from '@/hooks/useNow';
 import { useTheme } from '@/hooks/useTheme';
@@ -22,7 +24,7 @@ import {
   isInstanceDone,
   weekInfo,
 } from '@/lib/tasks';
-import { FONTS, RADIUS } from '@/lib/theme';
+import { FONTS } from '@/lib/theme';
 import type { Task } from '@/lib/types';
 import { useStore } from '@/store/useStore';
 
@@ -80,6 +82,9 @@ export default function MonitorScreen() {
       best: bestStreak(tasks, today),
       week: weekInfo(tasks, today, now),
       rate30: total30 ? Math.round((done30 / total30) * 100) : null,
+      total30,
+      done30,
+      missed30: Math.max(0, total30 - done30),
       totalDone,
       lineValues,
       weekBars,
@@ -105,17 +110,66 @@ export default function MonitorScreen() {
     <Screen>
       <BrandHeader />
 
-      <PageTitle
-        title="Monitor"
-        right={
-          <View style={[styles.periodTag, { backgroundColor: t.surface2 }]}>
-            <AppText variant="micro" color={t.ink2} uppercase>
-              30 days
-            </AppText>
+      <View style={styles.masthead}>
+        <View style={styles.metaRow}>
+          <AppText variant="micro" color={t.ink2}>
+            Monitor / 30 days
+          </AppText>
+          <AppText variant="micro" color={t.ink2}>
+            {stats.week.done}/{stats.week.total} this week
+          </AppText>
+        </View>
+
+        <AppText variant="label" color={t.ink2} style={styles.eyebrow}>
+          Completion rate
+        </AppText>
+        <DisplayNumber
+          value={`${stats.rate30 ?? 0}.`}
+          tail="0"
+          size={78}
+          style={styles.bigNumber}
+        />
+
+        <Rule style={{ marginTop: 8 }} />
+
+        <View style={styles.statRow}>
+          <View style={styles.statCol}>
+            <View style={styles.statLine}>
+              <AppText variant="label" color={t.ink2}>
+                Streak
+              </AppText>
+              <View style={styles.spacer} />
+              <DisplayNumber value={`${stats.streak}.`} tail="0" size={21} />
+            </View>
+            <Rule style={styles.statRule} />
+            <View style={styles.statLine}>
+              <AppText variant="label" color={t.ink2}>
+                Best
+              </AppText>
+              <View style={styles.spacer} />
+              <DisplayNumber value={`${stats.best}.`} tail="0" size={21} />
+            </View>
           </View>
+          <Hatch height={84} lines={19} style={styles.statHatch} />
+        </View>
+      </View>
+
+      <AlertPanel
+        label={stats.missed30 > 0 ? 'Missed / 30 days' : 'Perfect / 30 days'}
+        value={`${stats.missed30 > 0 ? stats.missed30 : stats.done30}.`}
+        tail="0"
+        caption={
+          stats.missed30 > 0 ? 'tasks not completed · open tasks' : 'tasks completed · open tasks'
+        }
+        onPress={() => router.push('/')}
+        accessibilityLabel={
+          stats.missed30 > 0
+            ? `${stats.missed30} tasks missed in the last 30 days. Open tasks.`
+            : `No missed tasks in the last 30 days. Open tasks.`
         }
       />
 
+      <SectionLabel>01 / Figures</SectionLabel>
       <View style={[styles.figures, { backgroundColor: t.panel }]}>
         <Figure
           index={0}
@@ -133,35 +187,35 @@ export default function MonitorScreen() {
         <Figure index={3} value={String(stats.totalDone)} label="Total done" />
       </View>
 
-      <SectionLabel>Last 7 days</SectionLabel>
+      <SectionLabel>02 / Last 7 days</SectionLabel>
       <Panel>
         <View style={styles.chartHead}>
           <AppText variant="bodyStrong">Tasks completed</AppText>
-          <AppText variant="micro" color={t.ink2} uppercase>
+          <AppText variant="micro" color={t.ink2}>
             {stats.week.done}/{stats.week.total} this week
           </AppText>
         </View>
         <RailBarChart data={stats.weekBars} />
       </Panel>
 
-      <SectionLabel>30-day rate</SectionLabel>
+      <SectionLabel>03 / 30-day rate</SectionLabel>
       <Panel>
         <View style={styles.rateRow}>
           <RailDonut pct={stats.rate30} label="30-day rate" />
           <View style={styles.rateCopy}>
             <AppText variant="bodyStrong">Done vs scheduled</AppText>
             <View style={styles.legendRow}>
-              <View style={[styles.legendSquare, { backgroundColor: t.accent }]} />
-              <AppText variant="micro" color={t.ink2} uppercase>
+              <View style={[styles.legendSquare, { backgroundColor: t.ink }]} />
+              <AppText variant="micro" color={t.ink2}>
                 done
               </AppText>
               <View
                 style={[
                   styles.legendSquare,
-                  { backgroundColor: t.surface2, borderWidth: 1, borderColor: t.lineStrong },
+                  { borderWidth: 1, borderColor: t.lineStrong },
                 ]}
               />
-              <AppText variant="micro" color={t.ink2} uppercase>
+              <AppText variant="micro" color={t.ink2}>
                 remaining
               </AppText>
             </View>
@@ -170,30 +224,30 @@ export default function MonitorScreen() {
         <RailLineChart values={stats.lineValues} />
       </Panel>
 
-      <SectionLabel>18-week grid</SectionLabel>
+      <SectionLabel>04 / 18-week grid</SectionLabel>
       <Panel>
         <DotGrid tasks={tasks} weeks={18} onPick={pickDate} />
         <View style={styles.chips}>
-          <View style={[styles.statChip, { backgroundColor: t.surface2 }]}>
-            <AppText variant="small" color={t.ink2}>
-              <AppText variant="small" color={t.ink} style={{ fontFamily: FONTS.bold }}>
-                {stats.streak}
-              </AppText>
-              {' day streak'}
+          <View style={[styles.statChip, { borderColor: t.lineStrong }]}>
+            <AppText variant="monoSmall" color={t.ink}>
+              {String(stats.streak).padStart(2, '0')}
+            </AppText>
+            <AppText variant="micro" color={t.ink2}>
+              day streak
             </AppText>
           </View>
-          <View style={[styles.statChip, { backgroundColor: t.surface2 }]}>
-            <AppText variant="small" color={t.ink2}>
-              <AppText variant="small" color={t.ink} style={{ fontFamily: FONTS.bold }}>
-                {stats.week.done}
-              </AppText>
-              {` of ${stats.week.total} this week`}
+          <View style={[styles.statChip, { borderColor: t.lineStrong }]}>
+            <AppText variant="monoSmall" color={t.ink}>
+              {String(stats.week.done).padStart(2, '0')}
+            </AppText>
+            <AppText variant="micro" color={t.ink2}>
+              of {stats.week.total} this week
             </AppText>
           </View>
         </View>
       </Panel>
 
-      <SectionLabel>Calendar</SectionLabel>
+      <SectionLabel>05 / Calendar</SectionLabel>
       <Panel>
         <MonthCalendar
           tasks={tasks}
@@ -206,7 +260,7 @@ export default function MonitorScreen() {
 
       <SectionLabel>
         {fmtDate(selected)}
-        {selected === today ? ' · Today' : ''}
+        {selected === today ? ' / Today' : ''}
       </SectionLabel>
 
       {selectedInstances.length === 0 ? (
@@ -248,7 +302,7 @@ function Figure({
   index: number;
 }) {
   const t = useTheme();
-  const divider = 'rgba(244, 241, 230, 0.14)';
+  const divider = 'rgba(233, 231, 216, 0.16)';
   return (
     <View
       style={[
@@ -258,7 +312,7 @@ function Figure({
       ]}>
       <View style={styles.figureValueRow}>
         <AppText
-          color={accent ? t.accent : t.panelInk}
+          color={accent ? t.alert : t.panelInk}
           style={styles.figureValue}>
           {value}
         </AppText>
@@ -268,7 +322,7 @@ function Figure({
           </AppText>
         ) : null}
       </View>
-      <AppText variant="micro" color={t.panelMuted} uppercase>
+      <AppText variant="micro" color={t.panelMuted}>
         {label}
       </AppText>
     </View>
@@ -276,25 +330,44 @@ function Figure({
 }
 
 const styles = StyleSheet.create({
-  periodTag: {
-    paddingHorizontal: 12,
-    paddingVertical: 6,
-    borderRadius: RADIUS.pill,
-    marginBottom: 6,
+  masthead: { marginTop: 14 },
+  metaRow: {
+    flexDirection: 'row',
+    alignItems: 'center',
+    justifyContent: 'space-between',
+    gap: 10,
   },
+  eyebrow: { marginTop: 26 },
+  bigNumber: { marginTop: 2 },
+  statRow: {
+    flexDirection: 'row',
+    alignItems: 'flex-end',
+    gap: 14,
+    marginTop: 12,
+  },
+  statCol: { flex: 1, minWidth: 0 },
+  statLine: {
+    flexDirection: 'row',
+    alignItems: 'center',
+    gap: 8,
+    minHeight: 28,
+  },
+  spacer: { flex: 1 },
+  statRule: { marginVertical: 7 },
+  statHatch: { marginBottom: 2 },
   figures: {
     flexDirection: 'row',
     flexWrap: 'wrap',
-    borderRadius: RADIUS.xl,
     overflow: 'hidden',
   },
-  figure: { width: '50%', paddingHorizontal: 18, paddingVertical: 18 },
+  figure: { width: '50%', paddingHorizontal: 16, paddingVertical: 16 },
   figureValueRow: { flexDirection: 'row', alignItems: 'baseline', gap: 2 },
   figureValue: {
-    fontFamily: FONTS.extra,
-    fontSize: 36,
-    lineHeight: 42,
-    letterSpacing: -1.2,
+    fontFamily: FONTS.monoBold,
+    fontWeight: '700',
+    fontSize: 32,
+    lineHeight: 38,
+    letterSpacing: -1.8,
     fontVariant: ['tabular-nums'],
   },
   chartHead: {
@@ -304,16 +377,17 @@ const styles = StyleSheet.create({
     gap: 8,
     marginBottom: 8,
   },
-  rateRow: { flexDirection: 'row', alignItems: 'center', gap: 16, marginBottom: 10 },
+  rateRow: { flexDirection: 'row', alignItems: 'center', gap: 16, marginBottom: 12 },
   rateCopy: { flex: 1 },
   legendRow: { flexDirection: 'row', alignItems: 'center', gap: 6, marginTop: 10 },
-  legendSquare: { width: 9, height: 9, borderRadius: 3, marginLeft: 4 },
+  legendSquare: { width: 9, height: 9, marginLeft: 4 },
   chips: { flexDirection: 'row', flexWrap: 'wrap', gap: 8, marginTop: 16 },
   statChip: {
     flexDirection: 'row',
     alignItems: 'center',
-    paddingHorizontal: 12,
-    paddingVertical: 7,
-    borderRadius: RADIUS.pill,
+    gap: 6,
+    borderWidth: 1,
+    paddingHorizontal: 10,
+    paddingVertical: 6,
   },
 });

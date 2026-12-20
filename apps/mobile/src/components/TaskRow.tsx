@@ -36,101 +36,72 @@ export function TaskRow({
   const showLate = past && !statusChip && !showDate;
   const prio = PRIORITIES[task.priority] || PRIORITIES.medium;
   const cardColor = colorHex(task.color || autoColor(task.id));
+  const [clock, meridiem] = fmtTime12(task.time).split(' ');
 
   return (
     <View
       style={[
-        styles.card,
+        styles.row,
         {
-          backgroundColor: highlighted ? t.surface2 : t.surface,
-          borderColor: highlighted ? t.accent : t.line,
-          opacity: done ? 0.62 : 1,
+          borderTopColor: highlighted ? t.ink : t.line,
+          backgroundColor: highlighted ? t.surface2 : 'transparent',
+          opacity: done ? 0.55 : 1,
         },
       ]}>
       <View style={styles.body}>
-        <Pressable
-          accessibilityRole="checkbox"
-          accessibilityState={{ checked: done }}
-          accessibilityLabel={done ? 'Mark as not done' : 'Mark as done'}
-          hitSlop={8}
-          onPress={() => {
-            tapHaptic(vibration);
-            onToggle(task, date);
-          }}
-          style={[
-            styles.check,
-            {
-              borderColor: done ? t.accent : t.lineStrong,
-              backgroundColor: done ? t.accent : 'transparent',
-            },
-          ]}>
-          {done ? <Icon name="check" size={15} color={t.onAccent} /> : null}
-        </Pressable>
+        <View style={styles.timeCol}>
+          <AppText
+            style={[
+              styles.clock,
+              { color: showLate ? t.danger : t.ink },
+            ]}>
+            {clock}
+          </AppText>
+          <AppText variant="micro" color={t.ink3}>
+            {meridiem}
+          </AppText>
+          <View style={[styles.colorTick, { backgroundColor: cardColor }]} />
+        </View>
 
         <View style={styles.main}>
-          <View style={styles.topRow}>
-            <View style={styles.tags}>
-              <View style={[styles.colorDot, { backgroundColor: cardColor }]} />
-              <AppText variant="time" color={t.ink} style={styles.time}>
-                {fmtTime12(task.time)}
+          <View style={styles.tags}>
+            {showDate ? (
+              <AppText variant="micro" color={t.ink2}>
+                {relativeDay(date)}
               </AppText>
-              {showDate ? (
-                <AppText variant="tiny" color={t.ink2}>
-                  {relativeDay(date)}
-                </AppText>
-              ) : null}
-              <View style={styles.prio}>
-                <View style={[styles.prioDot, { backgroundColor: prio.color }]} />
-                <AppText variant="tiny" color={t.ink2}>
-                  {prio.label}
+            ) : null}
+            <View style={styles.tag}>
+              <View style={[styles.tagDot, { backgroundColor: prio.color }]} />
+              <AppText variant="micro" color={t.ink2}>
+                {prio.label}
+              </AppText>
+            </View>
+            {task.repeat === 'daily' ? (
+              <View style={styles.tag}>
+                <Icon name="repeat" size={10} color={t.ink2} />
+                <AppText variant="micro" color={t.ink2}>
+                  daily
                 </AppText>
               </View>
-              {task.repeat === 'daily' ? (
-                <View style={styles.prio}>
-                  <Icon name="repeat" size={10} color={t.ink2} />
-                  <AppText variant="tiny" color={t.ink2}>
-                    daily
-                  </AppText>
-                </View>
-              ) : null}
-              {showLate ? (
-                <AppText
-                  variant="micro"
-                  color={t.danger}
-                  uppercase
-                  style={{ fontFamily: FONTS.semi }}>
-                  late
+            ) : null}
+            {showLate ? (
+              <AppText variant="micro" color={t.danger} style={{ fontFamily: FONTS.semi }}>
+                late
+              </AppText>
+            ) : null}
+            {statusChip ? (
+              <AppText variant="micro" color={t.ink2}>
+                {statusChip}
+              </AppText>
+            ) : null}
+            {highlighted ? (
+              <View style={styles.nowTag}>
+                <View style={[styles.nowDot, { backgroundColor: t.alert }]} />
+                <AppText variant="micro" color={t.ink}>
+                  now
                 </AppText>
-              ) : null}
-              {statusChip ? (
-                <AppText variant="micro" color={t.ink2} uppercase>
-                  {statusChip}
-                </AppText>
-              ) : null}
-              {highlighted ? (
-                <View style={styles.reminder}>
-                  <Icon name="bell" size={10} color={t.ink} />
-                  <AppText variant="micro" color={t.ink} uppercase>
-                    now
-                  </AppText>
-                </View>
-              ) : null}
-            </View>
-
-            <Pressable
-              accessibilityRole="button"
-              accessibilityLabel={`Edit ${task.title}`}
-              hitSlop={8}
-              onPress={() => {
-                tapHaptic(vibration);
-                onEdit(task);
-              }}
-              style={({ pressed }) => [
-                styles.edit,
-                { backgroundColor: pressed ? t.surface2 : t.bgSoft },
-              ]}>
-              <Icon name="edit-2" size={13} color={t.ink2} />
-            </Pressable>
+              </View>
+            ) : null}
           </View>
 
           <AppText
@@ -144,10 +115,45 @@ export function TaskRow({
             {task.title}
           </AppText>
           {task.desc ? (
-            <AppText variant="small" color={t.ink2} numberOfLines={1}>
+            <AppText variant="small" color={t.ink2} numberOfLines={1} style={styles.desc}>
               {task.desc}
             </AppText>
           ) : null}
+        </View>
+
+        <View style={styles.side}>
+          <Pressable
+            accessibilityRole="checkbox"
+            accessibilityState={{ checked: done }}
+            accessibilityLabel={done ? 'Mark as not done' : 'Mark as done'}
+            hitSlop={8}
+            onPress={() => {
+              tapHaptic(vibration);
+              onToggle(task, date);
+            }}
+            style={[
+              styles.check,
+              {
+                borderColor: done ? t.ink : t.lineStrong,
+                backgroundColor: done ? t.ink : 'transparent',
+              },
+            ]}>
+            {done ? <Icon name="check" size={14} color={t.bg} /> : null}
+          </Pressable>
+          <Pressable
+            accessibilityRole="button"
+            accessibilityLabel={`Edit ${task.title}`}
+            hitSlop={8}
+            onPress={() => {
+              tapHaptic(vibration);
+              onEdit(task);
+            }}
+            style={({ pressed }) => [
+              styles.edit,
+              { opacity: pressed ? 0.5 : 1 },
+            ]}>
+            <Icon name="edit-2" size={13} color={t.ink2} />
+          </Pressable>
         </View>
       </View>
     </View>
@@ -159,59 +165,67 @@ export function instanceKey(instance: DayInstance): string {
 }
 
 const styles = StyleSheet.create({
-  card: {
-    borderWidth: 1,
-    borderRadius: 20,
-    marginBottom: 10,
+  row: {
+    borderTopWidth: 1,
   },
   body: {
     flex: 1,
     flexDirection: 'row',
     gap: 12,
-    padding: 14,
+    paddingVertical: 14,
     alignItems: 'flex-start',
   },
-  check: {
-    width: 28,
-    height: 28,
-    borderRadius: RADIUS.pill,
-    borderWidth: 1.5,
-    alignItems: 'center',
-    justifyContent: 'center',
-    marginTop: 1,
+  timeCol: {
+    width: 62,
+    alignItems: 'flex-start',
+    paddingTop: 1,
+  },
+  clock: {
+    fontFamily: FONTS.monoBold,
+    fontWeight: '700',
+    fontSize: 20,
+    lineHeight: 23,
+    letterSpacing: -1,
+    fontVariant: ['tabular-nums'],
+  },
+  colorTick: {
+    width: 18,
+    height: 2,
+    marginTop: 8,
   },
   main: { flex: 1, minWidth: 0 },
-  topRow: {
-    flexDirection: 'row',
-    alignItems: 'flex-start',
-    gap: 8,
-  },
   tags: {
-    flex: 1,
     flexDirection: 'row',
     alignItems: 'center',
     gap: 8,
     flexWrap: 'wrap',
+    minHeight: 14,
   },
-  colorDot: { width: 7, height: 7, borderRadius: RADIUS.pill },
-  time: { fontFamily: FONTS.semi, fontSize: 12.5, lineHeight: 16, letterSpacing: 0 },
-  prio: { flexDirection: 'row', alignItems: 'center', gap: 4 },
-  prioDot: { width: 6, height: 6, borderRadius: RADIUS.pill },
-  reminder: { flexDirection: 'row', alignItems: 'center', gap: 4 },
-  edit: {
-    width: 30,
-    height: 30,
-    borderRadius: RADIUS.pill,
-    alignItems: 'center',
-    justifyContent: 'center',
-    marginTop: -6,
-    marginRight: -6,
-  },
+  tag: { flexDirection: 'row', alignItems: 'center', gap: 4 },
+  tagDot: { width: 5, height: 5, borderRadius: RADIUS.pill },
+  nowTag: { flexDirection: 'row', alignItems: 'center', gap: 4 },
+  nowDot: { width: 5, height: 5, borderRadius: RADIUS.pill },
   title: {
     marginTop: 5,
     letterSpacing: -0.2,
     fontFamily: FONTS.semi,
-    fontSize: 16,
-    lineHeight: 21,
+    fontSize: 16.5,
+    lineHeight: 22,
+  },
+  desc: { marginTop: 3 },
+  side: { alignItems: 'center', gap: 10, paddingTop: 1 },
+  check: {
+    width: 27,
+    height: 27,
+    borderRadius: 1,
+    borderWidth: 1.5,
+    alignItems: 'center',
+    justifyContent: 'center',
+  },
+  edit: {
+    width: 27,
+    height: 27,
+    alignItems: 'center',
+    justifyContent: 'center',
   },
 });

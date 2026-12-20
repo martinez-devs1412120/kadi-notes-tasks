@@ -7,9 +7,10 @@ import { useCallback, useState } from 'react';
 import { Alert, Linking, Platform, StyleSheet, View } from 'react-native';
 
 import { Button } from '@/components/ui/Button';
+import { DisplayNumber, Hatch, Rule } from '@/components/ui/Editorial';
 import { Icon } from '@/components/ui/Icon';
 import { Panel, SectionLabel } from '@/components/ui/Panel';
-import { BrandHeader, PageTitle, Screen } from '@/components/ui/Screen';
+import { BrandHeader, Screen } from '@/components/ui/Screen';
 import { Segmented } from '@/components/ui/Segmented';
 import { SwitchRow } from '@/components/ui/SwitchRow';
 import { AppText } from '@/components/ui/Text';
@@ -37,7 +38,6 @@ import {
   scheduleTestNotification,
   type PermissionState,
 } from '@/lib/notifications';
-import { RADIUS } from '@/lib/theme';
 import type { ThemeMode } from '@/lib/types';
 import { useAlarm } from '@/store/useAlarm';
 import { useStore } from '@/store/useStore';
@@ -300,7 +300,9 @@ export default function SettingsScreen() {
 
   const liveTasks = tasks.filter((task) => !task.deletedAt).length;
   const liveNotes = notes.filter((note) => !note.deletedAt).length;
-  const version = Constants.expoConfig?.version || '1.5.1';
+  const version = Constants.expoConfig?.version || '1.6.0';
+  const versionHead = version.slice(0, -1);
+  const versionTail = version.slice(-1);
 
   const remindersOn = !!permission?.granted && settings.notifications;
   const statusText = !permission
@@ -311,26 +313,81 @@ export default function SettingsScreen() {
         ? 'Off'
         : 'Blocked';
   const statusColors = remindersOn
-    ? { bg: t.accent, border: t.ink, fg: t.onAccent }
+    ? { bg: t.alert, border: t.alert, fg: t.alertInk }
     : permission && !permission.granted && !permission.canAskAgain
       ? { bg: t.dangerTint, border: t.danger, fg: t.danger }
-      : { bg: 'transparent', border: t.line, fg: t.ink2 };
+      : { bg: 'transparent', border: t.lineStrong, fg: t.ink2 };
 
   return (
     <Screen>
       <BrandHeader />
-      <PageTitle
-        title="Settings"
-        right={
-          <View style={[styles.versionTag, { borderColor: t.line }]}>
-            <AppText variant="micro" color={t.ink2} uppercase>
-              v{version}
+
+      <View style={styles.masthead}>
+        <View style={styles.metaRow}>
+          <AppText variant="micro" color={t.ink2}>
+            Settings / Kadi
+          </AppText>
+          <AppText variant="micro" color={t.ink2}>
+            Local only
+          </AppText>
+        </View>
+
+        <AppText variant="label" color={t.ink2} style={styles.eyebrow}>
+          Current version
+        </AppText>
+        <DisplayNumber
+          value={versionHead}
+          tail={versionTail}
+          size={66}
+          style={styles.bigNumber}
+        />
+
+        <Rule style={{ marginTop: 8 }} />
+
+        <View style={styles.statRow}>
+          <View style={styles.statCol}>
+            <View style={styles.statLine}>
+              <AppText variant="label" color={t.ink2}>
+                Tasks
+              </AppText>
+              <View style={styles.spacer} />
+              <DisplayNumber value={`${liveTasks}.`} tail="0" size={21} />
+            </View>
+            <Rule style={styles.statRule} />
+            <View style={styles.statLine}>
+              <AppText variant="label" color={t.ink2}>
+                Notes
+              </AppText>
+              <View style={styles.spacer} />
+              <DisplayNumber value={`${liveNotes}.`} tail="0" size={21} />
+            </View>
+          </View>
+          <Hatch height={84} lines={19} style={styles.statHatch} />
+        </View>
+      </View>
+
+      <View style={[styles.localBlock, { backgroundColor: t.panel }]}>
+        <View style={styles.localTop}>
+          <View style={styles.localLabelRow}>
+            <View style={[styles.localMark, { borderColor: t.panelInk }]}>
+              <View style={[styles.localMarkInner, { backgroundColor: t.alert }]} />
+            </View>
+            <AppText variant="label" color={t.panelMuted}>
+              Local only
             </AppText>
           </View>
-        }
-      />
+          <Icon name="smartphone" size={17} color={t.panelInk} />
+        </View>
+        <AppText variant="subtitle" color={t.panelInk} style={{ marginTop: 14 }}>
+          No account. No cloud.
+        </AppText>
+        <AppText variant="tiny" color={t.panelMuted} style={{ marginTop: 4 }}>
+          Tasks, notes and settings stay on this device.
+        </AppText>
+        <Hatch height={34} lines={24} color={t.panelMuted} style={{ marginTop: 16 }} />
+      </View>
 
-      <SectionLabel>Appearance</SectionLabel>
+      <SectionLabel>01 / Appearance</SectionLabel>
       <Panel>
         <AppText variant="bodyStrong">Theme</AppText>
         <View style={styles.segment}>
@@ -342,21 +399,21 @@ export default function SettingsScreen() {
         </View>
       </Panel>
 
-      <SectionLabel>Alerts</SectionLabel>
+      <SectionLabel>02 / Alerts</SectionLabel>
       <Panel>
         <View style={styles.row}>
           <View
             style={[
               styles.iconTile,
               {
-                backgroundColor: remindersOn ? t.accent : t.surface2,
-                borderColor: remindersOn ? t.ink : t.line,
+                backgroundColor: remindersOn ? t.alert : 'transparent',
+                borderColor: remindersOn ? t.alert : t.lineStrong,
               },
             ]}>
             <Icon
               name={remindersOn ? 'bell' : 'bell-off'}
               size={18}
-              color={remindersOn ? t.onAccent : t.ink2}
+              color={remindersOn ? t.alertInk : t.ink2}
             />
           </View>
           <View style={styles.rowText}>
@@ -367,7 +424,7 @@ export default function SettingsScreen() {
               styles.statusTag,
               { backgroundColor: statusColors.bg, borderColor: statusColors.border },
             ]}>
-            <AppText variant="micro" color={statusColors.fg} uppercase>
+            <AppText variant="micro" color={statusColors.fg}>
               {statusText}
             </AppText>
           </View>
@@ -458,7 +515,7 @@ export default function SettingsScreen() {
         />
       </Panel>
 
-      <SectionLabel>Sound & vibration</SectionLabel>
+      <SectionLabel>03 / Sound &amp; vibration</SectionLabel>
       <Panel>
         <AppText variant="bodyStrong">Vibration</AppText>
         <View style={styles.segment}>
@@ -502,17 +559,17 @@ export default function SettingsScreen() {
           ) : null}
         </View>
         {settings.customAlarmUri ? (
-          <AppText variant="micro" color={t.ink2} uppercase style={styles.soundNote}>
+          <AppText variant="micro" color={t.ink2} style={styles.soundNote}>
             Full-screen and Android lock-screen alarms
           </AppText>
         ) : null}
       </Panel>
 
-      <SectionLabel>Data</SectionLabel>
+      <SectionLabel>04 / Data</SectionLabel>
       <Panel>
         <View style={styles.row}>
-          <View style={[styles.iconTile, { backgroundColor: t.accent, borderColor: t.ink }]}>
-            <Icon name="smartphone" size={18} color={t.onAccent} />
+          <View style={[styles.iconTile, { backgroundColor: t.panel, borderColor: t.panel }]}>
+            <Icon name="hard-drive" size={18} color={t.panelInk} />
           </View>
           <View style={styles.rowText}>
             <AppText variant="bodyStrong">On this device</AppText>
@@ -539,7 +596,7 @@ export default function SettingsScreen() {
             onPress={() => void importBackup()}
           />
         </View>
-        <AppText variant="micro" color={t.ink2} uppercase style={styles.dataNote}>
+        <AppText variant="micro" color={t.ink2} style={styles.dataNote}>
           JSON · works with the web app
         </AppText>
       </Panel>
@@ -548,32 +605,65 @@ export default function SettingsScreen() {
 }
 
 const styles = StyleSheet.create({
-  versionTag: {
-    borderWidth: 1,
-    borderRadius: RADIUS.pill,
-    paddingHorizontal: 11,
-    paddingVertical: 5,
-    marginBottom: 5,
+  masthead: { marginTop: 14 },
+  metaRow: {
+    flexDirection: 'row',
+    alignItems: 'center',
+    justifyContent: 'space-between',
+    gap: 10,
   },
+  eyebrow: { marginTop: 26 },
+  bigNumber: { marginTop: 2 },
+  statRow: {
+    flexDirection: 'row',
+    alignItems: 'flex-end',
+    gap: 14,
+    marginTop: 12,
+  },
+  statCol: { flex: 1, minWidth: 0 },
+  statLine: {
+    flexDirection: 'row',
+    alignItems: 'center',
+    gap: 8,
+    minHeight: 28,
+  },
+  spacer: { flex: 1 },
+  statRule: { marginVertical: 7 },
+  statHatch: { marginBottom: 2 },
+  localBlock: { marginTop: 18, padding: 18 },
+  localTop: {
+    flexDirection: 'row',
+    alignItems: 'center',
+    justifyContent: 'space-between',
+  },
+  localLabelRow: { flexDirection: 'row', alignItems: 'center', gap: 9 },
+  localMark: {
+    width: 15,
+    height: 15,
+    borderWidth: 1,
+    alignItems: 'center',
+    justifyContent: 'center',
+  },
+  localMarkInner: { width: 5, height: 5 },
   row: { flexDirection: 'row', alignItems: 'center', gap: 12 },
   rowText: { flex: 1 },
   iconTile: {
-    width: 42,
-    height: 42,
-    borderRadius: 14,
+    width: 40,
+    height: 40,
+    borderWidth: 1,
     alignItems: 'center',
     justifyContent: 'center',
   },
   statusTag: {
-    borderRadius: RADIUS.pill,
+    borderWidth: 1,
     paddingHorizontal: 10,
     paddingVertical: 5,
-    minWidth: 46,
+    minWidth: 48,
     alignItems: 'center',
   },
   buttonRow: { flexDirection: 'row', flexWrap: 'wrap', gap: 8, marginTop: 14 },
   divider: { height: 1, marginVertical: 14 },
-  warnBox: { borderRadius: 16, borderWidth: 1, padding: 12, gap: 9, marginTop: 14 },
+  warnBox: { borderWidth: 1, padding: 12, gap: 9, marginTop: 14 },
   segment: { marginTop: 10 },
   soundName: { marginTop: 3 },
   soundNote: { marginTop: 12 },

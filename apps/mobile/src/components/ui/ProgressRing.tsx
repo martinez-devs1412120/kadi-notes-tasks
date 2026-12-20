@@ -4,9 +4,9 @@ import { FONTS } from '@/lib/theme';
 
 export function ProgressRing({
   pct,
-  accent = '#CBD79E',
-  ink = '#F4F1E6',
-  track = 'rgba(244, 241, 230, 0.18)',
+  accent = '#1F221A',
+  ink = '#E9E7D8',
+  track = 'rgba(233, 231, 216, 0.18)',
   size = 62,
 }: {
   pct: number;

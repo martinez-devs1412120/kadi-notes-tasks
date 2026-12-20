@@ -4,15 +4,13 @@ import { Pressable, StyleSheet, View } from 'react-native';
 import { useTheme } from '@/hooks/useTheme';
 import { dayInfo } from '@/lib/tasks';
 import { pad, todayStr } from '@/lib/datetime';
-import { FONTS, RADIUS } from '@/lib/theme';
+import { FONTS } from '@/lib/theme';
 import type { Task } from '@/lib/types';
 
 import { IconButton } from './ui/IconButton';
 import { AppText } from './ui/Text';
 
 const WD = ['Mon', 'Tue', 'Wed', 'Thu', 'Fri', 'Sat', 'Sun'];
-/** The butter "partial" cell keeps dark ink in both themes. */
-const POP_INK = '#24261B';
 const MONTHS = [
   'January', 'February', 'March', 'April', 'May', 'June',
   'July', 'August', 'September', 'October', 'November', 'December',
@@ -53,13 +51,13 @@ export function MonthCalendar({
           <IconButton
             name="chevron-left"
             label="Previous month"
-            size={16}
+            size={15}
             onPress={() => onShift(-1)}
           />
           <IconButton
             name="chevron-right"
             label="Next month"
-            size={16}
+            size={15}
             onPress={() => onShift(1)}
           />
         </View>
@@ -68,7 +66,7 @@ export function MonthCalendar({
       <View style={styles.weekdays}>
         {WD.map((day) => (
           <View key={day} style={styles.wdCell}>
-            <AppText variant="micro" color={t.ink2} uppercase>
+            <AppText variant="micro" color={t.ink2}>
               {day.slice(0, 1)}
             </AppText>
           </View>
@@ -90,14 +88,14 @@ export function MonthCalendar({
           if (total > 0) {
             fg = t.ink;
             if (complete) {
-              bg = t.accent;
-              fg = t.onAccent;
+              bg = t.ink;
+              fg = t.bg;
             } else if (partial) {
               bg = t.pop;
-              fg = POP_INK;
+              fg = '#1F221A';
             } else if (missed) {
-              bg = t.dangerTint;
-              fg = t.danger;
+              bg = t.alert;
+              fg = t.alertInk;
             } else {
               bg = t.surface2;
             }
@@ -117,22 +115,27 @@ export function MonthCalendar({
                   styles.cell,
                   {
                     backgroundColor: bg,
-                    borderColor:
-                      isSelected || isToday ? t.ink : total > 0 ? t.line : 'transparent',
-                    opacity: pressed ? 0.7 : 1,
+                    borderColor: isToday ? t.alert : total > 0 || isSelected ? t.line : 'transparent',
+                    opacity: pressed ? 0.65 : 1,
                   },
                 ]}>
                 <AppText
-                  variant="time"
+                  variant="monoSmall"
                   color={fg}
-                  style={{ fontFamily: isToday || isSelected ? FONTS.bold : FONTS.medium }}>
+                  style={{
+                    fontFamily: isToday || isSelected ? FONTS.monoBold : FONTS.mono,
+                    fontWeight: isToday || isSelected ? '700' : '400',
+                  }}>
                   {Number(date.slice(8))}
                 </AppText>
                 {total > 0 ? (
                   <View
                     style={[
                       styles.dot,
-                      { backgroundColor: isSelected ? t.bg : complete ? t.onAccent : fg },
+                      {
+                        backgroundColor:
+                          isSelected ? t.bg : complete ? t.bg : missed ? t.alertInk : fg,
+                      },
                     ]}
                   />
                 ) : null}
@@ -143,9 +146,9 @@ export function MonthCalendar({
       </View>
 
       <View style={styles.legend}>
-        <Legend color={t.accent} label="all done" />
+        <Legend color={t.ink} label="all done" />
         <Legend color={t.pop} label="partial" />
-        <Legend color={t.dangerTint} label="missed" />
+        <Legend color={t.alert} label="missed" />
       </View>
     </View>
   );
@@ -156,7 +159,7 @@ function Legend({ color, label }: { color: string; label: string }) {
   return (
     <View style={styles.legendItem}>
       <View style={[styles.legendDot, { backgroundColor: color }]} />
-      <AppText variant="tiny" color={t.ink2}>
+      <AppText variant="micro" color={t.ink2}>
         {label}
       </AppText>
     </View>
@@ -168,23 +171,23 @@ const styles = StyleSheet.create({
     flexDirection: 'row',
     alignItems: 'center',
     justifyContent: 'space-between',
-    marginBottom: 12,
+    marginBottom: 14,
   },
   nav: { flexDirection: 'row', gap: 6 },
   weekdays: { flexDirection: 'row' },
   wdCell: { width: '14.2857%', alignItems: 'center', paddingBottom: 6 },
   grid: { flexDirection: 'row', flexWrap: 'wrap' },
-  cellWrap: { width: '14.2857%', padding: 2.5 },
+  cellWrap: { width: '14.2857%', padding: 1.5 },
   cell: {
     aspectRatio: 1,
-    borderRadius: 12,
+    borderRadius: 0,
     borderWidth: 1,
     alignItems: 'center',
     justifyContent: 'center',
     gap: 3,
   },
-  dot: { width: 4, height: 4, borderRadius: RADIUS.pill, opacity: 0.85 },
+  dot: { width: 3, height: 3 },
   legend: { flexDirection: 'row', gap: 14, flexWrap: 'wrap', marginTop: 14 },
   legendItem: { flexDirection: 'row', alignItems: 'center', gap: 6 },
-  legendDot: { width: 9, height: 9, borderRadius: RADIUS.pill },
+  legendDot: { width: 8, height: 8 },
 });

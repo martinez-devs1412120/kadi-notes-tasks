@@ -12,8 +12,8 @@ import { addDays, todayStr } from '@/lib/datetime';
 import { dayInfo } from '@/lib/tasks';
 import type { Task } from '@/lib/types';
 
-const CELL = 13;
-const GAP = 4;
+const CELL = 12;
+const GAP = 3;
 
 export function DotGrid({
   tasks,
@@ -61,11 +61,11 @@ export function DotGrid({
               total === 0
                 ? t.surface2
                 : done === total
-                  ? t.accent
+                  ? t.ink
                   : done > 0
                     ? t.pop
                     : ds < today
-                      ? t.dangerTint
+                      ? t.alert
                       : t.surface2;
             return (
               <Pressable
@@ -77,10 +77,10 @@ export function DotGrid({
                   styles.cell,
                   { backgroundColor: bg },
                   isToday && {
-                    borderWidth: 2,
+                    borderWidth: 1.5,
                     borderColor: t.ink,
                   },
-                  pressed && { transform: [{ scale: 1.18 }] },
+                  pressed && { transform: [{ scale: 1.16 }] },
                 ]}
               />
             );
@@ -94,6 +94,6 @@ export function DotGrid({
 const styles = StyleSheet.create({
   row: { gap: GAP, paddingVertical: 2 },
   col: { gap: GAP },
-  cell: { width: CELL, height: CELL, borderRadius: 4 },
+  cell: { width: CELL, height: CELL, borderRadius: 0 },
   future: { opacity: 0 },
 });

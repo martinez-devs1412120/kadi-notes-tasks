@@ -18,10 +18,11 @@ separate and keeps deploying to GitHub Pages.
 - **Custom alarm sounds** picked from the phone and copied into app storage,
   with the bundled tones as a fallback.
 - JSON backup export/import, compatible with the web app's backup files.
-- The **Linen & Olive** design system with light and dark themes: linen paper,
-  sage and butter accents, charcoal panels, oversized numerals and rounded,
-  quiet cards. One-tap **New alarm** / **New note** actions and a centered Add
-  menu make capture fast.
+- An editorial sage design system with light and dark themes: muted sage canvas,
+  near-black olive ink, oversized monospaced numerals with a faded trailing
+  digit, hairline rules, vertical-line hatch blocks and an orange-red alert
+  panel. One-tap **New alarm** / **New note** actions and a centered Add menu
+  make capture fast.
 
 There is no cloud sync or remote push. The app has no network code and needs no
 environment variables or backend.
@@ -30,7 +31,7 @@ environment variables or backend.
 
 Download the latest APK from
 [GitHub Releases](https://github.com/martinez-devs1412120/kadi-notes-tasks/releases/latest)
-(`kadi-1.5.1-alarm.apk`). Install it over an older Kadi build to update in place
+(`kadi-1.6.0-alarm.apk`). Install it over an older Kadi build to update in place
 and keep local data - same package and signing certificate. The release notes
 include install steps, alarm behavior and a quick test checklist.
 
@@ -135,9 +136,18 @@ integration lives in `src/lib/notifications.ts` and the hooks.
 
 ## Design
 
-The native app uses the **Linen & Olive** system: warm linen paper, pale sage
-`#CBD79E` and butter `#EFDF9F` accents, charcoal panels and rounded cards.
-Labels stay sparse, dates and streak figures get oversized type, and a full-height
-note editor keeps long notes scrolling smoothly. Both themes follow the system by
-default and can be forced in Settings. Monitor keeps the HabitKit-style dot grid,
-hatched bars and donut/line metrics.
+The native app uses an editorial sage system built around a muted sage canvas
+(`#BEC1AF`), near-black olive ink (`#1F221A`), signal orange (`#DC5A3A`) and warm
+cream (`#F7E9DC`). Each tab opens with the avatar mark and 3×3 dot grid, a ruled
+masthead with an oversized monospaced numeral and faded trailing digit, a
+two-row stat block with a dense vertical-line hatch, and a full-width orange
+panel with a translucent circular arrow. The bottom bar is dark olive with a
+raised orange Add button and a dark Add sheet.
+
+Tasks, Notes, Monitor and Settings all use the same sharp-cornered primitives:
+hairline rules, underline fields, square checkboxes and toggles, and tracked
+uppercase labels. The full-height note editor keeps long notes scrolling above
+the keyboard. Both light and dark themes follow the system by default and can be
+forced in Settings; the dark palette keeps the orange alert panel and ink/cream
+contrast. Monitor keeps the dot grid, hatch-fill bars, donut and line metrics,
+and month calendar.

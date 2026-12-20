@@ -10,22 +10,21 @@ import {
 } from 'react-native';
 
 import { TaskRow } from '@/components/TaskRow';
+import { AlertPanel } from '@/components/ui/AlertPanel';
+import { DisplayNumber, Hatch, Rule } from '@/components/ui/Editorial';
 import { EmptyState } from '@/components/ui/EmptyState';
 import { Icon } from '@/components/ui/Icon';
 import { SectionLabel } from '@/components/ui/Panel';
-import { ProgressRing } from '@/components/ui/ProgressRing';
-import { BrandHeader, PageTitle, Screen } from '@/components/ui/Screen';
+import { BrandHeader, Screen } from '@/components/ui/Screen';
 import { SearchBar } from '@/components/ui/SearchBar';
 import { Segmented } from '@/components/ui/Segmented';
 import { AppText } from '@/components/ui/Text';
 import { useNow } from '@/hooks/useNow';
-import { useResponsive } from '@/hooks/useResponsive';
 import { useTheme } from '@/hooks/useTheme';
 import {
   addDays,
   dateToISO,
   fmtTime12,
-  greeting,
   monthLabel,
   timeUntil,
   todayStr,
@@ -37,7 +36,7 @@ import {
   type PermissionState,
 } from '@/lib/notifications';
 import { countOverdue, filterTasks, instancesOn, isInstanceDone } from '@/lib/tasks';
-import { FONTS, RADIUS } from '@/lib/theme';
+import { FONTS } from '@/lib/theme';
 import type { Task } from '@/lib/types';
 import { useStore } from '@/store/useStore';
 import { useUiStore } from '@/store/useUiStore';
@@ -58,7 +57,6 @@ const EMPTY: Record<Range, string> = {
 
 export default function TasksScreen() {
   const t = useTheme();
-  const { ringSize } = useResponsive();
   const tasks = useStore((s) => s.tasks);
   const toggleTask = useStore((s) => s.toggleTask);
   const notifications = useStore((s) => s.settings.notifications);
@@ -171,51 +169,67 @@ export default function TasksScreen() {
   return (
     <Screen scrollRef={scrollRef}>
       <BrandHeader />
-      <PageTitle title="Tasks" />
 
-      <View style={[styles.hero, { backgroundColor: t.panel }]}>
-        <View style={styles.heroTop}>
-          <AppText variant="tiny" color={t.panelMuted}>
-            {greeting(now)}
+      <View style={styles.masthead}>
+        <View style={styles.metaRow}>
+          <AppText variant="micro" color={t.ink2}>
+            {weekday} / {month} {now.getDate()}
           </AppText>
-          <AppText variant="micro" color={t.panelMuted} uppercase>
-            {weekday.slice(0, 3)} · {inst.length} scheduled
+          <AppText variant="micro" color={t.ink2}>
+            {now.getFullYear()} / {inst.length} scheduled
           </AppText>
         </View>
 
-        <View style={styles.heroMain}>
-          <View style={styles.heroLeft}>
-            <View style={styles.heroDate}>
-              <AppText
-                variant="number"
-                color={t.panelInk}
-                style={styles.heroNumber}>
-                {now.getDate()}
+        <AppText variant="label" color={t.ink2} style={styles.eyebrow}>
+          Today complete
+        </AppText>
+        <DisplayNumber
+          value={`${pct}.`}
+          tail="0"
+          size={78}
+          style={styles.bigNumber}
+        />
+
+        <Rule style={{ marginTop: 8 }} />
+
+        <View style={styles.statRow}>
+          <View style={styles.statCol}>
+            <View style={styles.statLine}>
+              <AppText variant="label" color={t.ink2}>
+                Tasks
               </AppText>
-              <View style={styles.heroMonthWrap}>
-                <AppText
-                  color={t.accent}
-                  style={styles.heroMonth}>
-                  {month}
-                </AppText>
-                <AppText variant="micro" color={t.panelMuted} style={{ marginTop: 1 }}>
-                  {now.getFullYear()}
-                </AppText>
-              </View>
+              <View style={styles.spacer} />
+              <DisplayNumber value={`${inst.length}.`} tail="0" size={21} />
             </View>
-            <AppText variant="tiny" color={t.panelMuted} style={{ marginTop: 2 }}>
-              {doneCount} done · {openCount} open
-              {overdueTotal > 0 ? ` · ${overdueTotal} overdue` : ''}
-            </AppText>
+            <Rule style={styles.statRule} />
+            <View style={styles.statLine}>
+              <AppText variant="label" color={t.ink2}>
+                Done
+              </AppText>
+              <View style={styles.spacer} />
+              <DisplayNumber value={`${doneCount}.`} tail="0" size={21} />
+            </View>
           </View>
-          <ProgressRing
-            pct={pct}
-            accent={t.accent}
-            ink={t.panelInk}
-            size={ringSize + 4}
-          />
+          <Hatch height={84} lines={19} style={styles.statHatch} />
         </View>
       </View>
+
+      <AlertPanel
+        label={overdueTotal > 0 ? 'Overdue' : 'On track'}
+        value={`${overdueTotal > 0 ? overdueTotal : doneCount}.`}
+        tail="0"
+        caption={
+          overdueTotal > 0
+            ? `${overdueTotal} task${overdueTotal > 1 ? 's' : ''} past due · review`
+            : `${openCount} open · ${doneCount} done today`
+        }
+        onPress={() => setRange('all')}
+        accessibilityLabel={
+          overdueTotal > 0
+            ? `${overdueTotal} overdue tasks. Show all tasks.`
+            : 'No overdue tasks. Show all tasks.'
+        }
+      />
 
       <View style={styles.quickRow}>
         <Pressable
@@ -229,22 +243,25 @@ export default function TasksScreen() {
           }
           style={({ pressed }) => [
             styles.quick,
-            { backgroundColor: t.accent, opacity: pressed ? 0.85 : 1 },
+            { backgroundColor: t.panel, opacity: pressed ? 0.86 : 1 },
           ]}>
           <View style={styles.quickTop}>
-            <View style={[styles.quickIcon, { backgroundColor: t.panel }]}>
-              <Icon name="bell" size={17} color={t.accent} />
+            <View style={[styles.quickIcon, { borderColor: t.panelMuted }]}>
+              <Icon name="bell" size={17} color={t.panelInk} />
             </View>
-            <Icon name="arrow-up-right" size={16} color={t.onAccent} />
+            <View style={[styles.quickArrow, { backgroundColor: t.alert }]}>
+              <Icon name="arrow-up-right" size={15} color={t.alertInk} />
+            </View>
           </View>
-          <View style={styles.quickCopy}>
-            <AppText variant="bodyStrong" color={t.onAccent} style={styles.quickTitle}>
+          <View>
+            <AppText variant="micro" color={t.panelMuted}>
+              Alarm
+            </AppText>
+            <AppText variant="subtitle" color={t.panelInk} style={styles.quickTitle}>
               New alarm
             </AppText>
-            <AppText variant="tiny" color={t.onAccent} style={{ opacity: 0.66 }}>
-              Task + reminder
-            </AppText>
           </View>
+          <Hatch height={22} lines={16} color={t.panelMuted} style={{ marginTop: 12 }} />
         </Pressable>
 
         <Pressable
@@ -253,22 +270,26 @@ export default function TasksScreen() {
           onPress={() => router.push('/note/new')}
           style={({ pressed }) => [
             styles.quick,
-            { backgroundColor: t.surface, borderColor: t.line, borderWidth: 1, opacity: pressed ? 0.85 : 1 },
+            styles.quickOutline,
+            { borderColor: t.lineStrong, opacity: pressed ? 0.78 : 1 },
           ]}>
           <View style={styles.quickTop}>
-            <View style={[styles.quickIcon, { backgroundColor: t.surface2 }]}>
+            <View style={[styles.quickIcon, { borderColor: t.lineStrong }]}>
               <Icon name="edit-3" size={17} color={t.ink} />
             </View>
-            <Icon name="arrow-up-right" size={16} color={t.ink3} />
+            <View style={[styles.quickArrow, { borderWidth: 1, borderColor: t.lineStrong }]}>
+              <Icon name="arrow-up-right" size={15} color={t.ink} />
+            </View>
           </View>
-          <View style={styles.quickCopy}>
-            <AppText variant="bodyStrong" style={styles.quickTitle}>
+          <View>
+            <AppText variant="micro" color={t.ink2}>
+              Note
+            </AppText>
+            <AppText variant="subtitle" style={styles.quickTitle}>
               New note
             </AppText>
-            <AppText variant="tiny" color={t.ink2}>
-              Quick capture
-            </AppText>
           </View>
+          <Hatch height={22} lines={16} style={{ marginTop: 12 }} />
         </Pressable>
       </View>
 
@@ -289,54 +310,39 @@ export default function TasksScreen() {
           style={({ pressed }) => [
             styles.reminderNotice,
             {
+              borderColor: t.warn,
               backgroundColor: t.warnTint,
               opacity: pressed ? 0.8 : 1,
             },
           ]}>
           <Icon name="bell-off" size={15} color={t.warn} />
           <View style={{ flex: 1 }}>
-            <AppText variant="bodyStrong" color={t.warn}>
+            <AppText variant="label" color={t.warn}>
               Turn on task reminders
             </AppText>
-            <AppText variant="tiny" color={t.warn} style={{ marginTop: 1 }}>
+            <AppText variant="tiny" color={t.warn} style={{ marginTop: 2 }}>
               Allow notifications so alarms can fire while the app is closed.
             </AppText>
           </View>
-          <Icon name="chevron-right" size={15} color={t.warn} />
-        </Pressable>
-      ) : null}
-
-      {overdueTotal > 0 && range !== 'all' ? (
-        <Pressable
-          accessibilityRole="button"
-          onPress={() => setRange('all')}
-          style={({ pressed }) => [
-            styles.notice,
-            {
-              backgroundColor: t.dangerTint,
-              opacity: pressed ? 0.8 : 1,
-            },
-          ]}>
-          <Icon name="alert-circle" size={15} color={t.danger} />
-          <AppText variant="bodyStrong" color={t.danger}>
-            {overdueTotal} overdue task{overdueTotal > 1 ? 's' : ''} — review
-          </AppText>
+          <Icon name="arrow-up-right" size={15} color={t.warn} />
         </Pressable>
       ) : null}
 
       {upcoming && range === 'today' && !query ? (
-        <View style={[styles.next, { backgroundColor: t.surface, borderColor: t.line }]}>
-          <View style={[styles.nextIcon, { backgroundColor: t.accent }]}>
-            <Icon name="bell" size={16} color={t.onAccent} />
+        <View style={[styles.next, { borderColor: t.line }]}>
+          <View style={styles.nextTime}>
+            <AppText variant="mono" style={{ fontFamily: FONTS.monoBold, fontWeight: '700' }}>
+              {fmtTime12(upcoming.task.time).split(' ')[0]}
+            </AppText>
+            <AppText variant="micro" color={t.ink3}>
+              NEXT UP
+            </AppText>
           </View>
           <View style={{ flex: 1 }}>
-            <AppText variant="micro" color={t.ink2} uppercase>
-              Next up
-            </AppText>
-            <AppText variant="bodyStrong" numberOfLines={1} style={{ marginTop: 2, fontSize: 16 }}>
+            <AppText variant="bodyStrong" numberOfLines={1} style={{ fontSize: 16 }}>
               {upcoming.task.title}
             </AppText>
-            <AppText variant="tiny" color={t.ink2} style={{ marginTop: 1 }}>
+            <AppText variant="tiny" color={t.ink2} style={{ marginTop: 2 }}>
               {timeUntil(dateToISO(upcoming.date, upcoming.task.time) || now, now)} ·{' '}
               {fmtTime12(upcoming.task.time)}
             </AppText>
@@ -348,16 +354,16 @@ export default function TasksScreen() {
             onPress={() => editTask(upcoming.task)}
             style={({ pressed }) => [
               styles.nextEdit,
-              { backgroundColor: pressed ? t.surface2 : t.bgSoft },
+              { borderColor: t.lineStrong, opacity: pressed ? 0.5 : 1 },
             ]}>
-            <Icon name="edit-2" size={14} color={t.ink2} />
+            <Icon name="edit-2" size={14} color={t.ink} />
           </Pressable>
         </View>
       ) : null}
 
       <SectionLabel
         right={
-          <AppText variant="micro" color={t.ink2} uppercase>
+          <AppText variant="micro" color={t.ink2}>
             {list.length} {list.length === 1 ? 'task' : 'tasks'}
           </AppText>
         }>
@@ -406,98 +412,84 @@ export default function TasksScreen() {
 }
 
 const styles = StyleSheet.create({
-  hero: {
-    borderRadius: RADIUS.xl,
-    padding: 20,
-    marginTop: 2,
-  },
-  heroTop: {
+  masthead: { marginTop: 14 },
+  metaRow: {
     flexDirection: 'row',
     alignItems: 'center',
     justifyContent: 'space-between',
-    gap: 8,
+    gap: 10,
   },
-  heroMain: {
+  eyebrow: { marginTop: 26 },
+  bigNumber: { marginTop: 2 },
+  statRow: {
     flexDirection: 'row',
-    alignItems: 'center',
-    justifyContent: 'space-between',
+    alignItems: 'flex-end',
     gap: 14,
-    marginTop: 10,
+    marginTop: 12,
   },
-  heroLeft: { flex: 1, minWidth: 0 },
-  heroDate: { flexDirection: 'row', alignItems: 'center', gap: 12 },
-  heroNumber: { fontSize: 82, lineHeight: 84, letterSpacing: -4 },
-  heroMonthWrap: { marginBottom: 8 },
-  heroMonth: {
-    fontFamily: FONTS.extra,
-    fontSize: 15,
-    letterSpacing: 2.2,
-    textTransform: 'uppercase',
+  statCol: { flex: 1, minWidth: 0 },
+  statLine: {
+    flexDirection: 'row',
+    alignItems: 'center',
+    gap: 8,
+    minHeight: 28,
   },
-  quickRow: { flexDirection: 'row', gap: 10, marginTop: 12 },
+  spacer: { flex: 1 },
+  statRule: { marginVertical: 7 },
+  statHatch: { marginBottom: 2 },
+  quickRow: { flexDirection: 'row', gap: 10, marginTop: 10 },
   quick: {
     flex: 1,
     minWidth: 0,
-    gap: 10,
-    borderRadius: 22,
-    paddingHorizontal: 14,
-    paddingVertical: 14,
-    minHeight: 112,
+    padding: 14,
+    minHeight: 132,
+    justifyContent: 'space-between',
   },
+  quickOutline: { borderWidth: 1 },
   quickTop: {
     flexDirection: 'row',
     alignItems: 'center',
     justifyContent: 'space-between',
   },
   quickIcon: {
-    width: 36,
-    height: 36,
-    borderRadius: RADIUS.pill,
+    width: 34,
+    height: 34,
+    borderWidth: 1,
     alignItems: 'center',
     justifyContent: 'center',
   },
-  quickCopy: { gap: 0 },
-  quickTitle: { fontSize: 15, letterSpacing: -0.2 },
-  rangeRow: { marginTop: 16 },
-  notice: {
-    flexDirection: 'row',
+  quickArrow: {
+    width: 32,
+    height: 32,
+    borderRadius: 999,
     alignItems: 'center',
-    gap: 8,
-    paddingVertical: 12,
-    paddingLeft: 12,
-    paddingRight: 14,
-    borderRadius: 16,
-    marginTop: 14,
+    justifyContent: 'center',
   },
+  quickTitle: { fontSize: 17, marginTop: 2 },
+  rangeRow: { marginTop: 20 },
   reminderNotice: {
     flexDirection: 'row',
     alignItems: 'center',
     gap: 10,
     paddingVertical: 12,
-    paddingHorizontal: 13,
-    borderRadius: 16,
-    marginTop: 14,
+    paddingHorizontal: 12,
+    borderWidth: 1,
+    marginTop: 16,
   },
   next: {
     flexDirection: 'row',
     alignItems: 'center',
     gap: 12,
-    marginTop: 14,
-    padding: 14,
-    borderRadius: 20,
-    borderWidth: 1,
+    marginTop: 16,
+    paddingVertical: 12,
+    borderTopWidth: 1,
+    borderBottomWidth: 1,
   },
-  nextIcon: {
-    width: 40,
-    height: 40,
-    borderRadius: RADIUS.pill,
-    alignItems: 'center',
-    justifyContent: 'center',
-  },
+  nextTime: { width: 62 },
   nextEdit: {
-    width: 32,
-    height: 32,
-    borderRadius: RADIUS.pill,
+    width: 34,
+    height: 34,
+    borderWidth: 1,
     alignItems: 'center',
     justifyContent: 'center',
   },

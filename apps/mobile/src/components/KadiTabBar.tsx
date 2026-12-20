@@ -8,10 +8,11 @@ import { useNow } from '@/hooks/useNow';
 import { useTheme } from '@/hooks/useTheme';
 import { tapHaptic } from '@/lib/haptics';
 import { countOverdue } from '@/lib/tasks';
-import { FONTS, RADIUS } from '@/lib/theme';
+import { FONTS } from '@/lib/theme';
 import { useStore } from '@/store/useStore';
 import { useUiStore } from '@/store/useUiStore';
 
+import { Hatch } from './ui/Editorial';
 import { Icon, type IconName } from './ui/Icon';
 import { AppText } from './ui/Text';
 
@@ -36,14 +37,6 @@ export function KadiTabBar({ state, navigateToTab }: BottomTabBarProps) {
   const [adding, setAdding] = useState(false);
 
   const closeAdd = () => setAdding(false);
-  // The dark theme flips the primary option to sage so it stays the loudest
-  // thing in the sheet; charcoal-on-charcoal would sink into the background.
-  const dark = t.mode === 'dark';
-  const alarmBg = dark ? t.accent : t.panel;
-  const alarmInk = dark ? t.onAccent : t.panelInk;
-  const alarmMuted = dark ? t.onAccent : t.panelMuted;
-  const alarmIconBg = dark ? t.panel : t.accent;
-  const alarmIconColor = dark ? t.accent : t.onAccent;
   const openAlarm = () => {
     closeAdd();
     router.push({
@@ -59,11 +52,7 @@ export function KadiTabBar({ state, navigateToTab }: BottomTabBarProps) {
   return (
     <>
       <View pointerEvents="box-none" style={[styles.wrap, { paddingBottom: Math.max(insets.bottom, 10) }]}>
-        <View
-          style={[
-            styles.bar,
-            { backgroundColor: t.surface, borderColor: t.line },
-          ]}>
+        <View style={[styles.bar, { backgroundColor: t.panel }]}>
           {SLOTS.map((slot) => {
             if (slot === 'add') {
               return (
@@ -76,8 +65,8 @@ export function KadiTabBar({ state, navigateToTab }: BottomTabBarProps) {
                     setAdding(true);
                   }}
                   style={({ pressed }) => [styles.addSlot, { opacity: pressed ? 0.82 : 1 }]}>
-                  <View style={[styles.addButton, { backgroundColor: t.btnBg }]}>
-                    <Icon name="plus" size={24} color={t.btnFg} />
+                  <View style={[styles.addButton, { backgroundColor: t.alert }]}>
+                    <Icon name="plus" size={24} color={t.alertInk} />
                   </View>
                 </Pressable>
               );
@@ -105,14 +94,13 @@ export function KadiTabBar({ state, navigateToTab }: BottomTabBarProps) {
                 }}
                 style={({ pressed }) => [
                   styles.item,
-                  focused && { backgroundColor: t.surface2 },
-                  pressed && !focused && { opacity: 0.6 },
+                  pressed && !focused && { opacity: 0.55 },
                 ]}>
                 <View>
-                  <Icon name={meta.icon} size={20} color={focused ? t.ink : t.ink3} />
+                  <Icon name={meta.icon} size={19} color={focused ? t.panelInk : t.panelMuted} />
                   {badge > 0 ? (
-                    <View style={[styles.badge, { backgroundColor: t.accent }]}>
-                      <AppText variant="micro" color={t.onAccent} style={styles.badgeText}>
+                    <View style={[styles.badge, { backgroundColor: t.alert }]}>
+                      <AppText variant="micro" color={t.alertInk} style={styles.badgeText}>
                         {badge > 9 ? '9+' : badge}
                       </AppText>
                     </View>
@@ -120,10 +108,16 @@ export function KadiTabBar({ state, navigateToTab }: BottomTabBarProps) {
                 </View>
                 <AppText
                   variant="micro"
-                  color={focused ? t.ink : t.ink3}
+                  color={focused ? t.panelInk : t.panelMuted}
                   style={[styles.label, focused && { fontFamily: FONTS.semi }]}>
                   {meta.label}
                 </AppText>
+                <View
+                  style={[
+                    styles.indicator,
+                    { backgroundColor: focused ? t.alert : 'transparent' },
+                  ]}
+                />
               </Pressable>
             );
           })}
@@ -148,23 +142,28 @@ export function KadiTabBar({ state, navigateToTab }: BottomTabBarProps) {
             style={[
               styles.sheet,
               {
-                backgroundColor: t.bg,
-                borderColor: t.line,
+                backgroundColor: t.panel,
                 paddingBottom: Math.max(insets.bottom, 18) + 8,
               },
             ]}>
-            <View style={[styles.grabber, { backgroundColor: t.lineStrong }]} />
+            <View style={[styles.grabber, { backgroundColor: t.panelMuted }]} />
             <View style={styles.sheetHead}>
-              <AppText variant="label" color={t.ink2} uppercase>
-                Add
-              </AppText>
+              <View style={styles.sheetTitleRow}>
+                <AppText variant="label" color={t.panelMuted}>
+                  Add
+                </AppText>
+                <View style={[styles.sheetRule, { backgroundColor: t.panelMuted }]} />
+                <AppText variant="micro" color={t.panelMuted}>
+                  01
+                </AppText>
+              </View>
               <Pressable
                 accessibilityRole="button"
                 accessibilityLabel="Close"
                 hitSlop={10}
                 onPress={closeAdd}
-                style={[styles.sheetClose, { backgroundColor: t.bgSoft }]}>
-                <Icon name="x" size={16} color={t.ink2} />
+                style={[styles.sheetClose, { borderColor: t.panelMuted }]}>
+                <Icon name="x" size={16} color={t.panelInk} />
               </Pressable>
             </View>
 
@@ -174,20 +173,27 @@ export function KadiTabBar({ state, navigateToTab }: BottomTabBarProps) {
               onPress={openAlarm}
               style={({ pressed }) => [
                 styles.option,
-                { backgroundColor: alarmBg, opacity: pressed ? 0.85 : 1 },
+                { backgroundColor: t.alert, opacity: pressed ? 0.88 : 1 },
               ]}>
-              <View style={[styles.optionIcon, { backgroundColor: alarmIconBg }]}>
-                <Icon name="bell" size={20} color={alarmIconColor} />
+              <View style={styles.optionTop}>
+                <View style={styles.alarmTitleRow}>
+                  <View style={[styles.optionIcon, { backgroundColor: t.panel }]}>
+                    <Icon name="bell" size={18} color={t.alertInk} />
+                  </View>
+                  <View style={styles.optionCopy}>
+                    <AppText variant="bodyStrong" color={t.alertInk} style={styles.optionTitle}>
+                      New alarm
+                    </AppText>
+                    <AppText variant="micro" color={t.alertMuted} style={{ marginTop: 2 }}>
+                      Task · reminder · full-screen alarm
+                    </AppText>
+                  </View>
+                </View>
+                <View style={[styles.optionArrow, { backgroundColor: t.alertSoft }]}>
+                  <Icon name="arrow-up-right" size={17} color={t.alertInk} />
+                </View>
               </View>
-              <View style={styles.optionCopy}>
-                <AppText variant="bodyStrong" color={alarmInk} style={styles.optionTitle}>
-                  New alarm
-                </AppText>
-                <AppText variant="tiny" color={alarmMuted} style={dark ? { opacity: 0.66 } : undefined}>
-                  Task, reminder and full-screen alarm
-                </AppText>
-              </View>
-              <Icon name="arrow-up-right" size={18} color={alarmMuted} />
+              <Hatch height={34} lines={22} color={t.alertMuted} style={styles.optionHatch} />
             </Pressable>
 
             <Pressable
@@ -196,25 +202,27 @@ export function KadiTabBar({ state, navigateToTab }: BottomTabBarProps) {
               onPress={openNote}
               style={({ pressed }) => [
                 styles.option,
-                {
-                  backgroundColor: t.surface,
-                  borderColor: t.line,
-                  borderWidth: 1,
-                  opacity: pressed ? 0.85 : 1,
-                },
+                styles.noteOption,
+                { borderColor: t.panelMuted, opacity: pressed ? 0.75 : 1 },
               ]}>
-              <View style={[styles.optionIcon, { backgroundColor: t.surface2 }]}>
-                <Icon name="edit-3" size={20} color={t.ink} />
+              <View style={styles.optionTop}>
+                <View style={styles.alarmTitleRow}>
+                  <View style={[styles.optionIcon, { borderColor: t.panelMuted, borderWidth: 1 }]}>
+                    <Icon name="edit-3" size={18} color={t.panelInk} />
+                  </View>
+                  <View style={styles.optionCopy}>
+                    <AppText variant="bodyStrong" color={t.panelInk} style={styles.optionTitle}>
+                      New note
+                    </AppText>
+                    <AppText variant="micro" color={t.panelMuted} style={{ marginTop: 2 }}>
+                      Capture a thought instantly
+                    </AppText>
+                  </View>
+                </View>
+                <View style={[styles.optionArrow, { borderColor: t.panelMuted, borderWidth: 1 }]}>
+                  <Icon name="arrow-up-right" size={17} color={t.panelInk} />
+                </View>
               </View>
-              <View style={styles.optionCopy}>
-                <AppText variant="bodyStrong" style={styles.optionTitle}>
-                  New note
-                </AppText>
-                <AppText variant="tiny" color={t.ink2}>
-                  Capture a thought instantly
-                </AppText>
-              </View>
-              <Icon name="arrow-up-right" size={18} color={t.ink3} />
             </Pressable>
           </View>
         </View>
@@ -233,21 +241,19 @@ const styles = StyleSheet.create({
   bar: {
     flexDirection: 'row',
     alignItems: 'center',
-    borderRadius: 26,
-    borderWidth: 1,
-    paddingHorizontal: 5,
-    paddingVertical: 5,
-    minHeight: 64,
+    borderRadius: 4,
+    paddingHorizontal: 4,
+    paddingVertical: 4,
+    minHeight: 62,
   },
   item: {
     flex: 1,
     alignItems: 'center',
     justifyContent: 'center',
     gap: 3,
-    paddingTop: 7,
-    paddingBottom: 6,
-    minHeight: 54,
-    borderRadius: 20,
+    paddingTop: 8,
+    paddingBottom: 5,
+    minHeight: 52,
   },
   addSlot: {
     flex: 1,
@@ -257,70 +263,89 @@ const styles = StyleSheet.create({
     zIndex: 2,
   },
   addButton: {
-    width: 54,
-    height: 54,
-    borderRadius: RADIUS.pill,
+    width: 52,
+    height: 52,
+    borderRadius: 999,
     alignItems: 'center',
     justifyContent: 'center',
+    borderWidth: 2,
+    borderColor: '#1F221A',
   },
-  label: { fontSize: 10, letterSpacing: 0.2 },
+  label: { fontSize: 9, letterSpacing: 0.8 },
+  indicator: { width: 14, height: 2, marginTop: 1 },
   badge: {
     position: 'absolute',
     top: -5,
-    right: -11,
-    minWidth: 17,
-    height: 17,
-    borderRadius: RADIUS.pill,
+    right: -12,
+    minWidth: 16,
+    height: 16,
+    borderRadius: 999,
     alignItems: 'center',
     justifyContent: 'center',
     paddingHorizontal: 3,
   },
-  badgeText: { fontSize: 9, lineHeight: 12, color: '#21241B' },
+  badgeText: { fontSize: 8, lineHeight: 11, color: '#F7E9DC', letterSpacing: 0 },
   modal: { flex: 1, justifyContent: 'flex-end' },
   backdrop: { position: 'absolute', top: 0, left: 0, right: 0, bottom: 0 },
   sheet: {
-    borderTopLeftRadius: 28,
-    borderTopRightRadius: 28,
-    borderTopWidth: 1,
+    borderTopLeftRadius: 8,
+    borderTopRightRadius: 8,
     paddingHorizontal: 18,
     paddingTop: 10,
     gap: 10,
   },
   grabber: {
-    width: 40,
-    height: 4,
-    borderRadius: RADIUS.pill,
+    width: 38,
+    height: 3,
     alignSelf: 'center',
     marginBottom: 4,
+    opacity: 0.6,
   },
   sheetHead: {
     flexDirection: 'row',
     alignItems: 'center',
     justifyContent: 'space-between',
     marginBottom: 4,
+    gap: 12,
   },
+  sheetTitleRow: { flexDirection: 'row', alignItems: 'center', gap: 10, flex: 1 },
+  sheetRule: { flex: 1, height: 1, opacity: 0.35 },
   sheetClose: {
     width: 34,
     height: 34,
-    borderRadius: RADIUS.pill,
+    borderWidth: 1,
     alignItems: 'center',
     justifyContent: 'center',
   },
   option: {
+    padding: 15,
+    minHeight: 82,
+  },
+  noteOption: {
+    borderWidth: 1,
+    marginBottom: 2,
+  },
+  optionTop: {
     flexDirection: 'row',
     alignItems: 'center',
-    gap: 13,
-    borderRadius: 22,
-    padding: 15,
-    minHeight: 80,
+    justifyContent: 'space-between',
+    gap: 10,
   },
+  alarmTitleRow: { flexDirection: 'row', alignItems: 'center', gap: 12, flex: 1 },
   optionIcon: {
-    width: 46,
-    height: 46,
-    borderRadius: RADIUS.pill,
+    width: 40,
+    height: 40,
     alignItems: 'center',
     justifyContent: 'center',
   },
-  optionCopy: { flex: 1, gap: 1 },
+  optionCopy: { flex: 1 },
   optionTitle: { fontSize: 16, letterSpacing: -0.2 },
+  optionArrow: {
+    width: 36,
+    height: 36,
+    borderRadius: 999,
+    alignItems: 'center',
+    justifyContent: 'center',
+  },
+  optionHatch: { marginTop: 13 },
 });

@@ -1,7 +1,6 @@
 import { StyleSheet, View } from 'react-native';
 
 import { useTheme } from '@/hooks/useTheme';
-import { RADIUS } from '@/lib/theme';
 
 import { Icon, type IconName } from './Icon';
 import { AppText } from './Text';
@@ -9,9 +8,9 @@ import { AppText } from './Text';
 export function EmptyState({ icon = 'calendar', message }: { icon?: IconName; message: string }) {
   const t = useTheme();
   return (
-    <View style={styles.wrap}>
-      <View style={[styles.badge, { backgroundColor: t.bgSoft }]}>
-        <Icon name={icon} size={22} color={t.ink2} />
+    <View style={[styles.wrap, { borderColor: t.line }]}>
+      <View style={[styles.badge, { borderColor: t.lineStrong }]}>
+        <Icon name={icon} size={20} color={t.ink2} />
       </View>
       <AppText variant="small" color={t.ink2} style={styles.text}>
         {message}
@@ -21,11 +20,16 @@ export function EmptyState({ icon = 'calendar', message }: { icon?: IconName; me
 }
 
 const styles = StyleSheet.create({
-  wrap: { alignItems: 'center', paddingVertical: 48, gap: 12 },
+  wrap: {
+    alignItems: 'center',
+    paddingVertical: 44,
+    gap: 12,
+    borderTopWidth: 1,
+  },
   badge: {
-    width: 56,
-    height: 56,
-    borderRadius: RADIUS.pill,
+    width: 46,
+    height: 46,
+    borderWidth: 1,
     alignItems: 'center',
     justifyContent: 'center',
   },

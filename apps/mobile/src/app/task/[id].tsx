@@ -13,6 +13,7 @@ import {
 import { SafeAreaView } from 'react-native-safe-area-context';
 
 import { Button } from '@/components/ui/Button';
+import { DisplayNumber, Hatch, Rule } from '@/components/ui/Editorial';
 import { Field } from '@/components/ui/Field';
 import { Icon } from '@/components/ui/Icon';
 import { SwitchRow } from '@/components/ui/SwitchRow';
@@ -30,7 +31,7 @@ import {
 } from '@/lib/datetime';
 import { COLORS, autoColor, colorHex, ON_CARD } from '@/lib/palette';
 import { PRIORITIES, PRIORITY_IDS, REMIND_OPTIONS } from '@/lib/tasks';
-import { FONTS, MAX_CONTENT_WIDTH, RADIUS } from '@/lib/theme';
+import { FONTS, MAX_CONTENT_WIDTH } from '@/lib/theme';
 import type { ColorId, Priority, Repeat } from '@/lib/types';
 import { uid } from '@/lib/uid';
 import { useStore } from '@/store/useStore';
@@ -140,6 +141,10 @@ export default function TaskEditorScreen() {
     ]);
   };
 
+  const [clock, meridiem] = fmtTime12(form.time).split(' ');
+  const clockHead = clock.slice(0, -1);
+  const clockTail = clock.slice(-1);
+
   return (
     // Outermost KAV so its frame matches the window; Android is edge-to-edge
     // and needs `padding` on both platforms or the keyboard covers the form.
@@ -155,11 +160,11 @@ export default function TaskEditorScreen() {
             onPress={() => router.back()}
             style={({ pressed }) => [
               styles.close,
-              { backgroundColor: pressed ? t.surface2 : t.bgSoft },
+              { borderColor: t.lineStrong, backgroundColor: pressed ? t.surface2 : 'transparent' },
             ]}>
-            <Icon name="chevron-down" size={21} color={t.ink2} />
+            <Icon name="chevron-down" size={20} color={t.ink} />
           </Pressable>
-          <AppText variant="label" color={t.ink2} uppercase>
+          <AppText variant="label" color={t.ink2}>
             {isNew ? 'New alarm' : 'Task'}
           </AppText>
           <Pressable
@@ -168,7 +173,7 @@ export default function TaskEditorScreen() {
             onPress={save}
             style={({ pressed }) => [
               styles.save,
-              { backgroundColor: t.btnBg, opacity: pressed ? 0.8 : 1 },
+              { backgroundColor: t.btnBg, opacity: pressed ? 0.78 : 1 },
             ]}>
             <AppText variant="tiny" color={t.btnFg} style={styles.saveText}>
               Save
@@ -180,6 +185,25 @@ export default function TaskEditorScreen() {
           contentContainerStyle={styles.content}
           keyboardShouldPersistTaps="handled"
           showsVerticalScrollIndicator={false}>
+          <View style={styles.hero}>
+            <View style={styles.heroMain}>
+              <AppText variant="micro" color={t.ink2}>
+                {isNew ? 'Alarm setup' : 'Edit alarm'}
+              </AppText>
+              <AppText variant="label" color={t.ink2} style={{ marginTop: 16 }}>
+                Alarm time
+              </AppText>
+              <View style={styles.clockRow}>
+                <DisplayNumber value={clockHead} tail={clockTail} size={46} />
+                <AppText variant="label" color={t.ink2} style={{ marginBottom: 6 }}>
+                  {meridiem}
+                </AppText>
+              </View>
+            </View>
+            <Hatch height={58} lines={15} style={styles.heroHatch} />
+          </View>
+          <Rule style={{ marginBottom: 18 }} />
+
           <Field
             label="Task"
             value={form.title}
@@ -205,11 +229,11 @@ export default function TaskEditorScreen() {
                 setShowDate((value) => !value);
                 setShowTime(false);
               }}
-              style={[styles.pickerBox, { backgroundColor: t.surface, borderColor: t.lineStrong }]}>
-              <AppText variant="label" color={t.ink2} uppercase>
+              style={[styles.pickerBox, { borderColor: t.lineStrong }]}>
+              <AppText variant="label" color={t.ink2}>
                 Date
               </AppText>
-              <AppText variant="bodyStrong" style={{ marginTop: 4 }}>
+              <AppText variant="mono" style={{ marginTop: 5 }}>
                 {fmtDate(form.date)}
               </AppText>
             </Pressable>
@@ -219,18 +243,18 @@ export default function TaskEditorScreen() {
                 setShowTime((value) => !value);
                 setShowDate(false);
               }}
-              style={[styles.pickerBox, { backgroundColor: t.surface, borderColor: t.lineStrong }]}>
-              <AppText variant="label" color={t.ink2} uppercase>
+              style={[styles.pickerBox, { borderColor: t.lineStrong }]}>
+              <AppText variant="label" color={t.ink2}>
                 Time
               </AppText>
-              <AppText variant="bodyStrong" style={{ marginTop: 4 }}>
+              <AppText variant="mono" style={{ marginTop: 5 }}>
                 {fmtTime12(form.time)}
               </AppText>
             </Pressable>
           </View>
 
           {showDate ? (
-            <View style={[styles.pickerWrap, { backgroundColor: t.surface, borderColor: t.line }]}>
+            <View style={[styles.pickerWrap, { borderColor: t.line }]}>
               <DateTimePicker
                 value={dateFromStr(form.date)}
                 mode="date"
@@ -249,7 +273,7 @@ export default function TaskEditorScreen() {
           ) : null}
 
           {showTime ? (
-            <View style={[styles.pickerWrap, { backgroundColor: t.surface, borderColor: t.line }]}>
+            <View style={[styles.pickerWrap, { borderColor: t.line }]}>
               <DateTimePicker
                 value={new Date(`2000-01-01T${form.time}`)}
                 mode="time"
@@ -267,7 +291,7 @@ export default function TaskEditorScreen() {
             </View>
           ) : null}
 
-          <AppText variant="label" color={t.ink2} uppercase style={styles.label}>
+          <AppText variant="label" color={t.ink2} style={styles.label}>
             Priority
           </AppText>
           <View style={styles.wrapRow}>
@@ -283,13 +307,13 @@ export default function TaskEditorScreen() {
                   style={[
                     styles.priority,
                     {
-                      backgroundColor: active ? t.btnBg : t.surface,
-                      borderColor: active ? t.btnBg : t.line,
+                      backgroundColor: active ? t.btnBg : 'transparent',
+                      borderColor: active ? t.btnBg : t.lineStrong,
                     },
                   ]}>
                   <View style={[styles.dot, { backgroundColor: meta.color }]} />
                   <AppText
-                    variant="small"
+                    variant="micro"
                     color={active ? t.btnFg : t.ink2}
                     style={{ fontFamily: FONTS.semi }}>
                     {meta.label}
@@ -299,7 +323,7 @@ export default function TaskEditorScreen() {
             })}
           </View>
 
-          <AppText variant="label" color={t.ink2} uppercase style={styles.label}>
+          <AppText variant="label" color={t.ink2} style={styles.label}>
             Color
           </AppText>
           <View style={styles.swatches}>
@@ -324,14 +348,10 @@ export default function TaskEditorScreen() {
               );
             })}
           </View>
-          <View
-            style={[
-              styles.colorPreview,
-              { backgroundColor: t.surface, borderColor: t.line },
-            ]}>
+          <View style={[styles.colorPreview, { borderColor: t.line }]}>
             <View style={[styles.previewRail, { backgroundColor: colorHex(form.color) }]} />
             <View style={styles.previewBody}>
-              <AppText variant="micro" color={t.ink2} uppercase>
+              <AppText variant="micro" color={t.ink2}>
                 Preview / {fmtTime12(form.time)}
               </AppText>
               <AppText variant="bodyStrong" color={t.ink} numberOfLines={1}>
@@ -340,7 +360,7 @@ export default function TaskEditorScreen() {
             </View>
           </View>
 
-          <AppText variant="label" color={t.ink2} uppercase style={styles.label}>
+          <AppText variant="label" color={t.ink2} style={styles.label}>
             Reminder
           </AppText>
           <View style={styles.wrapRow}>
@@ -355,13 +375,13 @@ export default function TaskEditorScreen() {
                   style={[
                     styles.remind,
                     {
-                      backgroundColor: active ? t.accent : t.surface,
-                      borderColor: active ? t.accent : t.line,
+                      backgroundColor: active ? t.alert : 'transparent',
+                      borderColor: active ? t.alert : t.lineStrong,
                     },
                   ]}>
                   <AppText
-                    variant="tiny"
-                    color={active ? t.onAccent : t.ink2}
+                    variant="micro"
+                    color={active ? t.alertInk : t.ink2}
                     style={{ fontFamily: FONTS.semi }}>
                     {REMIND_LABEL[minutes] || `${minutes} min`}
                   </AppText>
@@ -374,8 +394,7 @@ export default function TaskEditorScreen() {
             style={[
               styles.alarmBox,
               {
-                borderColor: form.alarm ? t.accent : t.line,
-                backgroundColor: t.surface,
+                borderColor: form.alarm ? t.ink : t.line,
               },
             ]}>
             <SwitchRow
@@ -431,61 +450,67 @@ const styles = StyleSheet.create({
   close: {
     width: 38,
     height: 38,
-    borderRadius: RADIUS.pill,
+    borderWidth: 1,
     alignItems: 'center',
     justifyContent: 'center',
   },
   save: {
-    minWidth: 66,
+    minWidth: 64,
     alignItems: 'center',
-    paddingHorizontal: 18,
-    paddingVertical: 10,
-    borderRadius: RADIUS.pill,
+    paddingHorizontal: 16,
+    paddingVertical: 11,
+    borderRadius: 1,
   },
-  saveText: { fontSize: 13, letterSpacing: 0 },
+  saveText: { fontSize: 11, letterSpacing: 1.1, textTransform: 'uppercase' },
   content: {
     width: '100%',
     alignSelf: 'center',
     maxWidth: MAX_CONTENT_WIDTH,
     paddingHorizontal: 20,
-    paddingTop: 16,
+    paddingTop: 8,
     paddingBottom: 48,
   },
+  hero: {
+    flexDirection: 'row',
+    alignItems: 'flex-end',
+    justifyContent: 'space-between',
+    gap: 14,
+    marginBottom: 14,
+  },
+  heroMain: { flex: 1, minWidth: 0 },
+  clockRow: { flexDirection: 'row', alignItems: 'baseline', gap: 8, marginTop: 2 },
+  heroHatch: { marginBottom: 4 },
   twoCols: { flexDirection: 'row', gap: 10 },
   pickerBox: {
     flex: 1,
     borderWidth: 1,
-    borderRadius: 18,
-    paddingHorizontal: 14,
-    paddingVertical: 12,
-    minHeight: 66,
+    paddingHorizontal: 12,
+    paddingVertical: 11,
+    minHeight: 64,
     justifyContent: 'center',
   },
   pickerWrap: {
     borderWidth: 1,
-    borderRadius: 18,
     padding: 12,
     marginTop: 10,
     alignItems: 'center',
     gap: 8,
   },
-  label: { marginTop: 18, marginBottom: 8 },
-  wrapRow: { flexDirection: 'row', flexWrap: 'wrap', gap: 8 },
+  label: { marginTop: 20, marginBottom: 8 },
+  wrapRow: { flexDirection: 'row', flexWrap: 'wrap', gap: 7 },
   priority: {
     flexDirection: 'row',
     alignItems: 'center',
-    gap: 7,
+    gap: 6,
     borderWidth: 1,
-    borderRadius: RADIUS.pill,
-    paddingHorizontal: 14,
-    paddingVertical: 9,
+    paddingHorizontal: 12,
+    paddingVertical: 8,
   },
-  dot: { width: 7, height: 7, borderRadius: RADIUS.pill },
-  swatches: { flexDirection: 'row', flexWrap: 'wrap', gap: 6 },
+  dot: { width: 6, height: 6, borderRadius: 999 },
+  swatches: { flexDirection: 'row', flexWrap: 'wrap', gap: 4 },
   swatchWrap: {
     width: 36,
     height: 36,
-    borderRadius: RADIUS.pill,
     borderWidth: 1.5,
     alignItems: 'center',
     justifyContent: 'center',
@@ -493,35 +518,33 @@ const styles = StyleSheet.create({
   swatch: {
     width: 28,
     height: 28,
-    borderRadius: RADIUS.pill,
     alignItems: 'center',
     justifyContent: 'center',
   },
   colorPreview: {
     marginTop: 12,
-    borderRadius: 18,
-    borderWidth: 1,
+    borderTopWidth: 1,
+    borderBottomWidth: 1,
     flexDirection: 'row',
     overflow: 'hidden',
   },
-  previewRail: { width: 5 },
-  previewBody: { flex: 1, padding: 13, gap: 3 },
+  previewRail: { width: 4 },
+  previewBody: { flex: 1, paddingVertical: 11, paddingHorizontal: 12, gap: 3 },
   remind: {
     borderWidth: 1,
-    borderRadius: RADIUS.pill,
-    paddingHorizontal: 14,
+    paddingHorizontal: 12,
     paddingVertical: 8,
   },
   alarmBox: {
-    borderWidth: 1.5,
-    borderRadius: 20,
-    paddingHorizontal: 14,
-    marginTop: 14,
+    borderTopWidth: 1,
+    borderBottomWidth: 1,
+    paddingHorizontal: 0,
+    marginTop: 16,
   },
   repeatRow: {
-    marginTop: 18,
+    marginTop: 16,
     borderTopWidth: 1,
-    paddingTop: 4,
+    paddingTop: 2,
   },
   error: { marginTop: 14 },
   missing: {

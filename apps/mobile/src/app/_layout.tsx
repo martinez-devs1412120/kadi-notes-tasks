@@ -105,8 +105,8 @@ export default function RootLayout() {
         card: t.bg,
         text: t.ink,
         border: t.line,
-        primary: t.accent,
-        notification: t.accent,
+        primary: t.alert,
+        notification: t.alert,
       },
     };
   }, [t]);
