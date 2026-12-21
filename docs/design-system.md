@@ -69,9 +69,13 @@ meaning.
   clips overflow. It is visual ballast, so keep it out of the accessibility tree.
 - Content is capped at 760 px and centred, so tablets and foldables do not
   stretch the editorial column.
-- Every tab follows the same rhythm: `BrandHeader` (avatar left, 3x3 dot grid
-  right), tracked date, page title, one display numeral, a rule, the content
-  stack, then an orange `AlertPanel` when something needs attention.
+- Content tabs (Notes, Monitor, Settings) follow the same rhythm: `BrandHeader`
+  (avatar left, 3x3 dot grid right), tracked date, page title, one display
+  numeral, a rule, the content stack, then an orange `AlertPanel` when something
+  needs attention.
+- The Tasks home screen is the exception: a tracked date, one full-width orange
+  add block and the bottom bar. The add block expands a circular menu instead of
+  opening a sheet.
 
 ## Primitives
 
@@ -93,9 +97,10 @@ Supporting controls (`Button`, `Field`, `SearchBar`, `Segmented`, `SwitchRow`,
 
 ## Screen recipes
 
-- **Tasks:** `TODAY COMPLETE` numeral, ruled `TASKS` / `DONE` stat block with
-  hatch, orange **Overdue** panel, quick New alarm / New note cards, underline
-  search, square segmented filters and ruled task rows.
+- **Tasks (home):** deliberately reduced to a tracked date and a full-width
+  orange **+** block. Tapping it expands a circular dark menu with **New alarm**
+  and **New note**. There is no masthead, stat block, alert panel, quick cards,
+  search, range filter or task list on this screen for now.
 - **Notes:** note-count numeral, orange **Quick capture** panel, underline search
   and numbered ruled note rows.
 - **Monitor:** 30-day completion numeral, orange **Missed / 30 days** panel,
