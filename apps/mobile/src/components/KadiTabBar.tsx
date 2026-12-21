@@ -234,14 +234,14 @@ export function KadiTabBar({ state, navigateToTab }: BottomTabBarProps) {
 const styles = StyleSheet.create({
   wrap: {
     position: 'absolute',
-    left: 12,
-    right: 12,
+    left: 0,
+    right: 0,
     bottom: 0,
   },
   bar: {
     flexDirection: 'row',
     alignItems: 'center',
-    borderRadius: 4,
+    borderRadius: 0,
     paddingHorizontal: 4,
     paddingVertical: 4,
     minHeight: 62,

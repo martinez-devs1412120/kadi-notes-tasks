@@ -9,24 +9,29 @@ import {
   StyleSheet,
   useWindowDimensions,
   View,
+  type ScrollViewInstance,
   type ViewInstance,
 } from 'react-native';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
 
+import { TaskRow } from '@/components/TaskRow';
 import { Rule } from '@/components/ui/Editorial';
+import { EmptyState } from '@/components/ui/EmptyState';
 import { Screen } from '@/components/ui/Screen';
+import { SearchBar } from '@/components/ui/SearchBar';
 import { AppText } from '@/components/ui/Text';
 import { useNow } from '@/hooks/useNow';
 import { useTheme } from '@/hooks/useTheme';
-import { monthLabel, todayStr } from '@/lib/datetime';
+import { todayStr } from '@/lib/datetime';
 import { tapHaptic } from '@/lib/haptics';
+import { filterTasks } from '@/lib/tasks';
+import type { Task } from '@/lib/types';
 import { useStore } from '@/store/useStore';
 import { useUiStore } from '@/store/useUiStore';
 
 /**
- * The home screen is deliberately quiet: a date, one full-width add block and
- * the bottom bar. Everything else lives one level down so the first screen
- * never competes with the action.
+ * Tasks home: one full-width add block, the underline search, and the task
+ * list. The add block expands a circular menu for a new alarm or note.
  */
 export default function TasksScreen() {
   const t = useTheme();
@@ -34,9 +39,16 @@ export default function TasksScreen() {
   const { width, height } = useWindowDimensions();
   const now = useNow();
   const today = todayStr(now);
+  const tasks = useStore((s) => s.tasks);
+  const toggleTask = useStore((s) => s.toggleTask);
   const vibration = useStore((s) => s.settings.vibration);
+  const highlight = useUiStore((s) => s.highlight);
+  const clearHighlight = useUiStore((s) => s.clearHighlight);
   const setAddDate = useUiStore((s) => s.setAddDate);
 
+  const [query, setQuery] = useState('');
+  const scrollRef = useRef<ScrollViewInstance | null>(null);
+  const offsets = useRef<Record<string, number>>({});
   const addRef = useRef<ViewInstance>(null);
   const [origin, setOrigin] = useState<{ x: number; y: number } | null>(null);
   const [menuOpen, setMenuOpen] = useState(false);
@@ -51,6 +63,27 @@ export default function TasksScreen() {
       return () => setAddDate(null);
     }, [setAddDate, today]),
   );
+
+  const list = filterTasks(tasks, 'all', query, now);
+
+  // A notification tap clears the search and scrolls its task into view.
+  useEffect(() => {
+    if (!highlight) return;
+    // Synchronizes the search field with an incoming notification highlight.
+    // eslint-disable-next-line react-hooks/set-state-in-effect
+    setQuery('');
+    const scrollTimer = setTimeout(() => {
+      const y = offsets.current[`${highlight.taskId}|${highlight.date}`];
+      if (y != null) {
+        scrollRef.current?.scrollTo({ y: Math.max(0, y - 110), animated: true });
+      }
+    }, 450);
+    const clearTimer = setTimeout(clearHighlight, 9_000);
+    return () => {
+      clearTimeout(scrollTimer);
+      clearTimeout(clearTimer);
+    };
+  }, [clearHighlight, highlight]);
 
   const center = origin ?? { x: width / 2, y: height * 0.4 };
   const radius = Math.max(
@@ -138,31 +171,54 @@ export default function TasksScreen() {
     router.push('/note/new');
   };
 
-  const weekday = now.toLocaleDateString('en-US', { weekday: 'long' });
-  const month = monthLabel(now.getFullYear(), now.getMonth()).split(' ')[0];
+  const editTask = (task: Task) => router.push(`/task/${task.id}`);
 
   return (
-    <Screen scroll={false}>
-      <AppText variant="micro" color={t.ink2} style={styles.date}>
-        {weekday} / {month} {now.getDate()}
-      </AppText>
+    <Screen scrollRef={scrollRef}>
+      <Pressable
+        ref={addRef}
+        accessibilityRole="button"
+        accessibilityLabel="Add"
+        onPress={openMenu}
+        style={({ pressed }) => [
+          styles.addBlock,
+          { backgroundColor: t.alert, opacity: pressed ? 0.9 : 1 },
+        ]}>
+        <View style={styles.plus}>
+          <View style={[styles.plusBar, styles.plusHorizontal, { backgroundColor: t.alertInk }]} />
+          <View style={[styles.plusBar, styles.plusVertical, { backgroundColor: t.alertInk }]} />
+        </View>
+      </Pressable>
 
-      <View style={styles.center}>
-        <Pressable
-          ref={addRef}
-          accessibilityRole="button"
-          accessibilityLabel="Add"
-          onPress={openMenu}
-          style={({ pressed }) => [
-            styles.addBlock,
-            { backgroundColor: t.alert, opacity: pressed ? 0.9 : 1 },
-          ]}>
-          <View style={styles.plus}>
-            <View style={[styles.plusBar, styles.plusHorizontal, { backgroundColor: t.alertInk }]} />
-            <View style={[styles.plusBar, styles.plusVertical, { backgroundColor: t.alertInk }]} />
-          </View>
-        </Pressable>
-      </View>
+      <SearchBar value={query} onChangeText={setQuery} placeholder="Search tasks" />
+
+      {list.length === 0 ? (
+        <EmptyState
+          icon="calendar"
+          message={
+            query.trim() ? `No tasks matching “${query.trim()}”.` : 'No tasks yet.'
+          }
+        />
+      ) : (
+        list.map(({ task, date }) => {
+          const key = `${task.id}|${date}`;
+          return (
+            <View
+              key={key}
+              onLayout={(event) => {
+                offsets.current[key] = event.nativeEvent.layout.y;
+              }}>
+              <TaskRow
+                task={task}
+                date={date}
+                onToggle={(item, day) => toggleTask(item.id, day)}
+                onEdit={editTask}
+                highlighted={highlight?.taskId === task.id && highlight.date === date}
+              />
+            </View>
+          );
+        })
+      )}
 
       <Modal
         visible={menuOpen}
@@ -218,7 +274,7 @@ export default function TasksScreen() {
               opacity: contentOpacity,
             },
           ]}>
-          <View style={styles.menuHead}>
+          <View style={[styles.menuHead, styles.menuGutter]}>
             <AppText variant="label" color={t.panelMuted}>
               Add
             </AppText>
@@ -236,13 +292,16 @@ export default function TasksScreen() {
 
           <View pointerEvents="box-none" style={styles.menuBody}>
             <View pointerEvents="box-none" style={styles.menuStack}>
-              <AppText variant="micro" color={t.panelMuted} style={styles.kicker}>
+              <AppText
+                variant="micro"
+                color={t.panelMuted}
+                style={[styles.kicker, styles.menuGutter]}>
                 What are we adding?
               </AppText>
 
               <Pressable
                 accessibilityRole="button"
-                accessibilityLabel="New alarm: task, reminder and alarm"
+                accessibilityLabel="New alarm: task and full-screen alarm"
                 onPress={addAlarm}
                 style={({ pressed }) => [
                   styles.option,
@@ -256,7 +315,7 @@ export default function TasksScreen() {
                     New alarm
                   </AppText>
                   <AppText variant="micro" color={t.alertMuted} style={styles.optionMeta}>
-                    Task · reminder · full-screen alarm
+                    Task · full-screen alarm
                   </AppText>
                 </View>
               </Pressable>
@@ -295,14 +354,8 @@ export default function TasksScreen() {
 }
 
 const styles = StyleSheet.create({
-  date: { marginTop: 4 },
-  center: {
-    flex: 1,
-    justifyContent: 'center',
-  },
   addBlock: {
-    minHeight: 124,
-    borderRadius: 2,
+    minHeight: 104,
     alignItems: 'center',
     justifyContent: 'center',
   },
@@ -318,8 +371,8 @@ const styles = StyleSheet.create({
   circle: { position: 'absolute' },
   menu: {
     flex: 1,
-    paddingHorizontal: 18,
   },
+  menuGutter: { paddingHorizontal: 16 },
   menuHead: {
     flexDirection: 'row',
     alignItems: 'center',
@@ -334,10 +387,11 @@ const styles = StyleSheet.create({
   kicker: { marginBottom: 4 },
   option: {
     minHeight: 104,
-    padding: 16,
+    paddingHorizontal: 16,
+    paddingVertical: 16,
     justifyContent: 'center',
   },
-  noteOption: { borderWidth: 1 },
+  noteOption: { borderTopWidth: 1, borderBottomWidth: 1 },
   optionCopy: { gap: 2 },
   optionTitle: { fontSize: 22, marginTop: 1 },
   optionMeta: { marginTop: 1 },

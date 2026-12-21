@@ -1,10 +1,10 @@
 import { Pressable, StyleSheet, View } from 'react-native';
 
 import { useTheme } from '@/hooks/useTheme';
-import { fmtTime12, isPast, relativeDay } from '@/lib/datetime';
+import { fmtTime12, isPast } from '@/lib/datetime';
 import { tapHaptic } from '@/lib/haptics';
 import { autoColor, colorHex } from '@/lib/palette';
-import { PRIORITIES, isInstanceDone } from '@/lib/tasks';
+import { isInstanceDone } from '@/lib/tasks';
 import { FONTS, RADIUS } from '@/lib/theme';
 import type { DayInstance, Task } from '@/lib/types';
 import { useStore } from '@/store/useStore';
@@ -17,7 +17,6 @@ export function TaskRow({
   date,
   onToggle,
   onEdit,
-  showDate = false,
   statusChip,
   highlighted = false,
 }: {
@@ -25,7 +24,6 @@ export function TaskRow({
   date: string;
   onToggle: (task: Task, date: string) => void;
   onEdit: (task: Task) => void;
-  showDate?: boolean;
   statusChip?: string | null;
   highlighted?: boolean;
 }) {
@@ -33,10 +31,11 @@ export function TaskRow({
   const vibration = useStore((s) => s.settings.vibration);
   const done = isInstanceDone(task, date);
   const past = isPast(date, task.time) && !done;
-  const showLate = past && !statusChip && !showDate;
-  const prio = PRIORITIES[task.priority] || PRIORITIES.medium;
+  const showLate = past && !statusChip;
   const cardColor = colorHex(task.color || autoColor(task.id));
   const [clock, meridiem] = fmtTime12(task.time).split(' ');
+  const hasTags =
+    task.repeat === 'daily' || showLate || !!statusChip || highlighted;
 
   return (
     <View
@@ -64,45 +63,36 @@ export function TaskRow({
         </View>
 
         <View style={styles.main}>
-          <View style={styles.tags}>
-            {showDate ? (
-              <AppText variant="micro" color={t.ink2}>
-                {relativeDay(date)}
-              </AppText>
-            ) : null}
-            <View style={styles.tag}>
-              <View style={[styles.tagDot, { backgroundColor: prio.color }]} />
-              <AppText variant="micro" color={t.ink2}>
-                {prio.label}
-              </AppText>
-            </View>
-            {task.repeat === 'daily' ? (
-              <View style={styles.tag}>
-                <Icon name="repeat" size={10} color={t.ink2} />
+          {hasTags ? (
+            <View style={styles.tags}>
+              {task.repeat === 'daily' ? (
+                <View style={styles.tag}>
+                  <Icon name="repeat" size={10} color={t.ink2} />
+                  <AppText variant="micro" color={t.ink2}>
+                    daily
+                  </AppText>
+                </View>
+              ) : null}
+              {showLate ? (
+                <AppText variant="micro" color={t.danger} style={{ fontFamily: FONTS.semi }}>
+                  late
+                </AppText>
+              ) : null}
+              {statusChip ? (
                 <AppText variant="micro" color={t.ink2}>
-                  daily
+                  {statusChip}
                 </AppText>
-              </View>
-            ) : null}
-            {showLate ? (
-              <AppText variant="micro" color={t.danger} style={{ fontFamily: FONTS.semi }}>
-                late
-              </AppText>
-            ) : null}
-            {statusChip ? (
-              <AppText variant="micro" color={t.ink2}>
-                {statusChip}
-              </AppText>
-            ) : null}
-            {highlighted ? (
-              <View style={styles.nowTag}>
-                <View style={[styles.nowDot, { backgroundColor: t.alert }]} />
-                <AppText variant="micro" color={t.ink}>
-                  now
-                </AppText>
-              </View>
-            ) : null}
-          </View>
+              ) : null}
+              {highlighted ? (
+                <View style={styles.nowTag}>
+                  <View style={[styles.nowDot, { backgroundColor: t.alert }]} />
+                  <AppText variant="micro" color={t.ink}>
+                    now
+                  </AppText>
+                </View>
+              ) : null}
+            </View>
+          ) : null}
 
           <AppText
             variant="bodyStrong"
@@ -110,6 +100,7 @@ export function TaskRow({
             numberOfLines={2}
             style={[
               styles.title,
+              !hasTags && styles.titleFlush,
               done && { textDecorationLine: 'line-through' },
             ]}>
             {task.title}
@@ -173,6 +164,7 @@ const styles = StyleSheet.create({
     flexDirection: 'row',
     gap: 12,
     paddingVertical: 14,
+    paddingHorizontal: 16,
     alignItems: 'flex-start',
   },
   timeCol: {
@@ -202,7 +194,6 @@ const styles = StyleSheet.create({
     minHeight: 14,
   },
   tag: { flexDirection: 'row', alignItems: 'center', gap: 4 },
-  tagDot: { width: 5, height: 5, borderRadius: RADIUS.pill },
   nowTag: { flexDirection: 'row', alignItems: 'center', gap: 4 },
   nowDot: { width: 5, height: 5, borderRadius: RADIUS.pill },
   title: {
@@ -212,6 +203,7 @@ const styles = StyleSheet.create({
     fontSize: 16.5,
     lineHeight: 22,
   },
+  titleFlush: { marginTop: 1 },
   desc: { marginTop: 3 },
   side: { alignItems: 'center', gap: 10, paddingTop: 1 },
   check: {

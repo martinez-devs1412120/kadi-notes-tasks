@@ -53,7 +53,7 @@ const styles = StyleSheet.create({
     borderTopWidth: 1,
     borderBottomWidth: 1,
     paddingVertical: 16,
-    paddingHorizontal: 0,
+    paddingHorizontal: 16,
     backgroundColor: 'transparent',
   },
   sectionLabel: {
@@ -62,6 +62,7 @@ const styles = StyleSheet.create({
     gap: 10,
     marginTop: 28,
     marginBottom: 10,
+    paddingHorizontal: 16,
   },
   label: { flexShrink: 0 },
   rule: { flex: 1, height: 1 },

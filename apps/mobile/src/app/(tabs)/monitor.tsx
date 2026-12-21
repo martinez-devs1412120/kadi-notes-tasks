@@ -330,7 +330,7 @@ function Figure({
 }
 
 const styles = StyleSheet.create({
-  masthead: { marginTop: 14 },
+  masthead: { marginTop: 14, paddingHorizontal: 16 },
   metaRow: {
     flexDirection: 'row',
     alignItems: 'center',

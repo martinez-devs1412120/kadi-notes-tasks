@@ -1,10 +1,9 @@
-import DateTimePicker from '@react-native-community/datetimepicker';
 import { router, useLocalSearchParams } from 'expo-router';
 import { useState } from 'react';
 import {
   Alert,
+  Keyboard,
   KeyboardAvoidingView,
-  Platform,
   Pressable,
   ScrollView,
   StyleSheet,
@@ -12,38 +11,26 @@ import {
 } from 'react-native';
 import { SafeAreaView } from 'react-native-safe-area-context';
 
+import { WhenSheet } from '@/components/WhenSheet';
 import { Button } from '@/components/ui/Button';
-import { DisplayNumber, Hatch, Rule } from '@/components/ui/Editorial';
+import { DisplayNumber } from '@/components/ui/Editorial';
 import { Field } from '@/components/ui/Field';
 import { Icon } from '@/components/ui/Icon';
 import { SwitchRow } from '@/components/ui/SwitchRow';
 import { AppText } from '@/components/ui/Text';
 import { useTheme } from '@/hooks/useTheme';
 import {
-  dateFromStr,
   dateToISO,
   defaultTaskTime,
-  fmtDate,
   fmtTime12,
   isDateStr,
-  timeStrFromDate,
   todayStr,
 } from '@/lib/datetime';
-import { COLORS, autoColor, colorHex, ON_CARD } from '@/lib/palette';
-import { PRIORITIES, PRIORITY_IDS, REMIND_OPTIONS } from '@/lib/tasks';
-import { FONTS, MAX_CONTENT_WIDTH } from '@/lib/theme';
-import type { ColorId, Priority, Repeat } from '@/lib/types';
+import { COLORS, autoColor, ON_CARD } from '@/lib/palette';
+import { MAX_CONTENT_WIDTH } from '@/lib/theme';
+import type { ColorId, Repeat } from '@/lib/types';
 import { uid } from '@/lib/uid';
 import { useStore } from '@/store/useStore';
-
-const REMIND_LABEL: Record<number, string> = {
-  0: 'At time',
-  5: '5 min',
-  10: '10 min',
-  15: '15 min',
-  30: '30 min',
-  60: '1 hour',
-};
 
 export default function TaskEditorScreen() {
   const t = useTheme();
@@ -60,15 +47,12 @@ export default function TaskEditorScreen() {
     desc: task?.desc || '',
     date: task?.date || (dateParam && isDateStr(dateParam) ? dateParam : todayStr()),
     time: task?.time || defaultTaskTime(),
-    priority: (task?.priority || 'medium') as Priority,
-    remindBefore: task?.remindBefore ?? 10,
     alarm: task?.alarm ?? true,
     repeat: (task?.repeat || 'none') as Repeat,
     color: (task?.color || autoColor(task?.id || newId)) as ColorId,
   }));
   const [error, setError] = useState('');
-  const [showDate, setShowDate] = useState(false);
-  const [showTime, setShowTime] = useState(false);
+  const [showWhen, setShowWhen] = useState(false);
 
   if (!isNew && !task) {
     return (
@@ -97,7 +81,6 @@ export default function TaskEditorScreen() {
       (task.date !== form.date ||
         task.time !== form.time ||
         task.repeat !== form.repeat ||
-        task.remindBefore !== form.remindBefore ||
         (task.alarm ?? true) !== form.alarm);
     if (scheduleChanged && task) {
       pruneTaskSnoozes(task.id);
@@ -117,8 +100,10 @@ export default function TaskEditorScreen() {
       desc: form.desc.trim(),
       date: form.date,
       time: form.time,
-      priority: form.priority,
-      remindBefore: form.remindBefore,
+      priority: task?.priority ?? 'medium',
+      // Reminder lead-time is retired with the simplified form: the alarm
+      // rings at its time, without an early nudge.
+      remindBefore: 0,
       alarm: form.alarm,
       repeat: form.repeat,
       color: form.color,
@@ -144,6 +129,11 @@ export default function TaskEditorScreen() {
   const [clock, meridiem] = fmtTime12(form.time).split(' ');
   const clockHead = clock.slice(0, -1);
   const clockTail = clock.slice(-1);
+
+  const openWhen = () => {
+    Keyboard.dismiss();
+    setShowWhen(true);
+  };
 
   return (
     // Outermost KAV so its frame matches the window; Android is edge-to-edge
@@ -185,24 +175,29 @@ export default function TaskEditorScreen() {
           contentContainerStyle={styles.content}
           keyboardShouldPersistTaps="handled"
           showsVerticalScrollIndicator={false}>
-          <View style={styles.hero}>
-            <View style={styles.heroMain}>
-              <AppText variant="micro" color={t.ink2}>
-                {isNew ? 'Alarm setup' : 'Edit alarm'}
-              </AppText>
-              <AppText variant="label" color={t.ink2} style={{ marginTop: 16 }}>
-                Alarm time
-              </AppText>
+          <Pressable
+            accessibilityRole="button"
+            accessibilityLabel="Change alarm date and time"
+            onPress={openWhen}
+            style={({ pressed }) => [
+              styles.when,
+              {
+                borderBottomColor: t.lineStrong,
+                backgroundColor: pressed ? t.surface2 : 'transparent',
+              },
+            ]}>
+            <View style={styles.whenCopy}>
               <View style={styles.clockRow}>
                 <DisplayNumber value={clockHead} tail={clockTail} size={46} />
-                <AppText variant="label" color={t.ink2} style={{ marginBottom: 6 }}>
+                <AppText variant="label" color={t.ink2} style={styles.meridiem}>
                   {meridiem}
                 </AppText>
               </View>
             </View>
-            <Hatch height={58} lines={15} style={styles.heroHatch} />
-          </View>
-          <Rule style={{ marginBottom: 18 }} />
+            <View style={[styles.whenIcon, { borderColor: t.lineStrong }]}>
+              <Icon name="clock" size={17} color={t.ink} />
+            </View>
+          </Pressable>
 
           <Field
             label="Task"
@@ -222,180 +217,39 @@ export default function TaskEditorScreen() {
             maxLength={500}
           />
 
-          <View style={styles.twoCols}>
-            <Pressable
-              accessibilityRole="button"
-              onPress={() => {
-                setShowDate((value) => !value);
-                setShowTime(false);
-              }}
-              style={[styles.pickerBox, { borderColor: t.lineStrong }]}>
-              <AppText variant="label" color={t.ink2}>
-                Date
-              </AppText>
-              <AppText variant="mono" style={{ marginTop: 5 }}>
-                {fmtDate(form.date)}
-              </AppText>
-            </Pressable>
-            <Pressable
-              accessibilityRole="button"
-              onPress={() => {
-                setShowTime((value) => !value);
-                setShowDate(false);
-              }}
-              style={[styles.pickerBox, { borderColor: t.lineStrong }]}>
-              <AppText variant="label" color={t.ink2}>
-                Time
-              </AppText>
-              <AppText variant="mono" style={{ marginTop: 5 }}>
-                {fmtTime12(form.time)}
-              </AppText>
-            </Pressable>
-          </View>
-
-          {showDate ? (
-            <View style={[styles.pickerWrap, { borderColor: t.line }]}>
-              <DateTimePicker
-                value={dateFromStr(form.date)}
-                mode="date"
-                display={Platform.OS === 'ios' ? 'spinner' : 'default'}
-                onChange={(event, date) => {
-                  if (Platform.OS !== 'ios') setShowDate(false);
-                  if (event.type === 'set' && date) {
-                    setForm((f) => ({ ...f, date: todayStr(date) }));
-                  }
-                }}
-              />
-              {Platform.OS === 'ios' ? (
-                <Button label="Done" compact onPress={() => setShowDate(false)} />
-              ) : null}
+          <View style={styles.colorSection}>
+            <AppText variant="label" color={t.ink2}>
+              Color
+            </AppText>
+            <View style={styles.swatches}>
+              {COLORS.map((color) => {
+                const active = form.color === color.id;
+                return (
+                  <Pressable
+                    key={color.id}
+                    accessibilityRole="button"
+                    accessibilityLabel={`Color: ${color.id}`}
+                    accessibilityState={{ selected: active }}
+                    hitSlop={4}
+                    onPress={() => setForm((f) => ({ ...f, color: color.id }))}
+                    style={[
+                      styles.swatchWrap,
+                      { borderColor: active ? t.ink : 'transparent' },
+                    ]}>
+                    <View style={[styles.swatch, { backgroundColor: color.hex }]}>
+                      {active ? <Icon name="check" size={14} color={ON_CARD} /> : null}
+                    </View>
+                  </Pressable>
+                );
+              })}
             </View>
-          ) : null}
-
-          {showTime ? (
-            <View style={[styles.pickerWrap, { borderColor: t.line }]}>
-              <DateTimePicker
-                value={new Date(`2000-01-01T${form.time}`)}
-                mode="time"
-                display={Platform.OS === 'ios' ? 'spinner' : 'default'}
-                onChange={(event, date) => {
-                  if (Platform.OS !== 'ios') setShowTime(false);
-                  if (event.type === 'set' && date) {
-                    setForm((f) => ({ ...f, time: timeStrFromDate(date) }));
-                  }
-                }}
-              />
-              {Platform.OS === 'ios' ? (
-                <Button label="Done" compact onPress={() => setShowTime(false)} />
-              ) : null}
-            </View>
-          ) : null}
-
-          <AppText variant="label" color={t.ink2} style={styles.label}>
-            Priority
-          </AppText>
-          <View style={styles.wrapRow}>
-            {PRIORITY_IDS.map((priority) => {
-              const active = form.priority === priority;
-              const meta = PRIORITIES[priority];
-              return (
-                <Pressable
-                  key={priority}
-                  accessibilityRole="button"
-                  accessibilityState={{ selected: active }}
-                  onPress={() => setForm((f) => ({ ...f, priority }))}
-                  style={[
-                    styles.priority,
-                    {
-                      backgroundColor: active ? t.btnBg : 'transparent',
-                      borderColor: active ? t.btnBg : t.lineStrong,
-                    },
-                  ]}>
-                  <View style={[styles.dot, { backgroundColor: meta.color }]} />
-                  <AppText
-                    variant="micro"
-                    color={active ? t.btnFg : t.ink2}
-                    style={{ fontFamily: FONTS.semi }}>
-                    {meta.label}
-                  </AppText>
-                </Pressable>
-              );
-            })}
-          </View>
-
-          <AppText variant="label" color={t.ink2} style={styles.label}>
-            Color
-          </AppText>
-          <View style={styles.swatches}>
-            {COLORS.map((color) => {
-              const active = form.color === color.id;
-              return (
-                <Pressable
-                  key={color.id}
-                  accessibilityRole="button"
-                  accessibilityLabel={`Color: ${color.id}`}
-                  accessibilityState={{ selected: active }}
-                  hitSlop={4}
-                  onPress={() => setForm((f) => ({ ...f, color: color.id }))}
-                  style={[
-                    styles.swatchWrap,
-                    { borderColor: active ? t.ink : 'transparent' },
-                  ]}>
-                  <View style={[styles.swatch, { backgroundColor: color.hex }]}>
-                    {active ? <Icon name="check" size={14} color={ON_CARD} /> : null}
-                  </View>
-                </Pressable>
-              );
-            })}
-          </View>
-          <View style={[styles.colorPreview, { borderColor: t.line }]}>
-            <View style={[styles.previewRail, { backgroundColor: colorHex(form.color) }]} />
-            <View style={styles.previewBody}>
-              <AppText variant="micro" color={t.ink2}>
-                Preview / {fmtTime12(form.time)}
-              </AppText>
-              <AppText variant="bodyStrong" color={t.ink} numberOfLines={1}>
-                {form.title.trim() || 'Task preview'}
-              </AppText>
-            </View>
-          </View>
-
-          <AppText variant="label" color={t.ink2} style={styles.label}>
-            Reminder
-          </AppText>
-          <View style={styles.wrapRow}>
-            {REMIND_OPTIONS.map((minutes) => {
-              const active = form.remindBefore === minutes;
-              return (
-                <Pressable
-                  key={minutes}
-                  accessibilityRole="button"
-                  accessibilityState={{ selected: active }}
-                  onPress={() => setForm((f) => ({ ...f, remindBefore: minutes }))}
-                  style={[
-                    styles.remind,
-                    {
-                      backgroundColor: active ? t.alert : 'transparent',
-                      borderColor: active ? t.alert : t.lineStrong,
-                    },
-                  ]}>
-                  <AppText
-                    variant="micro"
-                    color={active ? t.alertInk : t.ink2}
-                    style={{ fontFamily: FONTS.semi }}>
-                    {REMIND_LABEL[minutes] || `${minutes} min`}
-                  </AppText>
-                </Pressable>
-              );
-            })}
           </View>
 
           <View
             style={[
-              styles.alarmBox,
-              {
-                borderColor: form.alarm ? t.ink : t.line,
-              },
+              styles.switchBlock,
+              styles.switchTop,
+              { borderColor: t.line },
             ]}>
             <SwitchRow
               label="Alarm at task time"
@@ -405,7 +259,7 @@ export default function TaskEditorScreen() {
             />
           </View>
 
-          <View style={[styles.repeatRow, { borderColor: t.line }]}>
+          <View style={[styles.switchBlock, { borderColor: t.line }]}>
             <SwitchRow
               label="Repeat daily"
               description="New instance every day"
@@ -423,14 +277,19 @@ export default function TaskEditorScreen() {
           ) : null}
 
           {task ? (
-            <Button
-              label="Delete task"
-              variant="danger"
-              style={{ marginTop: 22 }}
-              onPress={confirmDelete}
-            />
+            <View style={styles.deleteWrap}>
+              <Button label="Delete task" variant="danger" onPress={confirmDelete} />
+            </View>
           ) : null}
         </ScrollView>
+
+        <WhenSheet
+          visible={showWhen}
+          date={form.date}
+          time={form.time}
+          onChange={({ date, time }) => setForm((f) => ({ ...f, date, time }))}
+          onClose={() => setShowWhen(false)}
+        />
       </SafeAreaView>
     </KeyboardAvoidingView>
   );
@@ -466,51 +325,34 @@ const styles = StyleSheet.create({
     width: '100%',
     alignSelf: 'center',
     maxWidth: MAX_CONTENT_WIDTH,
-    paddingHorizontal: 20,
-    paddingTop: 8,
+    paddingTop: 0,
     paddingBottom: 48,
   },
-  hero: {
+  when: {
     flexDirection: 'row',
-    alignItems: 'flex-end',
+    alignItems: 'center',
     justifyContent: 'space-between',
-    gap: 14,
-    marginBottom: 14,
+    gap: 12,
+    paddingHorizontal: 16,
+    paddingTop: 14,
+    paddingBottom: 12,
+    borderBottomWidth: 1,
   },
-  heroMain: { flex: 1, minWidth: 0 },
-  clockRow: { flexDirection: 'row', alignItems: 'baseline', gap: 8, marginTop: 2 },
-  heroHatch: { marginBottom: 4 },
-  twoCols: { flexDirection: 'row', gap: 10 },
-  pickerBox: {
-    flex: 1,
+  whenCopy: { flex: 1, minWidth: 0 },
+  clockRow: { flexDirection: 'row', alignItems: 'baseline', gap: 8 },
+  meridiem: { marginBottom: 6 },
+  whenIcon: {
+    width: 40,
+    height: 40,
     borderWidth: 1,
-    paddingHorizontal: 12,
-    paddingVertical: 11,
-    minHeight: 64,
+    alignItems: 'center',
     justifyContent: 'center',
   },
-  pickerWrap: {
-    borderWidth: 1,
-    padding: 12,
-    marginTop: 10,
-    alignItems: 'center',
-    gap: 8,
-  },
-  label: { marginTop: 20, marginBottom: 8 },
-  wrapRow: { flexDirection: 'row', flexWrap: 'wrap', gap: 7 },
-  priority: {
-    flexDirection: 'row',
-    alignItems: 'center',
-    gap: 6,
-    borderWidth: 1,
-    paddingHorizontal: 12,
-    paddingVertical: 8,
-  },
-  dot: { width: 6, height: 6, borderRadius: 999 },
-  swatches: { flexDirection: 'row', flexWrap: 'wrap', gap: 4 },
+  colorSection: { paddingHorizontal: 16, paddingTop: 18 },
+  swatches: { flexDirection: 'row', flexWrap: 'wrap', gap: 6, marginTop: 10 },
   swatchWrap: {
-    width: 36,
-    height: 36,
+    width: 38,
+    height: 38,
     borderWidth: 1.5,
     alignItems: 'center',
     justifyContent: 'center',
@@ -521,36 +363,18 @@ const styles = StyleSheet.create({
     alignItems: 'center',
     justifyContent: 'center',
   },
-  colorPreview: {
-    marginTop: 12,
-    borderTopWidth: 1,
+  switchBlock: {
     borderBottomWidth: 1,
-    flexDirection: 'row',
-    overflow: 'hidden',
+    paddingHorizontal: 16,
   },
-  previewRail: { width: 4 },
-  previewBody: { flex: 1, paddingVertical: 11, paddingHorizontal: 12, gap: 3 },
-  remind: {
-    borderWidth: 1,
-    paddingHorizontal: 12,
-    paddingVertical: 8,
-  },
-  alarmBox: {
-    borderTopWidth: 1,
-    borderBottomWidth: 1,
-    paddingHorizontal: 0,
-    marginTop: 16,
-  },
-  repeatRow: {
-    marginTop: 16,
-    borderTopWidth: 1,
-    paddingTop: 2,
-  },
-  error: { marginTop: 14 },
+  switchTop: { borderTopWidth: 1, marginTop: 18 },
+  error: { marginTop: 14, paddingHorizontal: 16 },
+  deleteWrap: { paddingHorizontal: 16, marginTop: 22 },
   missing: {
     flex: 1,
     alignItems: 'center',
     justifyContent: 'center',
     gap: 14,
+    paddingHorizontal: 16,
   },
 });

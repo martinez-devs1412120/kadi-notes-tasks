@@ -17,28 +17,33 @@ export function SearchBar({
   const t = useTheme();
   return (
     <View style={[styles.wrap, { borderBottomColor: t.lineStrong }]}>
-      <Icon name="search" size={15} color={t.ink2} />
-      <TextInput
-        value={value}
-        onChangeText={onChangeText}
-        placeholder={placeholder}
-        placeholderTextColor={t.ink3}
-        autoCorrect={false}
-        returnKeyType="search"
-        style={[styles.input, { color: t.ink }]}
-      />
+      <View style={styles.row}>
+        <Icon name="search" size={15} color={t.ink2} />
+        <TextInput
+          value={value}
+          onChangeText={onChangeText}
+          placeholder={placeholder}
+          placeholderTextColor={t.ink3}
+          autoCorrect={false}
+          returnKeyType="search"
+          style={[styles.input, { color: t.ink }]}
+        />
+      </View>
     </View>
   );
 }
 
 const styles = StyleSheet.create({
   wrap: {
+    borderBottomWidth: 1,
+    marginTop: 12,
+    marginBottom: 0,
+  },
+  row: {
     flexDirection: 'row',
     alignItems: 'center',
     gap: 9,
-    borderBottomWidth: 1,
-    paddingHorizontal: 0,
-    marginTop: 16,
+    paddingHorizontal: 16,
   },
   input: {
     flex: 1,

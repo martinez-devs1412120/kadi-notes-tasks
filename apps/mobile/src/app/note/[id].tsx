@@ -204,7 +204,6 @@ const styles = StyleSheet.create({
     width: '100%',
     alignSelf: 'center',
     maxWidth: MAX_CONTENT_WIDTH,
-    paddingHorizontal: 20,
     paddingTop: 6,
   },
   noteHead: {
@@ -212,6 +211,7 @@ const styles = StyleSheet.create({
     alignItems: 'center',
     justifyContent: 'space-between',
     marginBottom: 10,
+    paddingHorizontal: 16,
   },
   titleInput: {
     fontFamily: FONTS.bold,
@@ -219,7 +219,7 @@ const styles = StyleSheet.create({
     lineHeight: 35,
     letterSpacing: -0.8,
     paddingVertical: 6,
-    paddingHorizontal: 0,
+    paddingHorizontal: 16,
   },
   contentInput: {
     flex: 1,
@@ -228,7 +228,7 @@ const styles = StyleSheet.create({
     lineHeight: 26,
     paddingTop: 14,
     paddingBottom: 10,
-    paddingHorizontal: 0,
+    paddingHorizontal: 16,
   },
   footer: {
     flexDirection: 'row',
@@ -236,6 +236,7 @@ const styles = StyleSheet.create({
     justifyContent: 'space-between',
     gap: 12,
     paddingVertical: 11,
+    paddingHorizontal: 16,
     borderTopWidth: 1,
   },
   missing: {

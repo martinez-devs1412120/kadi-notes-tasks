@@ -23,6 +23,7 @@ const styles = StyleSheet.create({
   wrap: {
     alignItems: 'center',
     paddingVertical: 44,
+    paddingHorizontal: 16,
     gap: 12,
     borderTopWidth: 1,
   },

@@ -29,29 +29,19 @@ export function Screen({
   scrollRef?: RefObject<ScrollViewInstance | null>;
 }) {
   const t = useTheme();
-  const { gutter, maxWidth } = useResponsive();
+  const { maxWidth } = useResponsive();
   return (
     <SafeAreaView style={[styles.safe, { backgroundColor: t.bg }]} edges={['top']}>
       {scroll ? (
         <ScrollView
           ref={scrollRef}
-          contentContainerStyle={[
-            styles.content,
-            { paddingHorizontal: gutter, maxWidth },
-            contentStyle,
-          ]}
+          contentContainerStyle={[styles.content, { maxWidth }, contentStyle]}
           keyboardShouldPersistTaps="handled"
           showsVerticalScrollIndicator={false}>
           {children}
         </ScrollView>
       ) : (
-        <View
-          style={[
-            styles.content,
-            styles.fill,
-            { paddingHorizontal: gutter, maxWidth },
-            contentStyle,
-          ]}>
+        <View style={[styles.content, styles.fill, { maxWidth }, contentStyle]}>
           {children}
         </View>
       )}
@@ -124,6 +114,7 @@ const styles = StyleSheet.create({
     gap: 10,
     marginTop: 14,
     marginBottom: 18,
+    paddingHorizontal: 16,
   },
   pageRule: { flex: 1 },
   header: {
@@ -131,6 +122,7 @@ const styles = StyleSheet.create({
     alignItems: 'center',
     justifyContent: 'space-between',
     gap: 12,
+    paddingHorizontal: 16,
     paddingBottom: 4,
   },
   headerLeft: { flexDirection: 'row', alignItems: 'center', gap: 10 },
@@ -150,6 +142,5 @@ const styles = StyleSheet.create({
     height: 8,
     borderRadius: 999,
     borderWidth: 1.5,
-    borderColor: '#BEC1AF',
   },
 });

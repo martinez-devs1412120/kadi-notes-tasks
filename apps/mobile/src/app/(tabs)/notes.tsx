@@ -206,7 +206,7 @@ export default function NotesScreen() {
 }
 
 const styles = StyleSheet.create({
-  masthead: { marginTop: 14 },
+  masthead: { marginTop: 14, paddingHorizontal: 16 },
   metaRow: {
     flexDirection: 'row',
     alignItems: 'center',
@@ -267,6 +267,7 @@ const styles = StyleSheet.create({
   card: {
     borderTopWidth: 1,
     paddingVertical: 15,
+    paddingHorizontal: 16,
   },
   cardTop: {
     flexDirection: 'row',

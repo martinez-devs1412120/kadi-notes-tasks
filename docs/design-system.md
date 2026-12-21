@@ -69,13 +69,17 @@ meaning.
   clips overflow. It is visual ballast, so keep it out of the accessibility tree.
 - Content is capped at 760 px and centred, so tablets and foldables do not
   stretch the editorial column.
+- Sections are full-bleed edge to edge. `Screen` applies no side gutter, so
+  orange blocks, dark panels, rules, list rows and the bottom bar reach the
+  screen edge; copy and controls inside each section carry their own 16 px
+  inset instead.
 - Content tabs (Notes, Monitor, Settings) follow the same rhythm: `BrandHeader`
   (avatar left, 3x3 dot grid right), tracked date, page title, one display
   numeral, a rule, the content stack, then an orange `AlertPanel` when something
   needs attention.
-- The Tasks home screen is the exception: a tracked date, one full-width orange
-  add block and the bottom bar. The add block expands a circular menu instead of
-  opening a sheet.
+- The Tasks home screen is the exception: a full-width orange add block, the
+  underline search, the task list and the bottom bar. The add block expands a
+  circular menu instead of opening a sheet.
 
 ## Primitives
 
@@ -87,9 +91,10 @@ meaning.
 | `AlertPanel` | `ui/AlertPanel.tsx` | Orange panel, outlined mark, translucent circle arrow, 58 px figure, cream hatch |
 | `DotMatrix` | `ui/DotMatrix.tsx` | 3x3 mark in the top-right; opens Settings |
 | `BrandHeader` | `ui/Screen.tsx` | Circular avatar, optional subtitle, dot grid |
-| `Screen` | `ui/Screen.tsx` | Safe area, scroll container, responsive gutter |
+| `Screen` | `ui/Screen.tsx` | Safe area, scroll container, responsive width cap |
 | `PageTitle` | `ui/Screen.tsx` | Ruled heading for secondary screens |
-| `KadiTabBar` | `KadiTabBar.tsx` | Dark olive bar, raised orange Add button, dark Add sheet |
+| `KadiTabBar` | `KadiTabBar.tsx` | Full-width dark olive bar, raised orange Add button, dark Add sheet |
+| `WhenSheet` | `components/WhenSheet.tsx` | Rolling date + time sheet for the alarm editor |
 
 Supporting controls (`Button`, `Field`, `SearchBar`, `Segmented`, `SwitchRow`,
 `IconButton`, `EmptyState`, `ProgressRing`, `TaskRow`, `RailCharts`,
@@ -97,19 +102,32 @@ Supporting controls (`Button`, `Field`, `SearchBar`, `Segmented`, `SwitchRow`,
 
 ## Screen recipes
 
-- **Tasks (home):** deliberately reduced to a tracked date and a full-width
-  orange **+** block. Tapping it expands a circular dark menu with **New alarm**
-  and **New note**. There is no masthead, stat block, alert panel, quick cards,
-  search, range filter or task list on this screen for now.
-- **Notes:** note-count numeral, orange **Quick capture** panel, underline search
-  and numbered ruled note rows.
-- **Monitor:** 30-day completion numeral, orange **Missed / 30 days** panel,
-  dark four-figure block, hatch-fill weekly bars, 30-day donut and line chart,
-  18-week dot grid and square month calendar.
-- **Settings:** version numeral, dark "No account. No cloud." block, sharp
-  segmented controls, square toggles and underline fields.
-- **Editors:** ruled top bar, display title, underline fields and a pinned save
-  action. Long notes must keep scrolling above the keyboard.
+- **Tasks (home):** a full-width orange **+** block, the underline search and
+  one task list of live tasks sorted by date and time. Rows show time, the
+  daily/late marker, title, optional details and check/edit controls; priority,
+  date labels and status containers are gone. Tapping **+** expands the circular
+  dark menu with **New alarm** and **New note**. There is no masthead, stat
+  block, overdue panel, segmented range filter or tracked date line.
+- **Notes:** note-count numeral, full-width orange **Quick capture** panel,
+  underline search and numbered ruled note rows.
+- **Monitor:** 30-day completion numeral, full-width orange **Missed / 30 days**
+  panel, dark four-figure block, hatch-fill weekly bars, 30-day donut and line
+  chart, 18-week dot grid and square month calendar.
+- **Settings:** version numeral, full-width dark "No account. No cloud." block,
+  sharp segmented controls, square toggles and underline fields.
+- **Alarm editor:** ruled top bar, one tappable alarm-time trigger (display
+  clock and clock icon), the existing **Task** and **Details (optional)**
+  underline fields, color swatches, alarm and repeat switches, then delete.
+  There are no "Alarm setup"/"Alarm time" headings, priority chips, separate
+  date/time boxes, preview block or reminder lead-time chips. Tapping the clock
+  opens the single `WhenSheet`: quick date chips (Today, Tomorrow, In a week)
+  and four rolling columns (date, hour, minute, AM/PM) in the dark sheet with an
+  orange selection band and a Done action. The editor keeps `priority` and
+  `remindBefore` on saved records for backup compatibility (`remindBefore` is
+  stored as `0`).
+- **Note editor:** ruled top bar, display title, full-height body and footer;
+  sections are flush to the edges with text inset 16 px. Long notes must keep
+  scrolling above the keyboard.
 
 ## Icons and splash
 
