@@ -1,6 +1,6 @@
 # Kadi design system: Sage & Signal
 
-The native app in `apps/mobile` uses one editorial system across every tab and
+The native app in `apps/mobile` uses one editorial system across every screen and
 editor: a muted sage canvas, near-black olive ink, a single orange-red signal
 colour, oversized monospaced numerals, hairline rules and vertical hatch blocks.
 Cards, shadows and decorative gradients are deliberately absent.
@@ -65,7 +65,7 @@ meaning.
 
 - Spacing scale: `4 / 8 / 12 / 16 / 22 / 32`.
 - Radii are nearly square: `2 / 3 / 4 / 6`. Full pills are reserved for avatars,
-  checkmarks and the circular arrow button.
+  checkmarks, the Orbit menu circle/hub and the circular arrow button.
 - `shadow` and `shadowLg` are both elevation 0. Depth comes from rules and hatch,
   not from drop shadows.
 - `Hatch` draws 1 px vertical strokes with a 3 px gap (26 lines by default) and
@@ -73,10 +73,10 @@ meaning.
 - Content is capped at 760 px and centred, so tablets and foldables do not
   stretch the editorial column.
 - Sections are full-bleed edge to edge. `Screen` applies no side gutter, so
-  orange blocks, dark panels, rules, list rows and the bottom bar reach the
+  orange blocks, dark panels, rules, list rows and editor bars reach the
   screen edge; copy and controls inside each section carry their own 16 px
   inset instead.
-- Content tabs (Notes, Monitor, Settings) follow the same rhythm: `BrandHeader`
+- Content screens (Notes, Monitor, Settings) follow the same rhythm: `BrandHeader`
   (avatar left, 3x3 dot grid right), tracked date, page title, one display
   numeral, a rule, the content stack, then an orange `AlertPanel` when something
   needs attention.
