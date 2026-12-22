@@ -117,7 +117,6 @@ export default function HomeScreen() {
       </View>
 
       <View style={styles.addArea}>
-        <View style={[styles.addFrame, { borderColor: t.lineStrong }]} />
         <Pressable
           accessibilityRole="button"
           accessibilityLabel="Open navigation"
@@ -126,18 +125,15 @@ export default function HomeScreen() {
             setMenuOpen(true);
           }}
           style={({ pressed }) => [
-            styles.addWrap,
-            pressed && { transform: [{ translateX: 3 }, { translateY: 3 }] },
+            styles.addButton,
+            { backgroundColor: t.alert, opacity: pressed ? 0.8 : 1 },
           ]}>
-          <View style={[styles.addShadow, { backgroundColor: t.ink }]} />
-          <View style={[styles.addButton, { backgroundColor: t.alert, borderColor: t.ink }]}>
-            <View style={styles.plus}>
-              <View style={[styles.plusBar, styles.plusHorizontal, { backgroundColor: t.alertInk }]} />
-              <View style={[styles.plusBar, styles.plusVertical, { backgroundColor: t.alertInk }]} />
-            </View>
-            <View style={[styles.corner, styles.cornerTop, { backgroundColor: t.alertInk }]} />
-            <View style={[styles.corner, styles.cornerBottom, { backgroundColor: t.alertInk }]} />
+          <View style={styles.plus}>
+            <View style={[styles.plusBar, styles.plusHorizontal, { backgroundColor: t.alertInk }]} />
+            <View style={[styles.plusBar, styles.plusVertical, { backgroundColor: t.alertInk }]} />
           </View>
+          <View style={[styles.corner, styles.cornerTop, { backgroundColor: t.alertInk }]} />
+          <View style={[styles.corner, styles.cornerBottom, { backgroundColor: t.alertInk }]} />
         </Pressable>
       </View>
 
@@ -248,28 +244,9 @@ const styles = StyleSheet.create({
     justifyContent: 'center',
     paddingVertical: 26,
   },
-  addFrame: {
-    position: 'absolute',
-    width: 136,
-    height: 136,
-    borderWidth: 1,
-    opacity: 0.55,
-  },
-  addWrap: {
-    width: 116,
-    height: 116,
-  },
-  addShadow: {
-    position: 'absolute',
-    left: 8,
-    top: 8,
-    width: 108,
-    height: 108,
-  },
   addButton: {
-    width: 108,
-    height: 108,
-    borderWidth: 2,
+    width: 112,
+    height: 112,
     alignItems: 'center',
     justifyContent: 'center',
   },

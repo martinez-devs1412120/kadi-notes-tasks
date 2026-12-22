@@ -39,7 +39,6 @@ export function OrbitDock() {
           setOpen(true);
         }}
         style={({ pressed }) => [styles.buttonWrap, { opacity: pressed ? 0.78 : 1 }]}>
-        <View style={[styles.shadow, { backgroundColor: t.alert }]} />
         <View style={[styles.button, { backgroundColor: t.panel, borderColor: t.panelInk }]}>
           <Icon name="plus" size={22} color={t.panelInk} />
           <View style={[styles.dot, { backgroundColor: t.alert }]} />
@@ -67,8 +66,7 @@ const styles = StyleSheet.create({
     alignItems: 'center',
     zIndex: 20,
   },
-  buttonWrap: { width: 54, height: 54 },
-  shadow: { position: 'absolute', left: 4, top: 4, width: 50, height: 50 },
+  buttonWrap: { width: 50, height: 50 },
   button: {
     width: 50,
     height: 50,

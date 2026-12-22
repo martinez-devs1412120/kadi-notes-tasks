@@ -375,7 +375,6 @@ export function OrbitMenu({
                     : item.tone === 'paper'
                       ? t.panel
                       : t.panelInk;
-                const shadow = item.tone === 'alert' ? t.panelInk : t.alert;
 
                 return (
                   <Animated.View
@@ -391,13 +390,6 @@ export function OrbitMenu({
                         transform: [{ translateX: tx }, { translateY: ty }, { rotate }, { scale }],
                       },
                     ]}>
-                    <View
-                      pointerEvents="none"
-                      style={[
-                        styles.tileShadow,
-                        { width: tile, height: tile, backgroundColor: shadow },
-                      ]}
-                    />
                     <Pressable
                       accessibilityRole="button"
                       accessibilityLabel={item.label}
@@ -517,7 +509,6 @@ const styles = StyleSheet.create({
     bottom: 12,
   },
   tileWrap: { position: 'absolute' },
-  tileShadow: { position: 'absolute', left: 4, top: 4 },
   tile: {
     borderWidth: 1.5,
     alignItems: 'center',
