@@ -30,7 +30,7 @@ type scale and shared editorial primitives are documented in
   **Add note**, **Monitor** and **Settings**, plus a combined alarm workspace
   containing the alarm form, search bar and alarm list.
 
-**Android download:** [Kadi 1.8.0 APK](https://github.com/martinez-devs1412120/kadi-notes-tasks/releases/latest).
+**Android download:** [Kadi 1.8.1 APK](https://github.com/martinez-devs1412120/kadi-notes-tasks/releases/latest).
 Install it over an older Kadi build to update in place and keep local data. The
 [release notes](https://github.com/martinez-devs1412120/kadi-notes-tasks/releases/latest)
 include install steps, alarm behavior, and a quick test checklist.

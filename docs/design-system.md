@@ -67,7 +67,8 @@ meaning.
 - Radii are nearly square: `2 / 3 / 4 / 6`. Full pills are reserved for avatars,
   checkmarks, the Orbit menu circle/hub and the circular arrow button.
 - `shadow` and `shadowLg` are both elevation 0. Depth comes from rules and hatch,
-  not from drop shadows.
+  not from drop shadows. Controls and tiles sit flat on the canvas with no offset
+  shadow layer, backing frame or raised container behind them.
 - `Hatch` draws 1 px vertical strokes with a 3 px gap (26 lines by default) and
   clips overflow. It is visual ballast, so keep it out of the accessibility tree.
 - Content is capped at 760 px and centred, so tablets and foldables do not
@@ -117,7 +118,8 @@ Supporting controls (`Button`, `Field`, `SearchBar`, `Segmented`, `SwitchRow`,
 - **Orbit menu:** full-screen dark circle. Tiles for **Add alarm** (orange),
   **Add note** (cream) and outlined **Monitor** / **Settings** unwind along a
   dotted spiral with staggered rotation, inside a slowly rotating dashed ring.
-  The center hub is **Home**. Each tile shows only an icon and its name.
+  The center hub is **Home**. Each tile shows only an icon and its name, on a
+  flat fill or hairline border with no offset shadow layer.
 - **Alarm workspace:** opens from **Add alarm** as a full-height modal: the
   inline new-alarm form (clock trigger, task, details, color, alarm/repeat
   switches, save), then the ruled **Alarm list**, the underline search and task
