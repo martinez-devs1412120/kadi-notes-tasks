@@ -1,16 +1,24 @@
-import { Tabs } from 'expo-router/js-tabs';
+import { Stack } from 'expo-router';
 
-import { KadiTabBar } from '@/components/KadiTabBar';
+import { OrbitDock } from '@/components/OrbitDock';
+import { useTheme } from '@/hooks/useTheme';
 
 export default function TabsLayout() {
+  const t = useTheme();
   return (
-    <Tabs
-      screenOptions={{ headerShown: false }}
-      tabBar={(props) => <KadiTabBar {...props} />}>
-      <Tabs.Screen name="index" options={{ title: 'Tasks' }} />
-      <Tabs.Screen name="notes" options={{ title: 'Notes' }} />
-      <Tabs.Screen name="monitor" options={{ title: 'Monitor' }} />
-      <Tabs.Screen name="settings" options={{ title: 'Settings' }} />
-    </Tabs>
+    <>
+      <Stack
+        screenOptions={{
+          headerShown: false,
+          animation: 'fade',
+          contentStyle: { backgroundColor: t.bg },
+        }}>
+        <Stack.Screen name="index" />
+        <Stack.Screen name="notes" />
+        <Stack.Screen name="monitor" />
+        <Stack.Screen name="settings" />
+      </Stack>
+      <OrbitDock />
+    </>
   );
 }

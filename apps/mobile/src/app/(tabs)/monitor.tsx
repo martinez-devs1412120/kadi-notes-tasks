@@ -161,11 +161,11 @@ export default function MonitorScreen() {
         caption={
           stats.missed30 > 0 ? 'tasks not completed · open tasks' : 'tasks completed · open tasks'
         }
-        onPress={() => router.push('/')}
+        onPress={() => router.push('/alarms')}
         accessibilityLabel={
           stats.missed30 > 0
-            ? `${stats.missed30} tasks missed in the last 30 days. Open tasks.`
-            : `No missed tasks in the last 30 days. Open tasks.`
+            ? `${stats.missed30} tasks missed in the last 30 days. Open alarms.`
+            : `No missed tasks in the last 30 days. Open alarms.`
         }
       />
 

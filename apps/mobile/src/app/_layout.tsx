@@ -1,3 +1,4 @@
+import { ArchivoBlack_400Regular } from '@expo-google-fonts/archivo-black/400Regular';
 import { Inter_400Regular } from '@expo-google-fonts/inter/400Regular';
 import { Inter_500Medium } from '@expo-google-fonts/inter/500Medium';
 import { Inter_600SemiBold } from '@expo-google-fonts/inter/600SemiBold';
@@ -38,6 +39,7 @@ function NotificationBridge() {
 
 function Shell() {
   const [fontsLoaded, fontError] = useFonts({
+    ArchivoBlack_400Regular,
     Inter_400Regular,
     Inter_500Medium,
     Inter_600SemiBold,
@@ -77,6 +79,10 @@ function Shell() {
           animation: 'slide_from_right',
         }}>
         <Stack.Screen name="(tabs)" />
+        <Stack.Screen
+          name="alarms"
+          options={{ presentation: 'modal', animation: 'slide_from_bottom' }}
+        />
         <Stack.Screen
           name="task/[id]"
           options={{ presentation: 'modal', animation: 'slide_from_bottom' }}

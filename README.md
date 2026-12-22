@@ -26,10 +26,11 @@ type scale and shared editorial primitives are documented in
 - **Custom alarm sounds** picked from the phone, with bundled tones as fallback.
 - Local-first storage with no account, server or network dependency.
 - JSON backup export/import compatible with the web app.
-- Same Tasks / Notes / Monitor / Settings tabs, with one-tap **New alarm** and
-  **New note** actions.
+- A minimal clock-first home with a spiral **+** menu for **Add alarm**,
+  **Add note**, **Monitor** and **Settings**, plus a combined alarm workspace
+  containing the alarm form, search bar and alarm list.
 
-**Android download:** [Kadi 1.7.0 APK](https://github.com/martinez-devs1412120/kadi-notes-tasks/releases/latest).
+**Android download:** [Kadi 1.8.0 APK](https://github.com/martinez-devs1412120/kadi-notes-tasks/releases/latest).
 Install it over an older Kadi build to update in place and keep local data. The
 [release notes](https://github.com/martinez-devs1412120/kadi-notes-tasks/releases/latest)
 include install steps, alarm behavior, and a quick test checklist.

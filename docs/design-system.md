@@ -47,7 +47,10 @@ meaning.
 ## Typography
 
 - **UI type:** Inter 400/500/600/700/800/900 through
-  `@expo-google-fonts/inter`. No other font package is used.
+  `@expo-google-fonts/inter`.
+- **Display type:** Archivo Black (400) through
+  `@expo-google-fonts/archivo-black`, reserved for the home live clock, the home
+  date-day numeral and the **K** brand mark.
 - **Numerals:** the platform monospace face (`Menlo` on iOS, `monospace` on
   Android), bold and tabular. This is what makes the figures read like a printed
   budget sheet.
@@ -77,9 +80,11 @@ meaning.
   (avatar left, 3x3 dot grid right), tracked date, page title, one display
   numeral, a rule, the content stack, then an orange `AlertPanel` when something
   needs attention.
-- The Tasks home screen is the exception: a full-width orange add block, the
-  underline search, the task list and the bottom bar. The add block expands a
-  circular menu instead of opening a sheet.
+- Home is the exception: the live clock sits above a single square orange **+**,
+  the date strip sits below it, and there is no bottom bar. **+** opens the dark
+  circular Orbit menu; Notes, Monitor and Settings keep a small square **+** dock
+  that opens the same menu. The task list and search live in the alarm workspace
+  instead of on Home.
 
 ## Primitives
 
@@ -93,7 +98,9 @@ meaning.
 | `BrandHeader` | `ui/Screen.tsx` | Circular avatar, optional subtitle, dot grid |
 | `Screen` | `ui/Screen.tsx` | Safe area, scroll container, responsive width cap |
 | `PageTitle` | `ui/Screen.tsx` | Ruled heading for secondary screens |
-| `KadiTabBar` | `KadiTabBar.tsx` | Full-width dark olive bar, raised orange Add button, dark Add sheet |
+| `OrbitMenu` | `OrbitMenu.tsx` | Dark circular spiral menu: Add alarm, Add note, Monitor, Settings plus a Home hub |
+| `OrbitDock` | `OrbitDock.tsx` | Square **+** dock on Notes, Monitor and Settings that reopens the menu |
+| `AlarmComposer` | `AlarmComposer.tsx` | Inline new-alarm form used by the alarm workspace |
 | `WhenSheet` | `components/WhenSheet.tsx` | Rolling date + time sheet for the alarm editor |
 
 Supporting controls (`Button`, `Field`, `SearchBar`, `Segmented`, `SwitchRow`,
@@ -102,12 +109,19 @@ Supporting controls (`Button`, `Field`, `SearchBar`, `Segmented`, `SwitchRow`,
 
 ## Screen recipes
 
-- **Tasks (home):** a full-width orange **+** block, the underline search and
-  one task list of live tasks sorted by date and time. Rows show time, the
-  daily/late marker, title, optional details and check/edit controls; priority,
-  date labels and status containers are gone. Tapping **+** expands the circular
-  dark menu with **New alarm** and **New note**. There is no masthead, stat
-  block, overdue panel, segmented range filter or tracked date line.
+- **Home:** live 12-hour clock with AM/PM in Archivo Black, a meta rule, a square
+  orange **+** button and a three-cell date strip (weekday, day, month + year).
+  The top bar holds the **K** mark and a notes-count shortcut to the Notes
+  archive. There is no task list, search bar, masthead, stat block, overdue
+  panel or bottom navigation.
+- **Orbit menu:** full-screen dark circle. Tiles for **Add alarm** (orange),
+  **Add note** (cream) and outlined **Monitor** / **Settings** unwind along a
+  dotted spiral with staggered rotation, inside a slowly rotating dashed ring.
+  The center hub is **Home**. Each tile shows only an icon and its name.
+- **Alarm workspace:** opens from **Add alarm** as a full-height modal: the
+  inline new-alarm form (clock trigger, task, details, color, alarm/repeat
+  switches, save), then the ruled **Alarm list**, the underline search and task
+  rows. Notification taps land here and highlight the due row.
 - **Notes:** note-count numeral, full-width orange **Quick capture** panel,
   underline search and numbered ruled note rows.
 - **Monitor:** 30-day completion numeral, full-width orange **Missed / 30 days**
@@ -140,7 +154,8 @@ orange.
 
 - Read colours from `useTheme()`; do not hard-code hex values in screens.
 - Prefer `Rule` and `Hatch` over borders, cards and shadows.
-- Keep numerals in the mono face and tabular.
+- Keep numerals in the mono face and tabular, except the home clock/date which
+  use the Archivo Black display face.
 - Preserve the 3x3 dot grid as the shortcut to Settings.
 - Keep touch targets at least 44x44 and give icon-only controls an accessible
   label.

@@ -21,9 +21,12 @@ separate and keeps deploying to GitHub Pages.
 - An editorial sage design system with light and dark themes: muted sage canvas,
   near-black olive ink, oversized monospaced numerals with a faded trailing
   digit, hairline rules, vertical-line hatch blocks, full-bleed sections and an
-  orange-red alert panel. One-tap **New alarm** / **New note** actions and a
-  centered Add menu make capture fast. New alarms use one combined rolling
-  date + time sheet instead of system pickers.
+  orange-red alert panel. Home is a live Archivo Black clock above a single
+  square **+** and the date strip. **+** opens a spiral Orbit menu for **Add
+  alarm**, **Add note**, **Monitor** and **Settings**; the bottom tab bar is
+  gone. **Add alarm** opens the combined alarm workspace with the inline form,
+  search bar and alarm list. New alarms use one combined rolling date + time
+  sheet instead of system pickers.
 
 There is no cloud sync or remote push. The app has no network code and needs no
 environment variables or backend.
@@ -32,7 +35,7 @@ environment variables or backend.
 
 Download the latest APK from
 [GitHub Releases](https://github.com/martinez-devs1412120/kadi-notes-tasks/releases/latest)
-(`kadi-1.7.0-alarm.apk`). Install it over an older Kadi build to update in place
+(`kadi-1.8.0-alarm.apk`). Install it over an older Kadi build to update in place
 and keep local data - same package and signing certificate. The release notes
 include install steps, alarm behavior and a quick test checklist.
 
@@ -96,11 +99,12 @@ deletes it, so export a backup regularly if you want a copy outside the phone.
 ```
 src/app/                 Expo Router routes
   _layout.tsx            fonts, theme, hydration, notification/scheduler hooks
-  (tabs)/                Tasks · Notes · Monitor · Settings
+  (tabs)/                Home · Notes · Monitor · Settings (stack, no tab bar)
+  alarms.tsx             combined alarm form + search + alarm list
   task/[id].tsx          create / edit a task
   note/[id].tsx          create / edit a note
-src/components/          design system, task row, WhenSheet picker, full-screen
-                         alarm, toasts, charts
+src/components/          design system, OrbitMenu/OrbitDock, AlarmComposer,
+                         task row, WhenSheet picker, full-screen alarm, charts
 src/lib/                 pure logic: datetime, when rollers, tasks, palette,
                          reminder plan, backup validation, notification scheduling
 src/store/               persisted Zustand store and toasts
@@ -147,11 +151,17 @@ list rows reach the screen edge, with a 16 px inset only for the copy and
 controls inside them. Notes, Monitor and Settings open with the avatar mark and
 3×3 dot grid, a ruled masthead with an oversized monospaced numeral and faded
 trailing digit, a two-row stat block with a dense vertical-line hatch, and a
-full-width orange panel with a translucent circular arrow. Tasks home is
-stripped to a full-width orange **+** block, the underline search and the task
-list; **+** expands a circular dark menu with **New alarm** and **New note**.
-The bottom bar is full-width dark olive with a raised orange Add button and a
-dark Add sheet.
+full-width orange panel with a translucent circular arrow. Home is stripped to
+the live **Archivo Black** clock with AM/PM, a single square orange **+** and a
+three-cell date strip (weekday, day, month + year); the top bar keeps the **K**
+mark and a notes-count shortcut to the Notes archive. The task list and search
+now live inside the alarm workspace. Tapping **+** opens the dark circular Orbit
+menu where **Add alarm**, **Add note**, **Monitor** and **Settings** unwind along
+a spiral of square tiles with only an icon and name; the center hub returns
+**Home**. Notes, Monitor and Settings keep a small square **+** dock that opens
+the same menu. **Add alarm** opens a full-height modal with the inline alarm
+form, alarm search and alarm list. The old bottom tab bar and Add sheet are
+gone.
 
 Tasks, Notes, Monitor and Settings all use the same sharp-cornered primitives:
 hairline rules, underline fields, square checkboxes and toggles, and tracked

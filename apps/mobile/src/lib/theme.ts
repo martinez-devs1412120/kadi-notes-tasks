@@ -140,6 +140,7 @@ export const RADIUS = {
 } as const;
 
 export const FONTS = {
+  display: 'ArchivoBlack_400Regular',
   regular: 'Inter_400Regular',
   medium: 'Inter_500Medium',
   semi: 'Inter_600SemiBold',

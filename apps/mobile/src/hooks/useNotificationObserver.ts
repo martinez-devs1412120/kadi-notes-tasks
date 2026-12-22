@@ -1,7 +1,7 @@
 import * as Notifications from 'expo-notifications';
 import { router } from 'expo-router';
 import { useEffect, useRef } from 'react';
-import { AppState } from 'react-native';
+import { AppState, Platform } from 'react-native';
 
 import { fmtTime12, dateToISO, todayStr } from '@/lib/datetime';
 import {
@@ -149,7 +149,7 @@ async function applyPendingNativeAction(): Promise<void> {
       void dismissTaskNotifications(pending.taskId, pending.date);
       useUiStore.getState().focusTask(pending.taskId, pending.date);
       setTimeout(() => {
-        router.navigate('/');
+        router.navigate('/alarms');
       }, 300);
     }
     if (useAlarm.getState().alarm?.native) useAlarm.getState().dismiss();
@@ -188,6 +188,7 @@ export function useNotificationObserver(): void {
   const handledInitial = useRef(false);
 
   useEffect(() => {
+    if (Platform.OS === 'web') return;
     const received = Notifications.addNotificationReceivedListener((notification) => {
       if (AppState.currentState !== 'active') return;
       const data = notificationData(notification);
@@ -221,7 +222,7 @@ export function useNotificationObserver(): void {
       if (result.taskId && result.date) {
         useUiStore.getState().focusTask(result.taskId, result.date);
         setTimeout(() => {
-          router.navigate('/');
+          router.navigate('/alarms');
         }, 300);
       }
 
