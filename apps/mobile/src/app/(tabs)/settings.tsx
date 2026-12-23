@@ -7,10 +7,10 @@ import { useCallback, useState } from 'react';
 import { Alert, Linking, Platform, StyleSheet, View } from 'react-native';
 
 import { Button } from '@/components/ui/Button';
-import { DisplayNumber, Hatch, Rule } from '@/components/ui/Editorial';
+import { DisplayNumber } from '@/components/ui/Editorial';
 import { Icon } from '@/components/ui/Icon';
 import { Panel, SectionLabel } from '@/components/ui/Panel';
-import { BrandHeader, Screen } from '@/components/ui/Screen';
+import { BrandBar, Screen } from '@/components/ui/Screen';
 import { Segmented } from '@/components/ui/Segmented';
 import { SwitchRow } from '@/components/ui/SwitchRow';
 import { AppText } from '@/components/ui/Text';
@@ -300,7 +300,7 @@ export default function SettingsScreen() {
 
   const liveTasks = tasks.filter((task) => !task.deletedAt).length;
   const liveNotes = notes.filter((note) => !note.deletedAt).length;
-  const version = Constants.expoConfig?.version || '1.8.1';
+  const version = Constants.expoConfig?.version || '1.9.0';
   const versionHead = version.slice(0, -1);
   const versionTail = version.slice(-1);
 
@@ -320,71 +320,26 @@ export default function SettingsScreen() {
 
   return (
     <Screen>
-      <BrandHeader />
+      <BrandBar />
 
-      <View style={styles.masthead}>
-        <View style={styles.metaRow}>
-          <AppText variant="micro" color={t.ink2}>
-            Settings / Kadi
-          </AppText>
-          <AppText variant="micro" color={t.ink2}>
-            Local only
-          </AppText>
-        </View>
+      <View style={styles.headingRow}>
+        <AppText variant="label" color={t.ink2}>
+          Settings / Kadi
+        </AppText>
+      </View>
 
-        <AppText variant="label" color={t.ink2} style={styles.eyebrow}>
+      <View style={[styles.versionBand, { backgroundColor: t.panel }]}>
+        <AppText variant="label" color={t.panelMuted}>
           Current version
         </AppText>
         <DisplayNumber
           value={versionHead}
           tail={versionTail}
-          size={66}
-          style={styles.bigNumber}
+          size={46}
+          color={t.panelInk}
+          fadedColor={t.panelMuted}
+          style={styles.versionNumber}
         />
-
-        <Rule style={{ marginTop: 8 }} />
-
-        <View style={styles.statRow}>
-          <View style={styles.statCol}>
-            <View style={styles.statLine}>
-              <AppText variant="label" color={t.ink2}>
-                Tasks
-              </AppText>
-              <View style={styles.spacer} />
-              <DisplayNumber value={`${liveTasks}.`} tail="0" size={21} />
-            </View>
-            <Rule style={styles.statRule} />
-            <View style={styles.statLine}>
-              <AppText variant="label" color={t.ink2}>
-                Notes
-              </AppText>
-              <View style={styles.spacer} />
-              <DisplayNumber value={`${liveNotes}.`} tail="0" size={21} />
-            </View>
-          </View>
-          <Hatch height={84} lines={19} style={styles.statHatch} />
-        </View>
-      </View>
-
-      <View style={[styles.localBlock, { backgroundColor: t.panel }]}>
-        <View style={styles.localTop}>
-          <View style={styles.localLabelRow}>
-            <View style={[styles.localMark, { borderColor: t.panelInk }]}>
-              <View style={[styles.localMarkInner, { backgroundColor: t.alert }]} />
-            </View>
-            <AppText variant="label" color={t.panelMuted}>
-              Local only
-            </AppText>
-          </View>
-          <Icon name="smartphone" size={17} color={t.panelInk} />
-        </View>
-        <AppText variant="subtitle" color={t.panelInk} style={{ marginTop: 14 }}>
-          No account. No cloud.
-        </AppText>
-        <AppText variant="tiny" color={t.panelMuted} style={{ marginTop: 4 }}>
-          Tasks, notes and settings stay on this device.
-        </AppText>
-        <Hatch height={34} lines={24} color={t.panelMuted} style={{ marginTop: 16 }} />
       </View>
 
       <SectionLabel>01 / Appearance</SectionLabel>
@@ -605,46 +560,18 @@ export default function SettingsScreen() {
 }
 
 const styles = StyleSheet.create({
-  masthead: { marginTop: 14, paddingHorizontal: 16 },
-  metaRow: {
-    flexDirection: 'row',
-    alignItems: 'center',
-    justifyContent: 'space-between',
-    gap: 10,
+  headingRow: {
+    paddingHorizontal: 16,
+    marginTop: 14,
+    marginBottom: 8,
   },
-  eyebrow: { marginTop: 26 },
-  bigNumber: { marginTop: 2 },
-  statRow: {
-    flexDirection: 'row',
-    alignItems: 'flex-end',
-    gap: 14,
-    marginTop: 12,
+  versionBand: {
+    width: '100%',
+    paddingHorizontal: 16,
+    paddingTop: 12,
+    paddingBottom: 14,
   },
-  statCol: { flex: 1, minWidth: 0 },
-  statLine: {
-    flexDirection: 'row',
-    alignItems: 'center',
-    gap: 8,
-    minHeight: 28,
-  },
-  spacer: { flex: 1 },
-  statRule: { marginVertical: 7 },
-  statHatch: { marginBottom: 2 },
-  localBlock: { marginTop: 18, padding: 18 },
-  localTop: {
-    flexDirection: 'row',
-    alignItems: 'center',
-    justifyContent: 'space-between',
-  },
-  localLabelRow: { flexDirection: 'row', alignItems: 'center', gap: 9 },
-  localMark: {
-    width: 15,
-    height: 15,
-    borderWidth: 1,
-    alignItems: 'center',
-    justifyContent: 'center',
-  },
-  localMarkInner: { width: 5, height: 5 },
+  versionNumber: { marginTop: 4 },
   row: { flexDirection: 'row', alignItems: 'center', gap: 12 },
   rowText: { flex: 1 },
   iconTile: {

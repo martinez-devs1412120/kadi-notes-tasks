@@ -29,6 +29,7 @@ export function Segmented<T extends string>({
             key={option.id}
             accessibilityRole="button"
             accessibilityState={{ selected: active }}
+            aria-selected={active}
             onPress={() => onChange(option.id)}
             style={({ pressed }) => [
               styles.option,

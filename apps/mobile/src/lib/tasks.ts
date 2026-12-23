@@ -134,9 +134,9 @@ export function weekInfo(
 
 // --- Lists for the Tasks screen ---
 
-function matches(task: Task, query: string): boolean {
-  if (!query) return true;
-  const q = query.toLowerCase();
+export function matchesTask(task: Task, query: string): boolean {
+  const q = query.trim().toLowerCase();
+  if (!q) return true;
   return (
     task.title.toLowerCase().includes(q) ||
     (task.desc || '').toLowerCase().includes(q)
@@ -157,12 +157,12 @@ export function filterTasks(
   const all = tasks.filter(live);
 
   if (filter === 'today') {
-    return instancesOn(tasks, today).filter(({ task }) => matches(task, q));
+    return instancesOn(tasks, today).filter(({ task }) => matchesTask(task, q));
   }
 
   if (filter === 'upcoming') {
     return all
-      .filter((t) => (t.repeat === 'daily' || t.date > today) && matches(t, q))
+      .filter((t) => (t.repeat === 'daily' || t.date > today) && matchesTask(t, q))
       .map((task) => ({
         task,
         date: task.repeat === 'daily' ? today : task.date,
@@ -173,7 +173,7 @@ export function filterTasks(
   if (filter === 'overdue') {
     return all
       .filter((t) => {
-        if (!matches(t, q)) return false;
+        if (!matchesTask(t, q)) return false;
         const date = t.repeat === 'daily' ? today : t.date;
         return !isInstanceDone(t, date) && isPast(date, t.time, now);
       })
@@ -186,7 +186,7 @@ export function filterTasks(
 
   if (filter === 'done') {
     return all
-      .filter((t) => matches(t, q) && isTaskDoneAny(t))
+      .filter((t) => matchesTask(t, q) && isTaskDoneAny(t))
       .map((task) => {
         let date = today;
         if (task.repeat === 'daily') {
@@ -201,10 +201,62 @@ export function filterTasks(
   }
 
   return all
-    .filter((t) => matches(t, q))
+    .filter((t) => matchesTask(t, q))
     .map((task) => ({
       task,
       date: task.repeat === 'daily' ? today : task.date,
     }))
     .sort(byDateTime);
+}
+
+export type AlarmTab = 'incoming' | 'done';
+
+export interface AlarmBuckets {
+  incoming: DayInstance[];
+  done: DayInstance[];
+}
+
+/**
+ * Split every live alarm into what is still coming up and what is done for its
+ * current instance. Daily alarms are judged on today's instance so they stay in
+ * Incoming until today's checkmark is ticked.
+ */
+export function alarmBuckets(
+  tasks: Task[],
+  query = '',
+  now: Date = new Date(),
+): AlarmBuckets {
+  const today = todayStr(now);
+  const q = query.trim();
+  const instances = tasks
+    .filter(live)
+    .filter((task) => matchesTask(task, q))
+    .map((task) => ({
+      task,
+      date: task.repeat === 'daily' ? today : task.date,
+    }));
+  return {
+    incoming: instances
+      .filter(({ task, date }) => !isInstanceDone(task, date))
+      .sort(byDateTime),
+    done: instances
+      .filter(({ task, date }) => isInstanceDone(task, date))
+      .sort(byDateTime),
+  };
+}
+
+/** done/total scheduled across `days` days ending at endDate (inclusive). */
+export function rangeInfo(
+  tasks: Task[],
+  endDate: string,
+  days: number,
+): { total: number; done: number } {
+  let total = 0;
+  let done = 0;
+  for (let i = 0; i < days; i++) {
+    const info = dayInfo(tasks, addDays(endDate, -i));
+    total += info.total;
+    done += info.done;
+  }
+  return { total, done };
 }

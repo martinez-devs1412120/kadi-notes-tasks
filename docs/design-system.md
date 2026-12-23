@@ -2,8 +2,9 @@
 
 The native app in `apps/mobile` uses one editorial system across every screen and
 editor: a muted sage canvas, near-black olive ink, a single orange-red signal
-colour, oversized monospaced numerals, hairline rules and vertical hatch blocks.
-Cards, shadows and decorative gradients are deliberately absent.
+colour, oversized monospaced numerals, full-bleed flat colour fields and hairline
+rules. Cards, shadows, gradients and offset backing layers are deliberately
+absent; the vertical hatch block survives only on the full-screen alarm.
 
 Tokens live in [`apps/mobile/src/lib/theme.ts`](../apps/mobile/src/lib/theme.ts).
 Shared primitives live in [`apps/mobile/src/components/ui/`](../apps/mobile/src/components/ui).
@@ -70,67 +71,95 @@ meaning.
   not from drop shadows. Controls and tiles sit flat on the canvas with no offset
   shadow layer, backing frame or raised container behind them.
 - `Hatch` draws 1 px vertical strokes with a 3 px gap (26 lines by default) and
-  clips overflow. It is visual ballast, so keep it out of the accessibility tree.
+  clips overflow. It is visual ballast on the full-screen alarm, so keep it out
+  of the accessibility tree.
 - Content is capped at 760 px and centred, so tablets and foldables do not
   stretch the editorial column.
 - Sections are full-bleed edge to edge. `Screen` applies no side gutter, so
-  orange blocks, dark panels, rules, list rows and editor bars reach the
-  screen edge; copy and controls inside each section carry their own 16 px
-  inset instead.
-- Content screens (Notes, Monitor, Settings) follow the same rhythm: `BrandHeader`
-  (avatar left, 3x3 dot grid right), tracked date, page title, one display
-  numeral, a rule, the content stack, then an orange `AlertPanel` when something
-  needs attention.
-- Home is the exception: the live clock sits above a single square orange **+**,
-  the date strip sits below it, and there is no bottom bar. **+** opens the dark
-  circular Orbit menu; Notes, Monitor and Settings keep a small square **+** dock
-  that opens the same menu. The task list and search live in the alarm workspace
-  instead of on Home.
+  blocks, panels, rules, list rows and editor bars reach the screen edge; copy
+  and controls inside each section carry their own 16 px inset instead.
+- Home, Monitor and Settings open with the same square `BrandBar`: a sharp **K**
+  tile and the Kadi wordmark, with an optional square action on the right
+  (Monitor uses it for the calendar/list popup). There is no Settings shortcut
+  or dot-matrix icon.
+- Home, Add alarm, Add note, Monitor and Settings share flat full-bleed bands
+  and straight rules. Controls are square: list buttons, close buttons, fields,
+  toggles and calendar cells; circles are reserved for the Orbit menu hub and
+  the summary arrow.
+- Home is three equal edge-to-edge bands: brand and clock, orange **+**, and the
+  dark date band. The clock tucks top-right below the brand, the **+** opens the
+  dark circular Orbit menu, and Notes, Monitor and Settings keep a small square
+  **+** dock that opens the same menu. The task list and search live in the
+  alarm workspace; the note list and search live behind the note editor's list
+  icon.
 
 ## Primitives
 
 | Primitive | File | Notes |
 | --- | --- | --- |
 | `Rule` | `ui/Editorial.tsx` | One-pixel divider; the default separator everywhere |
-| `Hatch` | `ui/Editorial.tsx` | Dense vertical-line block used as ballast |
+| `Hatch` | `ui/Editorial.tsx` | Dense vertical-line block used as ballast on the alarm screen |
 | `DisplayNumber` | `ui/Editorial.tsx` | Oversized mono figure with a faded tail |
-| `AlertPanel` | `ui/AlertPanel.tsx` | Orange panel, outlined mark, translucent circle arrow, 58 px figure, cream hatch |
-| `DotMatrix` | `ui/DotMatrix.tsx` | 3x3 mark in the top-right; opens Settings |
-| `BrandHeader` | `ui/Screen.tsx` | Circular avatar, optional subtitle, dot grid |
+| `AlertPanel` | `ui/AlertPanel.tsx` | Full-bleed summary panel; dark or orange fill, outlined mark, circle arrow, 58 px figure, optional hatch |
+| `BrandBar` | `ui/Screen.tsx` | Square **K** tile and Kadi wordmark with an optional action slot |
+| `TopBar` | `ui/Screen.tsx` | Centred title bar with equal side slots for close and list buttons |
 | `Screen` | `ui/Screen.tsx` | Safe area, scroll container, responsive width cap |
-| `PageTitle` | `ui/Screen.tsx` | Ruled heading for secondary screens |
+| `IconButton` | `ui/IconButton.tsx` | Square icon, close-chevron and `ListIconButton` (list icon with zero-padded count) |
 | `OrbitMenu` | `OrbitMenu.tsx` | Dark circular spiral menu: Add alarm, Add note, Monitor, Settings plus a Home hub |
 | `OrbitDock` | `OrbitDock.tsx` | Square **+** dock on Notes, Monitor and Settings that reopens the menu |
 | `AlarmComposer` | `AlarmComposer.tsx` | Inline new-alarm form used by the alarm workspace |
+| `MonthCalendar` | `MonthCalendar.tsx` | Monday-first month grid, status fills and shared `StatusLegend` |
 | `WhenSheet` | `components/WhenSheet.tsx` | Rolling date + time sheet for the alarm editor |
 
 Supporting controls (`Button`, `Field`, `SearchBar`, `Segmented`, `SwitchRow`,
-`IconButton`, `EmptyState`, `ProgressRing`, `TaskRow`, `RailCharts`,
-`MonthCalendar`, `ToastHost`, `AlarmHost`) all consume the same tokens.
+`EmptyState`, `ProgressRing`, `TaskRow`, `ToastHost`, `AlarmHost`) all consume
+the same tokens.
 
 ## Screen recipes
 
-- **Home:** live 12-hour clock with AM/PM in Archivo Black, a meta rule, a square
-  orange **+** button and a three-cell date strip (weekday, day, month + year).
-  The top bar holds the **K** mark and a notes-count shortcut to the Notes
-  archive. There is no task list, search bar, masthead, stat block, overdue
-  panel or bottom navigation.
+- **Home:** three equal full-bleed bands. The top band holds the square `BrandBar`
+  and the live 12-hour clock tucked top-right below the brand (last minute digit
+  in `ink3`, AM/PM beside it). The middle band is the full-width orange **+**
+  button with no side margins or corner marks; tapping it opens the Orbit menu.
+  The bottom dark band anchors the date bottom-left as weekday, day numeral,
+  month and year, with no border. There is no meta line, rule, masthead, notes
+  shortcut, task list, search or bottom navigation.
 - **Orbit menu:** full-screen dark circle. Tiles for **Add alarm** (orange),
   **Add note** (cream) and outlined **Monitor** / **Settings** unwind along a
   dotted spiral with staggered rotation, inside a slowly rotating dashed ring.
   The center hub is **Home**. Each tile shows only an icon and its name, on a
   flat fill or hairline border with no offset shadow layer.
-- **Alarm workspace:** opens from **Add alarm** as a full-height modal: the
-  inline new-alarm form (clock trigger, task, details, color, alarm/repeat
-  switches, save), then the ruled **Alarm list**, the underline search and task
-  rows. Notification taps land here and highlight the due row.
-- **Notes:** note-count numeral, full-width orange **Quick capture** panel,
-  underline search and numbered ruled note rows.
-- **Monitor:** 30-day completion numeral, full-width orange **Missed / 30 days**
-  panel, dark four-figure block, hatch-fill weekly bars, 30-day donut and line
-  chart, 18-week dot grid and square month calendar.
-- **Settings:** version numeral, full-width dark "No account. No cloud." block,
-  sharp segmented controls, square toggles and underline fields.
+- **Alarm workspace:** the alarm form opens by default inside a top bar with a
+  close chevron, the **Alarms** title and a top-right `ListIconButton` holding a
+  zero-padded alarm count. The form keeps the clock trigger, **Task**,
+  **Details**, the alarm and repeat switches, a full-width orange **Save alarm**
+  bar at the bottom and no colour picker (new alarms auto-pick a palette tone).
+  The list icon opens the alarm list with equal **Incoming** / **Done** tabs
+  (Incoming first and selected by default), search above ruled task rows, and
+  notification-tap highlighting that reveals the matching row and tab.
+- **Notes list:** top bar with a close chevron, **Notes** title and count, search
+  directly above ruled note rows (title, excerpt, edited time, row number).
+  Reached from the note editor's list icon.
+- **Note editor:** top bar with a close chevron, **New note** / **Note** title
+  and a top-right `ListIconButton` holding the live note count. Below it: the
+  title field over a hairline rule, a full-height body field that scrolls long
+  notes above the keyboard, and a small footer with character count and delete.
+  The orange **Save note** bar sits full-width at the bottom like the alarm
+  form. There is no masthead or hatch. On a numbered line, pressing Tab finishes
+  the marker (`1. `) and opens the next number (`2. `) on a new line.
+- **Monitor:** square `BrandBar` with no Settings button; the top-right square
+  calendar icon opens the full-screen popup holding the month calendar and the
+  selected day's task list. The main screen keeps one full-bleed dark summary
+  panel: top label `x/y this week`, big `missed/total` figure for 30 days, and
+  `Missed / 30 days` caption, with no hatch or supporting copy. Below it, the
+  18-week dot grid with the shared **All done / Partial / Missed** legend whose
+  colours match the calendar. The completion-rate masthead, streak/best stats,
+  figures, last-7-days bars, 30-day donut/line and their rules are gone.
+- **Settings:** square `BrandBar` with no Settings button or dot matrix, a small
+  `Settings / Kadi` label, then a full-width short dark band holding
+  **Current version** and the version numeral. Below are the Appearance, Alerts,
+  Sound & vibration and Data panels with sharp segmented controls and switches.
+  There is no local-only block, phone icon, Tasks/Notes stat block or hatch.
 - **Alarm editor:** ruled top bar, one tappable alarm-time trigger (display
   clock and clock icon), the existing **Task** and **Details (optional)**
   underline fields, color swatches, alarm and repeat switches, then delete.
@@ -141,9 +170,6 @@ Supporting controls (`Button`, `Field`, `SearchBar`, `Segmented`, `SwitchRow`,
   orange selection band and a Done action. The editor keeps `priority` and
   `remindBefore` on saved records for backup compatibility (`remindBefore` is
   stored as `0`).
-- **Note editor:** ruled top bar, display title, full-height body and footer;
-  sections are flush to the edges with text inset 16 px. Long notes must keep
-  scrolling above the keyboard.
 
 ## Icons and splash
 
@@ -155,9 +181,12 @@ orange.
 ## Contributing
 
 - Read colours from `useTheme()`; do not hard-code hex values in screens.
-- Prefer `Rule` and `Hatch` over borders, cards and shadows.
+- Prefer full-bleed flat fields and hairline rules over cards, borders and shadows.
 - Keep numerals in the mono face and tabular, except the home clock/date which
   use the Archivo Black display face.
-- Preserve the 3x3 dot grid as the shortcut to Settings.
+- Use the square `BrandBar` on Home, Monitor and Settings; do not add a Settings
+  shortcut. The 3x3 dot matrix is retired.
+- Reach lists through their square list icons, not Home: alarm list from
+  **Alarms**, note list from the note editor and notes archive.
 - Keep touch targets at least 44x44 and give icon-only controls an accessible
   label.

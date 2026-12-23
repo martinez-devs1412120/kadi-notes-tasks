@@ -12,10 +12,13 @@ import {
 import { SafeAreaView } from 'react-native-safe-area-context';
 
 import { Button } from '@/components/ui/Button';
-import { Hatch, Rule } from '@/components/ui/Editorial';
+import { Rule } from '@/components/ui/Editorial';
+import { CloseButton, ListIconButton } from '@/components/ui/IconButton';
 import { Icon } from '@/components/ui/Icon';
+import { TopBar } from '@/components/ui/Screen';
 import { AppText } from '@/components/ui/Text';
 import { useTheme } from '@/hooks/useTheme';
+import { smartTab } from '@/lib/note-numbering';
 import { FONTS, MAX_CONTENT_WIDTH } from '@/lib/theme';
 import { uid } from '@/lib/uid';
 import { useStore } from '@/store/useStore';
@@ -24,7 +27,9 @@ export default function NoteEditorScreen() {
   const t = useTheme();
   const { id } = useLocalSearchParams<{ id: string }>();
   const isNew = id === 'new';
-  const note = useStore((s) => s.notes.find((item) => item.id === id && !item.deletedAt));
+  const notes = useStore((s) => s.notes);
+  const note = notes.find((item) => item.id === id && !item.deletedAt);
+  const liveNoteCount = notes.filter((item) => !item.deletedAt).length;
   const saveNote = useStore((s) => s.saveNote);
   const deleteNote = useStore((s) => s.deleteNote);
 
@@ -32,6 +37,10 @@ export default function NoteEditorScreen() {
   const [title, setTitle] = useState(note?.title || '');
   const [content, setContent] = useState(note?.content || '');
   const contentRef = useRef<TextInputInstance | null>(null);
+  const selectionRef = useRef({
+    start: note?.content?.length || 0,
+    end: note?.content?.length || 0,
+  });
 
   if (!isNew && !note) {
     return (
@@ -75,6 +84,20 @@ export default function NoteEditorScreen() {
     ]);
   };
 
+  const applyTab = (nextValue: string, cursor: number) => {
+    selectionRef.current = { start: cursor, end: cursor };
+    setContent(nextValue);
+    requestAnimationFrame(() => {
+      const node = contentRef.current as unknown as {
+        setSelection?: (start: number, end: number) => void;
+        setSelectionRange?: (start: number, end: number) => void;
+      } | null;
+      if (!node) return;
+      if (typeof node.setSelection === 'function') node.setSelection(cursor, cursor);
+      else node.setSelectionRange?.(cursor, cursor);
+    });
+  };
+
   return (
     // KeyboardAvoidingView is the outermost view so its measured frame matches
     // the window. Expo apps are edge-to-edge on Android, so the window no
@@ -84,42 +107,19 @@ export default function NoteEditorScreen() {
       style={[styles.safe, { backgroundColor: t.bg }]}
       behavior="padding">
       <SafeAreaView style={styles.fill} edges={['top', 'bottom']}>
-        <View style={styles.topBar}>
-          <Pressable
-            accessibilityRole="button"
-            accessibilityLabel="Close"
-            hitSlop={10}
-            onPress={() => router.back()}
-            style={({ pressed }) => [
-              styles.close,
-              { borderColor: t.lineStrong, backgroundColor: pressed ? t.surface2 : 'transparent' },
-            ]}>
-            <Icon name="chevron-down" size={20} color={t.ink} />
-          </Pressable>
-          <AppText variant="label" color={t.ink2}>
-            {isNew ? 'New note' : 'Note'}
-          </AppText>
-          <Pressable
-            accessibilityRole="button"
-            accessibilityLabel="Save note"
-            onPress={save}
-            style={({ pressed }) => [
-              styles.save,
-              { backgroundColor: t.btnBg, opacity: pressed ? 0.78 : 1 },
-            ]}>
-            <AppText variant="tiny" color={t.btnFg} style={styles.saveText}>
-              Save
-            </AppText>
-          </Pressable>
-        </View>
+        <TopBar
+          left={<CloseButton onPress={() => router.back()} />}
+          title={isNew ? 'New note' : 'Note'}
+          right={
+            <ListIconButton
+              label="Open note list"
+              count={liveNoteCount}
+              onPress={() => router.push('/notes')}
+            />
+          }
+        />
 
         <View style={styles.body}>
-          <View style={styles.noteHead}>
-            <AppText variant="micro" color={t.ink2}>
-              Kadi note / {isNew ? 'new' : 'edit'}
-            </AppText>
-            <Hatch height={16} lines={13} />
-          </View>
           <TextInput
             value={title}
             onChangeText={setTitle}
@@ -131,13 +131,26 @@ export default function NoteEditorScreen() {
             onSubmitEditing={() => contentRef.current?.focus()}
             style={[styles.titleInput, { color: t.ink }]}
           />
-          <Rule style={{ marginTop: 6 }} />
+          <Rule style={styles.titleRule} />
           {/* The note body scrolls inside its own full-height input. Nesting it
               in a page ScrollView is what used to trap long notes. */}
           <TextInput
             ref={contentRef}
             value={content}
             onChangeText={setContent}
+            onSelectionChange={(event) => {
+              selectionRef.current = event.nativeEvent.selection;
+            }}
+            onKeyPress={(event) => {
+              const key =
+                (event.nativeEvent as { key?: string }).key ??
+                (event as unknown as { key?: string }).key;
+              if (key !== 'Tab') return;
+              event.preventDefault();
+              const { start, end } = selectionRef.current;
+              const next = smartTab(content, start, end);
+              applyTab(next.value, next.cursor);
+            }}
             placeholder="Start writing…"
             placeholderTextColor={t.ink3}
             multiline
@@ -167,6 +180,23 @@ export default function NoteEditorScreen() {
               </AppText>
             )}
           </View>
+
+          <Pressable
+            accessibilityRole="button"
+            accessibilityLabel="Save note"
+            onPress={save}
+            style={({ pressed }) => [
+              styles.save,
+              { backgroundColor: t.alert, opacity: pressed ? 0.82 : 1 },
+            ]}>
+            <AppText
+              variant="label"
+              color={t.alertInk}
+              style={{ fontFamily: FONTS.monoBold, fontSize: 12, letterSpacing: 1.4 }}>
+              Save note
+            </AppText>
+            <Icon name="arrow-right" size={17} color={t.alertInk} />
+          </Pressable>
         </View>
       </SafeAreaView>
     </KeyboardAvoidingView>
@@ -176,42 +206,13 @@ export default function NoteEditorScreen() {
 const styles = StyleSheet.create({
   safe: { flex: 1 },
   fill: { flex: 1 },
-  topBar: {
-    flexDirection: 'row',
-    alignItems: 'center',
-    justifyContent: 'space-between',
-    paddingHorizontal: 16,
-    paddingVertical: 10,
-    gap: 12,
-  },
-  close: {
-    width: 38,
-    height: 38,
-    borderWidth: 1,
-    alignItems: 'center',
-    justifyContent: 'center',
-  },
-  save: {
-    minWidth: 64,
-    alignItems: 'center',
-    paddingHorizontal: 16,
-    paddingVertical: 11,
-    borderRadius: 1,
-  },
-  saveText: { fontSize: 11, letterSpacing: 1.1, textTransform: 'uppercase' },
   body: {
     flex: 1,
+    minHeight: 0,
     width: '100%',
     alignSelf: 'center',
     maxWidth: MAX_CONTENT_WIDTH,
     paddingTop: 6,
-  },
-  noteHead: {
-    flexDirection: 'row',
-    alignItems: 'center',
-    justifyContent: 'space-between',
-    marginBottom: 10,
-    paddingHorizontal: 16,
   },
   titleInput: {
     fontFamily: FONTS.bold,
@@ -220,15 +221,21 @@ const styles = StyleSheet.create({
     letterSpacing: -0.8,
     paddingVertical: 6,
     paddingHorizontal: 16,
+    outlineStyle: 'solid',
+    outlineWidth: 0,
   },
+  titleRule: { marginTop: 4 },
   contentInput: {
     flex: 1,
+    minHeight: 0,
     fontFamily: FONTS.regular,
     fontSize: 16,
     lineHeight: 26,
     paddingTop: 14,
     paddingBottom: 10,
     paddingHorizontal: 16,
+    outlineStyle: 'solid',
+    outlineWidth: 0,
   },
   footer: {
     flexDirection: 'row',
@@ -238,6 +245,14 @@ const styles = StyleSheet.create({
     paddingVertical: 11,
     paddingHorizontal: 16,
     borderTopWidth: 1,
+  },
+  save: {
+    minHeight: 54,
+    paddingHorizontal: 16,
+    flexDirection: 'row',
+    alignItems: 'center',
+    justifyContent: 'space-between',
+    gap: 12,
   },
   missing: {
     flex: 1,

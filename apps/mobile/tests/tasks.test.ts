@@ -1,6 +1,7 @@
 import { describe, expect, it } from 'vitest';
 
 import {
+  alarmBuckets,
   bestStreak,
   countOverdue,
   currentStreak,
@@ -8,6 +9,7 @@ import {
   filterTasks,
   instancesOn,
   isInstanceDone,
+  rangeInfo,
   toggleInstance,
   weekInfo,
 } from '@/lib/tasks';
@@ -179,5 +181,64 @@ describe('task filters', () => {
   it('searches titles and descriptions', () => {
     expect(filterTasks(tasks, 'all', 'meeting', now).map((i) => i.task.id)).toEqual(['today']);
     expect(filterTasks(tasks, 'today', 'nothing', now)).toHaveLength(0);
+  });
+});
+
+describe('alarm list buckets', () => {
+  const now = new Date(2026, 11, 3, 12, 0);
+  const tasks = [
+    make({ id: 'today', title: 'Team meeting', time: '10:00', date: '2026-12-03' }),
+    make({ id: 'done', title: 'Finished', time: '09:00', date: '2026-12-03', done: true }),
+    make({ id: 'future', title: 'Future plan', date: '2026-12-04', time: '09:00' }),
+    make({
+      id: 'daily-today-done',
+      title: 'Daily walk',
+      date: '2026-12-01',
+      time: '08:00',
+      repeat: 'daily',
+      completions: { '2026-12-03': '2026-12-03T08:05:00.000Z' },
+    }),
+    make({
+      id: 'daily-pending',
+      title: 'Daily read',
+      date: '2026-12-01',
+      time: '07:00',
+      repeat: 'daily',
+      completions: { '2026-12-02': '2026-12-02T07:05:00.000Z' },
+    }),
+    make({ id: 'gone', title: 'Deleted', deletedAt: '2026-12-02T00:00:00.000Z' }),
+  ];
+
+  it('puts unfinished alarms first and completed ones under done', () => {
+    const buckets = alarmBuckets(tasks, '', now);
+    expect(buckets.incoming.map((i) => i.task.id)).toEqual([
+      'daily-pending',
+      'today',
+      'future',
+    ]);
+    expect(buckets.incoming.every((i) => i.date === '2026-12-03' || i.date === '2026-12-04')).toBe(
+      true,
+    );
+    expect(buckets.done.map((i) => i.task.id)).toEqual(['daily-today-done', 'done']);
+  });
+
+  it('filters both buckets by the search query', () => {
+    const buckets = alarmBuckets(tasks, 'meeting', now);
+    expect(buckets.incoming.map((i) => i.task.id)).toEqual(['today']);
+    expect(buckets.done).toEqual([]);
+    expect(alarmBuckets(tasks, 'finished', now).done.map((i) => i.task.id)).toEqual(['done']);
+  });
+});
+
+describe('range summaries', () => {
+  it('sums done and total across the requested days ending today', () => {
+    const tasks = [
+      make({ id: 'a', date: '2026-12-03', done: true }),
+      make({ id: 'b', date: '2026-12-02', done: false }),
+      make({ id: 'c', date: '2026-11-30', done: true }),
+    ];
+    expect(rangeInfo(tasks, '2026-12-03', 3)).toEqual({ total: 2, done: 1 });
+    expect(rangeInfo(tasks, '2026-12-03', 5)).toEqual({ total: 3, done: 2 });
+    expect(rangeInfo([], '2026-12-03', 30)).toEqual({ total: 0, done: 0 });
   });
 });

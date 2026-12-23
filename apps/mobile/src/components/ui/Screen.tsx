@@ -2,6 +2,7 @@ import type { ReactNode, RefObject } from 'react';
 import {
   ScrollView,
   StyleSheet,
+  Text,
   View,
   type ScrollViewInstance,
   type StyleProp,
@@ -13,8 +14,6 @@ import { useResponsive } from '@/hooks/useResponsive';
 import { useTheme } from '@/hooks/useTheme';
 import { FONTS } from '@/lib/theme';
 
-import { DotMatrix } from './DotMatrix';
-import { Rule } from './Editorial';
 import { AppText } from './Text';
 
 export function Screen({
@@ -49,52 +48,52 @@ export function Screen({
   );
 }
 
-/** Ruled page heading kept for secondary screens. */
-export function PageTitle({ title, right }: { title: string; right?: ReactNode }) {
+/**
+ * Shared top-left brand lockup: a square K mark and the Kadi wordmark, with an
+ * optional right-hand slot for page actions. Home, Monitor and Settings use it.
+ */
+export function BrandBar({ right }: { right?: ReactNode }) {
   const t = useTheme();
   return (
-    <View style={styles.pageTitle}>
-      <AppText variant="label" color={t.ink2}>
-        {title}
-      </AppText>
-      <Rule style={styles.pageRule} />
-      {right}
+    <View style={styles.brandBar}>
+      <View style={styles.brandRow}>
+        <View style={[styles.brandMark, { backgroundColor: t.ink }]}>
+          <Text style={[styles.brandLetter, { color: t.bg }]}>K</Text>
+        </View>
+        <AppText variant="label" color={t.ink}>
+          Kadi
+        </AppText>
+      </View>
+      {right ? <View style={styles.brandRight}>{right}</View> : null}
     </View>
   );
 }
 
 /**
- * Reference-style header: a circular avatar mark on the left and the 3 × 3
- * dot grid on the right. The dot grid opens Settings from any tab.
+ * Centered title bar with equal side slots, used by the editor and list modals
+ * so their close and list buttons line up.
  */
-export function BrandHeader({ subtitle, right }: { subtitle?: string; right?: ReactNode }) {
+export function TopBar({
+  title,
+  left,
+  right,
+}: {
+  title: string;
+  left?: ReactNode;
+  right?: ReactNode;
+}) {
   const t = useTheme();
   return (
-    <View style={styles.header}>
-      <View style={styles.headerLeft}>
-        <View style={[styles.avatar, { backgroundColor: t.panel }]}>
-          <AppText
-            style={{
-              fontFamily: FONTS.monoBold,
-              fontWeight: '700',
-              fontSize: 15,
-              lineHeight: 18,
-              color: t.panelInk,
-            }}>
-            K
-          </AppText>
-          <View style={[styles.avatarDot, { backgroundColor: t.alert, borderColor: t.bg }]} />
-        </View>
-        {subtitle ? (
-          <AppText variant="micro" color={t.ink2}>
-            {subtitle}
-          </AppText>
-        ) : null}
-      </View>
-      <View style={styles.headerRight}>
-        {right}
-        <DotMatrix />
-      </View>
+    <View style={styles.topBar}>
+      <View style={styles.topSide}>{left}</View>
+      <AppText
+        variant="label"
+        color={t.ink}
+        numberOfLines={1}
+        style={styles.topTitle}>
+        {title}
+      </AppText>
+      <View style={[styles.topSide, styles.topSideRight]}>{right}</View>
     </View>
   );
 }
@@ -108,39 +107,36 @@ const styles = StyleSheet.create({
     paddingBottom: 150,
   },
   fill: { flex: 1 },
-  pageTitle: {
-    flexDirection: 'row',
-    alignItems: 'center',
-    gap: 10,
-    marginTop: 14,
-    marginBottom: 18,
-    paddingHorizontal: 16,
-  },
-  pageRule: { flex: 1 },
-  header: {
+  brandBar: {
     flexDirection: 'row',
     alignItems: 'center',
     justifyContent: 'space-between',
     gap: 12,
     paddingHorizontal: 16,
+    paddingTop: 4,
     paddingBottom: 4,
   },
-  headerLeft: { flexDirection: 'row', alignItems: 'center', gap: 10 },
-  headerRight: { flexDirection: 'row', alignItems: 'center', gap: 12 },
-  avatar: {
-    width: 38,
-    height: 38,
-    borderRadius: 999,
+  brandRow: { flexDirection: 'row', alignItems: 'center', gap: 10 },
+  brandMark: {
+    width: 36,
+    height: 36,
     alignItems: 'center',
     justifyContent: 'center',
   },
-  avatarDot: {
-    position: 'absolute',
-    right: 1,
-    bottom: 2,
-    width: 8,
-    height: 8,
-    borderRadius: 999,
-    borderWidth: 1.5,
+  brandLetter: {
+    fontFamily: FONTS.display,
+    fontSize: 20,
+    lineHeight: 23,
   },
+  brandRight: { flexDirection: 'row', alignItems: 'center', gap: 8 },
+  topBar: {
+    flexDirection: 'row',
+    alignItems: 'center',
+    gap: 8,
+    paddingHorizontal: 16,
+    paddingVertical: 10,
+  },
+  topSide: { width: 64, alignItems: 'flex-start' },
+  topSideRight: { alignItems: 'flex-end' },
+  topTitle: { flex: 1, textAlign: 'center' },
 });

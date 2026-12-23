@@ -8,9 +8,10 @@ import { Icon } from './Icon';
 import { AppText } from './Text';
 
 /**
- * The orange-red panel from the reference: a tracked alert label, a large
- * mono figure with a faded final digit, a translucent circle arrow and a hatch
- * block. The whole panel is one large tap target.
+ * The large summary panel used on Monitor: a tracked label, an oversized mono
+ * figure with an optional faded tail, a circle arrow and an optional hatch
+ * block. The whole panel is one large tap target. It can sit on the orange
+ * signal fill or the dark panel fill.
  */
 export function AlertPanel({
   label,
@@ -21,17 +22,25 @@ export function AlertPanel({
   accessibilityLabel,
   icon,
   style,
+  tone = 'alert',
+  showHatch = true,
 }: {
   label: string;
   value: string;
   tail?: string;
-  caption: string;
+  caption?: string;
   onPress?: () => void;
   accessibilityLabel?: string;
   icon?: ReactNode;
   style?: StyleProp<ViewStyle>;
+  tone?: 'alert' | 'panel';
+  showHatch?: boolean;
 }) {
   const t = useTheme();
+  const fg = tone === 'alert' ? t.alertInk : t.panelInk;
+  const muted = tone === 'alert' ? t.alertMuted : t.panelMuted;
+  const bg = tone === 'alert' ? t.alert : t.panel;
+  const soft = t.alertSoft;
   return (
     <Pressable
       accessibilityRole={onPress ? 'button' : undefined}
@@ -40,22 +49,27 @@ export function AlertPanel({
       onPress={onPress}
       style={({ pressed }) => [
         styles.panel,
-        { backgroundColor: t.alert, opacity: pressed ? 0.9 : 1 },
+        { backgroundColor: bg, opacity: pressed ? 0.9 : 1 },
         style,
       ]}>
       <View style={styles.top}>
         <View style={styles.labelRow}>
           {icon ?? (
-            <View style={[styles.mark, { borderColor: t.alertInk }]}>
-              <View style={[styles.markInner, { backgroundColor: t.alertInk }]} />
+            <View style={[styles.mark, { borderColor: fg }]}>
+              <View
+                style={[
+                  styles.markInner,
+                  { backgroundColor: tone === 'alert' ? fg : t.alert },
+                ]}
+              />
             </View>
           )}
-          <AppText variant="label" color={t.alertInk}>
+          <AppText variant="label" color={fg}>
             {label}
           </AppText>
         </View>
-        <View style={[styles.arrow, { backgroundColor: t.alertSoft }]}>
-          <Icon name="arrow-up-right" size={18} color={t.alertInk} />
+        <View style={[styles.arrow, { backgroundColor: soft }]}>
+          <Icon name="arrow-up-right" size={18} color={fg} />
         </View>
       </View>
 
@@ -64,20 +78,19 @@ export function AlertPanel({
           value={value}
           tail={tail}
           size={58}
-          color={t.alertInk}
-          fadedColor={t.alertMuted}
+          color={fg}
+          fadedColor={muted}
           style={styles.number}
         />
-        <Hatch
-          height={50}
-          lines={20}
-          color={t.alertMuted}
-          style={styles.hatch}
-        />
+        {showHatch ? (
+          <Hatch height={50} lines={20} color={muted} style={styles.hatch} />
+        ) : null}
       </View>
-      <AppText variant="micro" color={t.alertMuted} style={styles.caption}>
-        {caption}
-      </AppText>
+      {caption ? (
+        <AppText variant="micro" color={muted} style={styles.caption}>
+          {caption}
+        </AppText>
+      ) : null}
     </Pressable>
   );
 }

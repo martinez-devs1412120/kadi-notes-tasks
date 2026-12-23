@@ -1,10 +1,9 @@
-import { router } from 'expo-router';
 import { useState } from 'react';
 import { Pressable, StyleSheet, Text, useWindowDimensions, View } from 'react-native';
-import { SafeAreaView } from 'react-native-safe-area-context';
+import { useSafeAreaInsets } from 'react-native-safe-area-context';
 
 import { OrbitMenu } from '@/components/OrbitMenu';
-import { Icon } from '@/components/ui/Icon';
+import { BrandBar } from '@/components/ui/Screen';
 import { AppText } from '@/components/ui/Text';
 import { useNow } from '@/hooks/useNow';
 import { useTheme } from '@/hooks/useTheme';
@@ -15,153 +14,94 @@ import { FONTS } from '@/lib/theme';
 import { useStore } from '@/store/useStore';
 
 /**
- * Home is only three things: the live clock, the square add/navigation trigger
- * and the date. The task list and search live inside the alarm workspace now.
+ * Home is three equal edge-to-edge bands: the live clock tucked top-right
+ * below the brand bar, the full-width orange add/navigation trigger, and the
+ * date anchored bottom-left on a dark panel.
  */
 export default function HomeScreen() {
   const t = useTheme();
+  const insets = useSafeAreaInsets();
   const { width } = useWindowDimensions();
   const now = useNow(1_000);
-  const notes = useStore((s) => s.notes);
   const vibration = useStore((s) => s.settings.vibration);
   const [menuOpen, setMenuOpen] = useState(false);
 
-  const liveNotes = notes.filter((note) => !note.deletedAt).length;
   const hours = now.getHours() % 12 || 12;
   const minutes = pad(now.getMinutes());
+  const clockHead = `${hours}:${minutes.slice(0, 1)}`;
+  const clockTail = minutes.slice(-1);
   const period = now.getHours() >= 12 ? 'PM' : 'AM';
   const weekday = now.toLocaleDateString('en-US', { weekday: 'short' }).toUpperCase();
   const month = now.toLocaleDateString('en-US', { month: 'short' }).toUpperCase();
   const day = pad(now.getDate());
   const year = String(now.getFullYear());
-  const clockSize = Math.min(104, (width - 80) / 3.15);
+  const clockSize = Math.min(100, (width - 40) / 3.45);
 
   return (
-    <SafeAreaView style={[styles.safe, { backgroundColor: t.bg }]} edges={['top', 'bottom']}>
-      <View style={styles.topBar}>
-        <View style={styles.brandRow}>
-          <View style={[styles.brandMark, { backgroundColor: t.ink }]}>
-            <Text style={[styles.brandLetter, { color: t.bg }]}>K</Text>
-          </View>
-          <View>
-            <AppText variant="label" color={t.ink}>
-              Kadi
-            </AppText>
-            <AppText variant="micro" color={t.ink3}>
-              Local / offline
-            </AppText>
-          </View>
-        </View>
-
-        <Pressable
-          accessibilityRole="button"
-          accessibilityLabel="Open notes"
-          onPress={() => router.navigate('/notes')}
-          style={({ pressed }) => [
-            styles.notesButton,
-            {
-              borderColor: t.lineStrong,
-              backgroundColor: pressed ? t.surface2 : 'transparent',
-            },
-          ]}>
-          <Icon name="file-text" size={16} color={t.ink} />
-          <AppText variant="micro" color={t.ink2}>
-            {liveNotes}
-          </AppText>
-        </Pressable>
-      </View>
-
-      <View style={styles.hero}>
-        <View style={styles.metaRow}>
-          <View style={[styles.liveDot, { backgroundColor: t.alert }]} />
-          <AppText variant="micro" color={t.ink2}>
-            Local time
-          </AppText>
-          <View style={[styles.metaRule, { backgroundColor: t.lineStrong }]} />
-          <AppText variant="micro" color={t.ink3}>
-            Now
-          </AppText>
-        </View>
-
-        <View style={styles.clockRow}>
-          <Text
-            numberOfLines={1}
-            adjustsFontSizeToFit
-            minimumFontScale={0.65}
-            style={[
-              styles.clock,
-              {
-                color: t.ink,
-                fontSize: clockSize,
-                lineHeight: clockSize * 0.96,
-                letterSpacing: -clockSize * 0.07,
-              },
-            ]}>
-            {hours}:{minutes}
-          </Text>
-          <View style={styles.periodCol}>
-            <AppText
-              style={{
-                fontFamily: FONTS.display,
-                fontSize: Math.max(15, clockSize * 0.19),
-                lineHeight: Math.max(18, clockSize * 0.22),
-                color: t.ink,
-              }}>
-              {period}
-            </AppText>
-            <View style={[styles.periodRule, { backgroundColor: t.alert }]} />
-          </View>
-        </View>
-
-        <View style={[styles.heroRule, { backgroundColor: t.lineStrong }]} />
-      </View>
-
-      <View style={styles.addArea}>
-        <Pressable
-          accessibilityRole="button"
-          accessibilityLabel="Open navigation"
-          onPress={() => {
-            tapHaptic(vibration);
-            setMenuOpen(true);
-          }}
-          style={({ pressed }) => [
-            styles.addButton,
-            { backgroundColor: t.alert, opacity: pressed ? 0.8 : 1 },
-          ]}>
-          <View style={styles.plus}>
-            <View style={[styles.plusBar, styles.plusHorizontal, { backgroundColor: t.alertInk }]} />
-            <View style={[styles.plusBar, styles.plusVertical, { backgroundColor: t.alertInk }]} />
-          </View>
-          <View style={[styles.corner, styles.cornerTop, { backgroundColor: t.alertInk }]} />
-          <View style={[styles.corner, styles.cornerBottom, { backgroundColor: t.alertInk }]} />
-        </Pressable>
-      </View>
-
-      <View style={styles.dateArea}>
-        <View style={[styles.dateStrip, { borderColor: t.lineStrong }]}>
-          <View style={styles.dateCell}>
-            <AppText variant="label" color={t.ink2}>
-              {weekday}
-            </AppText>
-          </View>
-          <View style={[styles.dateDivider, { backgroundColor: t.lineStrong }]} />
-          <View style={styles.dateDayCell}>
+    <View style={[styles.root, { backgroundColor: t.bg, paddingTop: insets.top }]}>
+      <View style={styles.topSection}>
+        <BrandBar />
+        <View style={styles.clockArea}>
+          <View style={styles.clockRow}>
             <Text
               numberOfLines={1}
               adjustsFontSizeToFit
+              minimumFontScale={0.6}
               style={[
-                styles.dateDay,
-                { color: t.ink, fontSize: clockSize * 0.38, lineHeight: clockSize * 0.42 },
+                styles.clock,
+                {
+                  color: t.ink,
+                  fontSize: clockSize,
+                  lineHeight: clockSize,
+                  letterSpacing: -clockSize * 0.055,
+                },
               ]}>
-              {day}
+              {clockHead}
+              <Text style={{ color: t.ink3 }}>{clockTail}</Text>
+            </Text>
+            <Text
+              style={[
+                styles.period,
+                {
+                  color: t.ink,
+                  fontSize: Math.max(16, clockSize * 0.21),
+                  lineHeight: Math.max(20, clockSize * 0.24),
+                },
+              ]}>
+              {period}
             </Text>
           </View>
-          <View style={[styles.dateDivider, { backgroundColor: t.lineStrong }]} />
-          <View style={styles.dateCell}>
-            <AppText variant="label" color={t.ink}>
+        </View>
+      </View>
+
+      <Pressable
+        accessibilityRole="button"
+        accessibilityLabel="Open navigation"
+        onPress={() => {
+          tapHaptic(vibration);
+          setMenuOpen(true);
+        }}
+        style={({ pressed }) => [
+          styles.addSection,
+          { backgroundColor: t.alert, opacity: pressed ? 0.86 : 1 },
+        ]}>
+        <View style={styles.plus}>
+          <View style={[styles.plusBar, styles.plusHorizontal, { backgroundColor: t.alertInk }]} />
+          <View style={[styles.plusBar, styles.plusVertical, { backgroundColor: t.alertInk }]} />
+        </View>
+      </Pressable>
+
+      <View style={[styles.dateSection, { backgroundColor: t.panel }]}>
+        <View style={[styles.dateInner, { paddingBottom: insets.bottom + 18 }]}>
+          <AppText variant="label" color={t.panelMuted}>
+            {weekday}
+          </AppText>
+          <View style={styles.dateRow}>
+            <Text style={[styles.dateDay, { color: t.panelInk }]}>{day}</Text>
+            <AppText variant="label" color={t.panelInk}>
               {month}
             </AppText>
-            <AppText variant="micro" color={t.ink3}>
+            <AppText variant="micro" color={t.panelMuted}>
               {year}
             </AppText>
           </View>
@@ -176,119 +116,70 @@ export default function HomeScreen() {
           goToOrbit(option);
         }}
       />
-    </SafeAreaView>
+    </View>
   );
 }
 
 const styles = StyleSheet.create({
-  safe: { flex: 1, paddingHorizontal: 16 },
-  topBar: {
-    flexDirection: 'row',
-    alignItems: 'center',
-    justifyContent: 'space-between',
-    gap: 12,
-    paddingTop: 8,
-    paddingBottom: 4,
-  },
-  brandRow: { flexDirection: 'row', alignItems: 'center', gap: 10 },
-  brandMark: {
-    width: 36,
-    height: 36,
-    alignItems: 'center',
-    justifyContent: 'center',
-  },
-  brandLetter: {
-    fontFamily: FONTS.display,
-    fontSize: 20,
-    lineHeight: 23,
-  },
-  notesButton: {
-    minWidth: 48,
-    height: 38,
-    borderWidth: 1,
-    flexDirection: 'row',
-    alignItems: 'center',
-    justifyContent: 'center',
-    gap: 7,
-    paddingHorizontal: 9,
-  },
-  hero: {
+  root: { flex: 1 },
+  topSection: { flex: 1, minHeight: 0 },
+  clockArea: {
     flex: 1,
-    justifyContent: 'flex-end',
-    minHeight: 0,
+    alignItems: 'flex-end',
+    justifyContent: 'flex-start',
+    paddingHorizontal: 16,
+    paddingTop: 10,
   },
-  metaRow: {
-    flexDirection: 'row',
-    alignItems: 'center',
-    gap: 8,
-    marginBottom: 8,
-  },
-  liveDot: { width: 6, height: 6, borderRadius: 3 },
-  metaRule: { flex: 1, height: 1, opacity: 0.7 },
   clockRow: {
     flexDirection: 'row',
     alignItems: 'flex-end',
-    gap: 10,
-    minHeight: 0,
+    justifyContent: 'flex-end',
+    gap: 8,
+    maxWidth: '100%',
   },
   clock: {
     fontFamily: FONTS.display,
     includeFontPadding: false,
     flexShrink: 1,
   },
-  periodCol: { paddingBottom: 9, gap: 5 },
-  periodRule: { width: 22, height: 2 },
-  heroRule: { height: 1, marginTop: 12 },
-  addArea: {
-    alignItems: 'center',
-    justifyContent: 'center',
-    paddingVertical: 26,
+  period: {
+    fontFamily: FONTS.display,
+    includeFontPadding: false,
+    marginBottom: 10,
   },
-  addButton: {
-    width: 112,
-    height: 112,
+  addSection: {
+    flex: 1,
+    width: '100%',
     alignItems: 'center',
     justifyContent: 'center',
   },
   plus: {
-    width: 46,
-    height: 46,
+    width: 56,
+    height: 56,
     alignItems: 'center',
     justifyContent: 'center',
   },
   plusBar: { position: 'absolute' },
-  plusHorizontal: { width: 46, height: 2 },
-  plusVertical: { width: 2, height: 46 },
-  corner: { position: 'absolute', width: 7, height: 2 },
-  cornerTop: { top: 10, left: 10 },
-  cornerBottom: { bottom: 10, right: 10 },
-  dateArea: {
+  plusHorizontal: { width: 56, height: 2.5 },
+  plusVertical: { width: 2.5, height: 56 },
+  dateSection: {
     flex: 1,
-    justifyContent: 'flex-start',
-    paddingTop: 14,
+    justifyContent: 'flex-end',
+    alignItems: 'flex-start',
+    paddingHorizontal: 18,
   },
-  dateStrip: {
+  dateInner: { paddingTop: 12 },
+  dateRow: {
     flexDirection: 'row',
-    alignItems: 'stretch',
-    borderWidth: 1,
-    minHeight: 78,
-  },
-  dateCell: {
-    width: 80,
-    alignItems: 'center',
-    justifyContent: 'center',
-    gap: 3,
-    paddingVertical: 10,
-  },
-  dateDayCell: {
-    flex: 1,
-    alignItems: 'center',
-    justifyContent: 'center',
-    paddingHorizontal: 8,
+    alignItems: 'baseline',
+    gap: 10,
+    marginTop: 2,
   },
   dateDay: {
     fontFamily: FONTS.display,
+    fontSize: 44,
+    lineHeight: 48,
+    letterSpacing: -2,
     includeFontPadding: false,
   },
-  dateDivider: { width: 1 },
 });

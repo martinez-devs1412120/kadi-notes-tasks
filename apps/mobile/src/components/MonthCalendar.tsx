@@ -1,5 +1,11 @@
 import { useMemo } from 'react';
-import { Pressable, StyleSheet, View } from 'react-native';
+import {
+  Pressable,
+  StyleSheet,
+  View,
+  type StyleProp,
+  type ViewStyle,
+} from 'react-native';
 
 import { useTheme } from '@/hooks/useTheme';
 import { dayInfo } from '@/lib/tasks';
@@ -145,11 +151,19 @@ export function MonthCalendar({
         })}
       </View>
 
-      <View style={styles.legend}>
-        <Legend color={t.ink} label="all done" />
-        <Legend color={t.pop} label="partial" />
-        <Legend color={t.alert} label="missed" />
-      </View>
+      <StatusLegend />
+    </View>
+  );
+}
+
+/** Shared All done / Partial / Missed key used by the calendar and week grid. */
+export function StatusLegend({ style }: { style?: StyleProp<ViewStyle> }) {
+  const t = useTheme();
+  return (
+    <View style={[styles.legend, style]}>
+      <Legend color={t.ink} label="All done" />
+      <Legend color={t.pop} label="Partial" />
+      <Legend color={t.alert} label="Missed" />
     </View>
   );
 }

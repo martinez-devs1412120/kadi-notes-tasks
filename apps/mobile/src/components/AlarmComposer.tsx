@@ -8,9 +8,9 @@ import {
   fmtTime12,
   todayStr,
 } from '@/lib/datetime';
-import { COLORS, autoColor, ON_CARD } from '@/lib/palette';
+import { autoColor } from '@/lib/palette';
 import { FONTS } from '@/lib/theme';
-import type { ColorId, Repeat, Task } from '@/lib/types';
+import type { Repeat, Task } from '@/lib/types';
 import { uid } from '@/lib/uid';
 import { useStore } from '@/store/useStore';
 
@@ -23,7 +23,8 @@ import { AppText } from './ui/Text';
 
 /**
  * The compact inline alarm form used by the alarm workspace. It deliberately
- * keeps only the clock, task/details, color and the two switches.
+ * keeps only the clock, task/details and the two switches; each alarm takes
+ * its color automatically.
  */
 export function AlarmComposer({
   onSaved,
@@ -42,7 +43,7 @@ export function AlarmComposer({
   const [time, setTime] = useState(() => defaultTaskTime());
   const [alarm, setAlarm] = useState(true);
   const [repeat, setRepeat] = useState<Repeat>('none');
-  const [color, setColor] = useState<ColorId>(() => autoColor(newId));
+  const [color, setColor] = useState(() => autoColor(newId));
   const [error, setError] = useState('');
   const [showWhen, setShowWhen] = useState(false);
 
@@ -62,6 +63,8 @@ export function AlarmComposer({
     setColor(autoColor(next));
     setError('');
   };
+
+  // New alarms always auto-pick a palette color; there is no picker in the form.
 
   const save = () => {
     const cleanTitle = title.trim();
@@ -157,31 +160,6 @@ export function AlarmComposer({
         maxLength={500}
       />
 
-      <View style={styles.colorSection}>
-        <AppText variant="label" color={t.ink2}>
-          Color
-        </AppText>
-        <View style={styles.swatches}>
-          {COLORS.map((item) => {
-            const active = color === item.id;
-            return (
-              <Pressable
-                key={item.id}
-                accessibilityRole="button"
-                accessibilityLabel={`Color: ${item.id}`}
-                accessibilityState={{ selected: active }}
-                hitSlop={4}
-                onPress={() => setColor(item.id)}
-                style={[styles.swatchWrap, { borderColor: active ? t.ink : 'transparent' }]}>
-                <View style={[styles.swatch, { backgroundColor: item.hex }]}>
-                  {active ? <Icon name="check" size={14} color={ON_CARD} /> : null}
-                </View>
-              </Pressable>
-            );
-          })}
-        </View>
-      </View>
-
       <View style={[styles.switchBlock, styles.switchTop, { borderColor: t.line }]}>
         <SwitchRow
           label="Alarm at task time"
@@ -264,21 +242,6 @@ const styles = StyleSheet.create({
     width: 40,
     height: 40,
     borderWidth: 1,
-    alignItems: 'center',
-    justifyContent: 'center',
-  },
-  colorSection: { paddingHorizontal: 16, paddingTop: 18 },
-  swatches: { flexDirection: 'row', flexWrap: 'wrap', gap: 6, marginTop: 10 },
-  swatchWrap: {
-    width: 38,
-    height: 38,
-    borderWidth: 1.5,
-    alignItems: 'center',
-    justifyContent: 'center',
-  },
-  swatch: {
-    width: 28,
-    height: 28,
     alignItems: 'center',
     justifyContent: 'center',
   },

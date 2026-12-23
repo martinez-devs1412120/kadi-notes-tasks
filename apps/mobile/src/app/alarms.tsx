@@ -2,7 +2,7 @@ import { router } from 'expo-router';
 import { useEffect, useRef, useState } from 'react';
 import {
   KeyboardAvoidingView,
-  Pressable,
+  Modal,
   ScrollView,
   StyleSheet,
   View,
@@ -13,21 +13,28 @@ import { SafeAreaView } from 'react-native-safe-area-context';
 import { AlarmComposer } from '@/components/AlarmComposer';
 import { TaskRow } from '@/components/TaskRow';
 import { EmptyState } from '@/components/ui/EmptyState';
-import { Icon } from '@/components/ui/Icon';
-import { SectionLabel } from '@/components/ui/Panel';
+import { CloseButton, ListIconButton } from '@/components/ui/IconButton';
+import { Segmented } from '@/components/ui/Segmented';
 import { SearchBar } from '@/components/ui/SearchBar';
+import { TopBar } from '@/components/ui/Screen';
 import { AppText } from '@/components/ui/Text';
 import { useNow } from '@/hooks/useNow';
 import { useTheme } from '@/hooks/useTheme';
-import { filterTasks } from '@/lib/tasks';
+import { alarmBuckets, type AlarmTab } from '@/lib/tasks';
 import { MAX_CONTENT_WIDTH } from '@/lib/theme';
 import type { Task } from '@/lib/types';
 import { useStore } from '@/store/useStore';
 import { useUiStore } from '@/store/useUiStore';
 
+const TAB_OPTIONS: { id: AlarmTab; label: string }[] = [
+  { id: 'incoming', label: 'Incoming' },
+  { id: 'done', label: 'Done' },
+];
+
 /**
- * Alarm workspace: the inline new-alarm form first, then the searchable list of
- * every alarm. This is where the old home list/search moved.
+ * Alarm workspace: the inline new-alarm form opens by default. The list icon in
+ * the top-right holds the total alarm count and opens the searchable list, split
+ * into Incoming (default) and Done tabs.
  */
 export default function AlarmsScreen() {
   const t = useTheme();
@@ -37,13 +44,17 @@ export default function AlarmsScreen() {
   const highlight = useUiStore((s) => s.highlight);
   const clearHighlight = useUiStore((s) => s.clearHighlight);
 
+  const [listOpen, setListOpen] = useState(false);
+  const [tab, setTab] = useState<AlarmTab>('incoming');
   const [query, setQuery] = useState('');
   const [saved, setSaved] = useState(false);
   const scrollRef = useRef<ScrollViewInstance | null>(null);
   const offsets = useRef<Record<string, number>>({});
   const savedTimer = useRef<ReturnType<typeof setTimeout> | null>(null);
 
-  const list = filterTasks(tasks, 'all', query, now);
+  const alarmCount = tasks.filter((task) => !task.deletedAt).length;
+  const buckets = alarmBuckets(tasks, query, now);
+  const visible = buckets[tab];
 
   useEffect(
     () => () => {
@@ -54,17 +65,30 @@ export default function AlarmsScreen() {
 
   useEffect(() => {
     if (!highlight) return;
-    // A notification tap should reveal its row even if a search was active.
-    // eslint-disable-next-line react-hooks/set-state-in-effect
-    setQuery('');
+    // A notification tap reveals the highlighted row in its matching tab even
+    // if a search was active.
+    const current = alarmBuckets(useStore.getState().tasks, '', new Date());
+    const targetTab = current.done.some((item) => item.task.id === highlight.taskId)
+      ? 'done'
+      : 'incoming';
+    const openTimer = setTimeout(() => {
+      setListOpen(true);
+      setQuery('');
+      setTab(targetTab);
+    }, 0);
     const scrollTimer = setTimeout(() => {
-      const y = offsets.current[`${highlight.taskId}|${highlight.date}`];
+      const exact = offsets.current[`${highlight.taskId}|${highlight.date}`];
+      const fallback = Object.entries(offsets.current).find(([key]) =>
+        key.startsWith(`${highlight.taskId}|`),
+      )?.[1];
+      const y = exact ?? fallback;
       if (y != null) {
         scrollRef.current?.scrollTo({ y: Math.max(0, y - 120), animated: true });
       }
-    }, 450);
+    }, 500);
     const clearTimer = setTimeout(clearHighlight, 9_000);
     return () => {
+      clearTimeout(openTimer);
       clearTimeout(scrollTimer);
       clearTimeout(clearTimer);
     };
@@ -76,41 +100,32 @@ export default function AlarmsScreen() {
     savedTimer.current = setTimeout(() => setSaved(false), 2_400);
   };
 
-  const editTask = (task: Task) => router.push(`/task/${task.id}`);
+  const closeScreen = () => {
+    if (router.canGoBack()) router.back();
+    else router.replace('/');
+  };
+
+  const editTask = (task: Task) => {
+    setListOpen(false);
+    router.push(`/task/${task.id}`);
+  };
 
   return (
-    <KeyboardAvoidingView
-      style={[styles.safe, { backgroundColor: t.bg }]}
-      behavior="padding">
+    <KeyboardAvoidingView style={[styles.safe, { backgroundColor: t.bg }]} behavior="padding">
       <SafeAreaView style={styles.fill} edges={['top', 'bottom']}>
-        <View style={styles.topBar}>
-          <Pressable
-            accessibilityRole="button"
-            accessibilityLabel="Close alarms"
-            hitSlop={10}
-            onPress={() => {
-              if (router.canGoBack()) router.back();
-              else router.replace('/');
-            }}
-            style={({ pressed }) => [
-              styles.close,
-              {
-                borderColor: t.lineStrong,
-                backgroundColor: pressed ? t.surface2 : 'transparent',
-              },
-            ]}>
-            <Icon name="chevron-down" size={20} color={t.ink} />
-          </Pressable>
-          <AppText variant="label" color={t.ink}>
-            Alarms
-          </AppText>
-          <AppText variant="monoSmall" color={t.ink2}>
-            {String(list.length).padStart(2, '0')}
-          </AppText>
-        </View>
+        <TopBar
+          left={<CloseButton label="Close alarms" onPress={closeScreen} />}
+          title="Alarms"
+          right={
+            <ListIconButton
+              label="Open alarm list"
+              count={alarmCount}
+              onPress={() => setListOpen(true)}
+            />
+          }
+        />
 
         <ScrollView
-          ref={scrollRef}
           contentContainerStyle={styles.content}
           keyboardShouldPersistTaps="handled"
           showsVerticalScrollIndicator={false}>
@@ -124,49 +139,72 @@ export default function AlarmsScreen() {
               </AppText>
             </View>
           ) : null}
-
-          <SectionLabel
-            right={
-              <AppText variant="micro" color={t.ink2}>
-                {list.length} shown
-              </AppText>
-            }>
-            Alarm list
-          </SectionLabel>
-
-          <SearchBar value={query} onChangeText={setQuery} placeholder="Search alarms" />
-
-          {list.length === 0 ? (
-            <EmptyState
-              icon="bell"
-              message={
-                query.trim()
-                  ? `No alarms matching “${query.trim()}”.`
-                  : 'No alarms yet. Add one above.'
-              }
-            />
-          ) : (
-            list.map(({ task, date }) => {
-              const key = `${task.id}|${date}`;
-              return (
-                <View
-                  key={key}
-                  onLayout={(event) => {
-                    offsets.current[key] = event.nativeEvent.layout.y;
-                  }}>
-                  <TaskRow
-                    task={task}
-                    date={date}
-                    onToggle={(item, day) => toggleTask(item.id, day)}
-                    onEdit={editTask}
-                    highlighted={highlight?.taskId === task.id && highlight.date === date}
-                  />
-                </View>
-              );
-            })
-          )}
         </ScrollView>
       </SafeAreaView>
+
+      <Modal
+        visible={listOpen}
+        animationType="slide"
+        onRequestClose={() => setListOpen(false)}>
+        <SafeAreaView style={[styles.modalSafe, { backgroundColor: t.bg }]} edges={['top', 'bottom']}>
+          <View style={styles.modalInner}>
+            <TopBar
+              left={
+                <CloseButton label="Close alarm list" onPress={() => setListOpen(false)} />
+              }
+              title="Alarm list"
+              right={
+                <AppText variant="monoSmall" color={t.ink3}>
+                  {String(visible.length).padStart(2, '0')}
+                </AppText>
+              }
+            />
+
+            <View style={styles.tabs}>
+              <Segmented options={TAB_OPTIONS} value={tab} onChange={setTab} />
+            </View>
+            <SearchBar value={query} onChangeText={setQuery} placeholder="Search alarms" />
+
+            <ScrollView
+              ref={scrollRef}
+              contentContainerStyle={styles.listContent}
+              keyboardShouldPersistTaps="handled"
+              showsVerticalScrollIndicator={false}>
+              {visible.length === 0 ? (
+                <EmptyState
+                  icon={tab === 'done' ? 'check' : 'bell'}
+                  message={
+                    query.trim()
+                      ? `No alarms matching “${query.trim()}”.`
+                      : tab === 'incoming'
+                        ? 'No incoming alarms.'
+                        : 'No completed alarms yet.'
+                  }
+                />
+              ) : (
+                visible.map(({ task, date }) => {
+                  const key = `${task.id}|${date}`;
+                  return (
+                    <View
+                      key={key}
+                      onLayout={(event) => {
+                        offsets.current[key] = event.nativeEvent.layout.y;
+                      }}>
+                      <TaskRow
+                        task={task}
+                        date={date}
+                        onToggle={(item, day) => toggleTask(item.id, day)}
+                        onEdit={editTask}
+                        highlighted={highlight?.taskId === task.id && highlight.date === date}
+                      />
+                    </View>
+                  );
+                })
+              )}
+            </ScrollView>
+          </View>
+        </SafeAreaView>
+      </Modal>
     </KeyboardAvoidingView>
   );
 }
@@ -174,21 +212,6 @@ export default function AlarmsScreen() {
 const styles = StyleSheet.create({
   safe: { flex: 1 },
   fill: { flex: 1 },
-  topBar: {
-    flexDirection: 'row',
-    alignItems: 'center',
-    justifyContent: 'space-between',
-    gap: 12,
-    paddingHorizontal: 16,
-    paddingVertical: 10,
-  },
-  close: {
-    width: 38,
-    height: 38,
-    borderWidth: 1,
-    alignItems: 'center',
-    justifyContent: 'center',
-  },
   content: {
     width: '100%',
     alignSelf: 'center',
@@ -202,6 +225,11 @@ const styles = StyleSheet.create({
     borderBottomWidth: 1,
     paddingHorizontal: 16,
     paddingVertical: 9,
+    marginTop: 8,
   },
   savedDot: { width: 5, height: 5, borderRadius: 3 },
+  modalSafe: { flex: 1 },
+  modalInner: { flex: 1, width: '100%', alignSelf: 'center', maxWidth: MAX_CONTENT_WIDTH },
+  tabs: { paddingHorizontal: 16, marginTop: 12 },
+  listContent: { paddingBottom: 48 },
 });

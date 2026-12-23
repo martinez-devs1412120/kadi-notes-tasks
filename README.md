@@ -14,9 +14,9 @@ GitHub Pages auto-deploys on every push to `main` (see
 A native companion lives in [`apps/mobile`](./apps/mobile) — **Expo + React
 Native + TypeScript**, sharing the same data model and screen structure with its
 own editorial sage design and light/dark themes: muted sage canvas, near-black
-olive ink, oversized monospaced numerals with a faded trailing digit, hairline
-rules, vertical-line hatch blocks and an orange-red alert panel. The palette,
-type scale and shared editorial primitives are documented in
+olive ink, oversized monospaced numerals with a faded trailing digit, full-bleed
+flat colour fields, square controls and hairline rules. The palette, type scale
+and shared editorial primitives are documented in
 [`docs/design-system.md`](./docs/design-system.md).
 
 - **Per-task alarms** scheduled with the OS, including a native Android alarm
@@ -26,11 +26,16 @@ type scale and shared editorial primitives are documented in
 - **Custom alarm sounds** picked from the phone, with bundled tones as fallback.
 - Local-first storage with no account, server or network dependency.
 - JSON backup export/import compatible with the web app.
-- A minimal clock-first home with a spiral **+** menu for **Add alarm**,
-  **Add note**, **Monitor** and **Settings**, plus a combined alarm workspace
-  containing the alarm form, search bar and alarm list.
+- A three-band clock-first home with a spiral **+** menu for **Add alarm**,
+  **Add note**, **Monitor** and **Settings**. Add alarm holds the inline form
+  (no colour picker) and opens a searchable Incoming/Done alarm list from its
+  top-right list icon. The note editor saves from a bottom bar, opens a note
+  list/search from its list icon and auto-numbers lists with Tab. Monitor keeps
+  the 18-week grid and a colour key, with the month calendar and day tasks behind
+  a top-right popup. Settings shows the current version in a short full-width
+  band.
 
-**Android download:** [Kadi 1.8.1 APK](https://github.com/martinez-devs1412120/kadi-notes-tasks/releases/latest).
+**Android download:** [Kadi 1.9.0 APK](https://github.com/martinez-devs1412120/kadi-notes-tasks/releases/latest).
 Install it over an older Kadi build to update in place and keep local data. The
 [release notes](https://github.com/martinez-devs1412120/kadi-notes-tasks/releases/latest)
 include install steps, alarm behavior, and a quick test checklist.

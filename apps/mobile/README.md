@@ -20,13 +20,17 @@ separate and keeps deploying to GitHub Pages.
 - JSON backup export/import, compatible with the web app's backup files.
 - An editorial sage design system with light and dark themes: muted sage canvas,
   near-black olive ink, oversized monospaced numerals with a faded trailing
-  digit, hairline rules, vertical-line hatch blocks, full-bleed sections and an
-  orange-red alert panel. Home is a live Archivo Black clock above a single
-  square **+** and the date strip. **+** opens a spiral Orbit menu for **Add
-  alarm**, **Add note**, **Monitor** and **Settings**; the bottom tab bar is
-  gone. **Add alarm** opens the combined alarm workspace with the inline form,
-  search bar and alarm list. New alarms use one combined rolling date + time
-  sheet instead of system pickers.
+  digit, full-bleed flat colour fields, square controls and hairline rules. Home
+  is three equal bands: a square **K** brand bar with the live Archivo Black
+  clock tucked top-right, a full-width orange **+** that opens the spiral Orbit
+  menu for **Add alarm**, **Add note**, **Monitor** and **Settings**, and the
+  date anchored bottom-left on a dark panel. Add alarm holds the inline form
+  (no colour picker) and opens a searchable Incoming/Done alarm list from its
+  top-right list icon. Add note saves from a bottom bar, opens a searchable note
+  list from its list icon and auto-numbers lists with Tab. Monitor reduces to a
+  dark weekly/30-day fraction panel, the 18-week grid with its colour key and a
+  top-right popup for the month calendar and day tasks. Settings shows the
+  current version in a short full-width dark band.
 
 There is no cloud sync or remote push. The app has no network code and needs no
 environment variables or backend.
@@ -35,7 +39,7 @@ environment variables or backend.
 
 Download the latest APK from
 [GitHub Releases](https://github.com/martinez-devs1412120/kadi-notes-tasks/releases/latest)
-(`kadi-1.8.1-alarm.apk`). Install it over an older Kadi build to update in place
+(`kadi-1.9.0-alarm.apk`). Install it over an older Kadi build to update in place
 and keep local data - same package and signing certificate. The release notes
 include install steps, alarm behavior and a quick test checklist.
 
@@ -101,12 +105,13 @@ src/app/                 Expo Router routes
   _layout.tsx            fonts, theme, hydration, notification/scheduler hooks
   (tabs)/                Home · Notes · Monitor · Settings (stack, no tab bar)
   alarms.tsx             combined alarm form + search + alarm list
-  task/[id].tsx          create / edit a task
-  note/[id].tsx          create / edit a note
+  task/[id].tsx          edit an existing task (time sheet, fields, color swatches)
+  note/[id].tsx          create / edit a note (smart Tab numbering, bottom save)
+  (tabs)/notes.tsx       searchable note list
 src/components/          design system, OrbitMenu/OrbitDock, AlarmComposer,
-                         task row, WhenSheet picker, full-screen alarm, charts
+                         task row, WhenSheet picker, full-screen alarm, calendar
 src/lib/                 pure logic: datetime, when rollers, tasks, palette,
-                         reminder plan, backup validation, notification scheduling
+                         note numbering, reminder plan, backup, notifications
 src/store/               persisted Zustand store and toasts
 tests/                   Vitest coverage for pure logic
 ```
@@ -146,30 +151,28 @@ integration lives in `src/lib/notifications.ts` and the hooks.
 
 The native app uses an editorial sage system built around a muted sage canvas
 (`#BEC1AF`), near-black olive ink (`#1F221A`), signal orange (`#DC5A3A`) and warm
-cream (`#F7E9DC`). Pages are full-bleed edge to edge: blocks, panels, rules and
+cream (`#F7E9DC`). Pages are full-bleed edge to edge: colour fields, rules and
 list rows reach the screen edge, with a 16 px inset only for the copy and
-controls inside them. Notes, Monitor and Settings open with the avatar mark and
-3×3 dot grid, a ruled masthead with an oversized monospaced numeral and faded
-trailing digit, a two-row stat block with a dense vertical-line hatch, and a
-full-width orange panel with a translucent circular arrow. Home is stripped to
-the live **Archivo Black** clock with AM/PM, a single square orange **+** and a
-three-cell date strip (weekday, day, month + year); the top bar keeps the **K**
-mark and a notes-count shortcut to the Notes archive. The task list and search
-now live inside the alarm workspace. Tapping **+** opens the dark circular Orbit
-menu where **Add alarm**, **Add note**, **Monitor** and **Settings** unwind along
-a spiral of square tiles with only an icon and name; the center hub returns
-**Home**. Notes, Monitor and Settings keep a small square **+** dock that opens
-the same menu. **Add alarm** opens a full-height modal with the inline alarm
-form, alarm search and alarm list. The old bottom tab bar and Add sheet are
-gone.
+controls inside them. Home, Monitor and Settings share a square **K** `BrandBar`
+with no Settings shortcut. Home is three equal bands: the brand bar with the
+live **Archivo Black** clock tucked top-right (last minute digit greyed), the
+full-width orange **+** opening the dark circular Orbit menu, and the dark date
+band anchored bottom-left. Monitor keeps one dark summary panel (`x/y this week`
+over the 30-day missed/total fraction), the 18-week grid with its All
+done/Partial/Missed key, and a calendar icon that opens the month calendar plus
+that day's tasks in a popup. Settings keeps the version numeral in a short
+full-width dark band. Notes, Monitor and Settings keep a small square **+** dock
+that reopens the same menu.
 
-Tasks, Notes, Monitor and Settings all use the same sharp-cornered primitives:
-hairline rules, underline fields, square checkboxes and toggles, and tracked
-uppercase labels. The alarm editor keeps only the alarm-time clock trigger, the
-**Task** and **Details** fields, color swatches and the alarm/repeat switches;
-the clock opens one custom **When** sheet with rolling date, hour, minute and
-AM/PM columns plus Today/Tomorrow/In a week shortcuts. The full-height note
-editor keeps long notes scrolling above the keyboard. Both light and dark themes
-follow the system by default and can be forced in Settings; the dark palette
-keeps the orange alert panel and ink/cream contrast. Monitor keeps the dot grid,
-hatch-fill bars, donut and line metrics, and month calendar.
+Tasks, Add alarm, notes and settings all use the same sharp-cornered primitives:
+flat colour bands, hairline rules, square list/close buttons, square checkboxes
+and toggles, and tracked uppercase labels. The alarm workspace opens as a form
+with no colour picker (new alarms auto-pick a palette tone) and a top-right list
+icon holding the alarm count; the searchable list splits into Incoming (default)
+and Done tabs. The note editor moves Save to a full-width bottom bar and puts a
+note-list icon (with live count) beside the title; its search sits directly
+above the note rows. Tab on a numbered line finishes the marker and starts the
+next number. Both light and dark themes follow the system by default and can be
+forced in Settings. The task editor keeps color swatches and the custom **When**
+sheet with rolling date, hour, minute and AM/PM columns plus Today/Tomorrow/In a
+week shortcuts.
