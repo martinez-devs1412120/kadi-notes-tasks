@@ -22,12 +22,13 @@ separate and keeps deploying to GitHub Pages.
   near-black olive ink, oversized monospaced numerals with a faded trailing
   digit, full-bleed flat colour fields, square controls and hairline rules. Home
   is three equal bands: a square **K** brand bar with the live Archivo Black
-  clock tucked top-right, a full-width orange **+** that opens the spiral Orbit
-  menu for **Add alarm**, **Add note**, **Monitor** and **Settings**, and the
-  date anchored bottom-left on a dark panel. Add alarm holds the inline form
-  (no colour picker) and opens a searchable Incoming/Done alarm list from its
-  top-right list icon. Add note saves from a bottom bar, opens a searchable note
-  list from its list icon and auto-numbers lists with Tab. Monitor reduces to a
+  clock tucked top-right, a full-width orange **+** that slides in the stacked
+  color-band menu for **Alarm**, **Home**, **Note**, **Monitor** and
+  **Settings**, and the date anchored bottom-left on a dark panel. Alarm holds
+  the inline form (no colour picker), a two-dial circular **When** picker and a
+  searchable Incoming/Done alarm list from its top-right list icon. Note saves
+  from a bottom bar, opens a searchable note list from its list icon and
+  auto-numbers lists with Tab. Monitor reduces to a
   dark weekly/30-day fraction panel, the 18-week grid with its colour key and a
   top-right popup for the month calendar and day tasks. Settings shows the
   current version in a short full-width dark band.
@@ -39,7 +40,7 @@ environment variables or backend.
 
 Download the latest APK from
 [GitHub Releases](https://github.com/martinez-devs1412120/kadi-notes-tasks/releases/latest)
-(`kadi-1.9.0-alarm.apk`). Install it over an older Kadi build to update in place
+(`kadi-1.10.0-alarm.apk`). Install it over an older Kadi build to update in place
 and keep local data - same package and signing certificate. The release notes
 include install steps, alarm behavior and a quick test checklist.
 
@@ -73,8 +74,8 @@ npm run ios       # macOS + Xcode only
 4. Alarm vibration is registered with Android's alarm usage, so it keeps working
    while Kadi is closed and in Do Not Disturb. System vibration must be on for
    the phone to buzz.
-5. Create a task and pick its alarm date and time in the rolling **When**
-   sheet.
+5. Create a task and pick its alarm date and time on the two circular dials in
+   the **When** sheet.
 6. Leave **Alarm at task time** on for the full-screen alarm, or turn it off for
    a notification-only alarm.
 
@@ -108,9 +109,9 @@ src/app/                 Expo Router routes
   task/[id].tsx          edit an existing task (time sheet, fields, color swatches)
   note/[id].tsx          create / edit a note (smart Tab numbering, bottom save)
   (tabs)/notes.tsx       searchable note list
-src/components/          design system, OrbitMenu/OrbitDock, AlarmComposer,
-                         task row, WhenSheet picker, full-screen alarm, calendar
-src/lib/                 pure logic: datetime, when rollers, tasks, palette,
+src/components/          design system, NavMenu/NavDock, AlarmComposer,
+                         task row, WhenSheet dials, full-screen alarm, calendar
+src/lib/                 pure logic: datetime, when helpers, tasks, palette,
                          note numbering, reminder plan, backup, notifications
 src/store/               persisted Zustand store and toasts
 tests/                   Vitest coverage for pure logic
@@ -156,15 +157,16 @@ list rows reach the screen edge, with a 16 px inset only for the copy and
 controls inside them. Home, Monitor and Settings share a square **K** `BrandBar`
 with no Settings shortcut. Home is three equal bands: the brand bar with the
 live **Archivo Black** clock tucked top-right (last minute digit greyed), the
-full-width orange **+** opening the dark circular Orbit menu, and the dark date
-band anchored bottom-left. Monitor keeps one dark summary panel (`x/y this week`
+full-width orange **+** opening the stacked full-width color-band menu, and the
+dark date band anchored bottom-left. Monitor keeps one dark summary panel (`x/y
+this week`
 over the 30-day missed/total fraction), the 18-week grid with its All
 done/Partial/Missed key, and a calendar icon that opens the month calendar plus
 that day's tasks in a popup. Settings keeps the version numeral in a short
 full-width dark band. Notes, Monitor and Settings keep a small square **+** dock
 that reopens the same menu.
 
-Tasks, Add alarm, notes and settings all use the same sharp-cornered primitives:
+Tasks, Alarms, notes and settings all use the same sharp-cornered primitives:
 flat colour bands, hairline rules, square list/close buttons, square checkboxes
 and toggles, and tracked uppercase labels. The alarm workspace opens as a form
 with no colour picker (new alarms auto-pick a palette tone) and a top-right list
@@ -174,5 +176,6 @@ note-list icon (with live count) beside the title; its search sits directly
 above the note rows. Tab on a numbered line finishes the marker and starts the
 next number. Both light and dark themes follow the system by default and can be
 forced in Settings. The task editor keeps color swatches and the custom **When**
-sheet with rolling date, hour, minute and AM/PM columns plus Today/Tomorrow/In a
-week shortcuts.
+sheet: quick date chips and a horizontal date ribbon plus two circular rotatable
+dials facing away from each other (hour on the left, minute on the right) and an
+AM/PM pair.

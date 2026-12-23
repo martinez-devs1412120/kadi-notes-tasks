@@ -1,15 +1,16 @@
-import { useEffect, useRef, useState } from 'react';
+/* eslint-disable react-hooks/refs -- PanResponder is created once; its callbacks only read refs inside gesture events. */
+import { useEffect, useMemo, useRef, useState, type RefObject } from 'react';
 import {
   FlatList,
   Modal,
-  Platform,
+  PanResponder,
   Pressable,
   StyleSheet,
+  useWindowDimensions,
   View,
   type FlatListInstance,
   type ListRenderItem,
-  type NativeScrollEvent,
-  type NativeSyntheticEvent,
+  type ViewInstance,
 } from 'react-native';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
 
@@ -17,13 +18,21 @@ import { useTheme } from '@/hooks/useTheme';
 import { addDays, fmtDate, fmtTime12, todayStr } from '@/lib/datetime';
 import { tapHaptic } from '@/lib/haptics';
 import { FONTS } from '@/lib/theme';
+import type { VibrationMode } from '@/lib/types';
 import {
   buildDateRoll,
+  dialAngle,
+  dialDragDirection,
+  DIAL_RADIUS,
+  DIAL_STEP_RADIANS,
   HOUR_ITEMS,
   joinTime,
   MINUTE_ITEMS,
+  normalizeAngleDelta,
   PERIOD_ITEMS,
+  shortDateLabel,
   splitTime,
+  wrapIndex,
   type RollItem,
 } from '@/lib/when';
 import { useStore } from '@/store/useStore';
@@ -31,163 +40,224 @@ import { useStore } from '@/store/useStore';
 import { Icon } from './ui/Icon';
 import { AppText } from './ui/Text';
 
-const ITEM_H = 46;
-const VISIBLE = 5;
-const WHEEL_H = ITEM_H * VISIBLE;
-const WHEEL_PAD = ITEM_H * Math.floor(VISIBLE / 2);
+const DATE_CHIP_W = 94;
+const DATE_GAP = 8;
+const DATE_STEP = DATE_CHIP_W + DATE_GAP;
 
-// Column flex ratios shared by the headers and the rollers so they stay lined up.
-const DATE_FLEX = 1.6;
-const HOUR_FLEX = 0.7;
-const MINUTE_FLEX = 0.7;
-const PERIOD_FLEX = 0.7;
-
-interface WheelProps {
+interface DialProps {
   items: RollItem[];
   value: string;
   onChange: (value: string) => void;
   label: string;
-  flex: number;
-  variant: 'date' | 'number';
+  side: 'left' | 'right';
+  diameter: number;
 }
 
-function WheelColumn({ items, value, onChange, label, flex, variant }: WheelProps) {
+interface DialDragState {
+  active: boolean;
+  centerX: number;
+  centerY: number;
+  lastAngle: number;
+  accumulated: number;
+  startIndex: number;
+  lastStep: number;
+}
+
+interface DialLiveState {
+  items: RollItem[];
+  selectedIndex: number;
+  onChange: (value: string) => void;
+  diameter: number;
+  side: 'left' | 'right';
+  vibration: VibrationMode;
+}
+
+/** Build the one-time pan responder; event callbacks read the latest props from refs. */
+function createDialResponder(
+  dialRef: RefObject<ViewInstance | null>,
+  drag: RefObject<DialDragState>,
+  stateRef: RefObject<DialLiveState>,
+) {
+  return PanResponder.create({
+    onStartShouldSetPanResponder: () => false,
+    onMoveShouldSetPanResponder: (_event, gesture) =>
+      Math.abs(gesture.dx) + Math.abs(gesture.dy) > 6,
+    onPanResponderGrant: (event) => {
+      const { pageX, pageY } = event.nativeEvent;
+      const radius = stateRef.current.diameter / 2;
+      const begin = (centerX: number, centerY: number) => {
+        const index = stateRef.current.selectedIndex;
+        drag.current = {
+          active: true,
+          centerX,
+          centerY,
+          lastAngle: Math.atan2(pageY - centerY, pageX - centerX),
+          accumulated: 0,
+          startIndex: index,
+          lastStep: 0,
+        };
+      };
+      const node = dialRef.current;
+      if (node?.measure) {
+        node.measure((_x, _y, _w, _h, px, py) => begin(px + radius, py + radius));
+      }
+    },
+    onPanResponderMove: (event) => {
+      const dragState = drag.current;
+      if (!dragState.active) return;
+      const { pageX, pageY } = event.nativeEvent;
+      const angle = Math.atan2(pageY - dragState.centerY, pageX - dragState.centerX);
+      dragState.accumulated += normalizeAngleDelta(angle - dragState.lastAngle);
+      dragState.lastAngle = angle;
+      const current = stateRef.current;
+      const direction = dialDragDirection(current.side);
+      const steps = Math.round((dragState.accumulated / DIAL_STEP_RADIANS) * direction);
+      if (steps === dragState.lastStep) return;
+      dragState.lastStep = steps;
+      const nextIndex = wrapIndex(dragState.startIndex + steps, current.items.length);
+      tapHaptic(current.vibration);
+      current.onChange(current.items[nextIndex].value);
+    },
+    onPanResponderRelease: () => {
+      drag.current.active = false;
+    },
+    onPanResponderTerminate: () => {
+      drag.current.active = false;
+    },
+    onPanResponderTerminationRequest: () => true,
+  });
+}
+
+/**
+ * One circular rotatable dial. Seven values ring the disc around the selected
+ * centre value; the two dials mirror each other so the chosen hour and minute
+ * sit next to the centre of the sheet. Drag around the disc or tap a value.
+ */
+function DialWheel({ items, value, onChange, label, side, diameter }: DialProps) {
   const t = useTheme();
-  const listRef = useRef<FlatListInstance | null>(null);
-  const indexRef = useRef(0);
-  const dragging = useRef(false);
-  const timer = useRef<ReturnType<typeof setTimeout> | null>(null);
+  const vibration = useStore((s) => s.settings.vibration);
+  const dialRef = useRef<ViewInstance | null>(null);
   const selectedIndex = Math.max(
     0,
     items.findIndex((item) => item.value === value),
   );
 
+  // PanResponder is created once; effects keep it reading fresh props.
+  const stateRef = useRef<DialLiveState>({ items, selectedIndex, onChange, diameter, side, vibration });
   useEffect(() => {
-    if (indexRef.current === selectedIndex) return;
-    indexRef.current = selectedIndex;
-    listRef.current?.scrollToOffset({ offset: selectedIndex * ITEM_H, animated: true });
-  }, [selectedIndex]);
+    stateRef.current = { items, selectedIndex, onChange, diameter, side, vibration };
+  });
+  const drag = useRef<DialDragState>({
+    active: false,
+    centerX: 0,
+    centerY: 0,
+    lastAngle: 0,
+    accumulated: 0,
+    startIndex: 0,
+    lastStep: 0,
+  });
 
-  useEffect(
-    () => () => {
-      if (timer.current) clearTimeout(timer.current);
-    },
-    [],
+  const responder = useMemo(
+    () => createDialResponder(dialRef, drag, stateRef),
+    [dialRef, drag, stateRef],
   );
 
-  const clearTimer = () => {
-    if (timer.current) {
-      clearTimeout(timer.current);
-      timer.current = null;
-    }
-  };
+  const radiusPx = diameter * 0.345;
+  const center = diameter / 2;
+  const itemWidth = diameter * 0.34;
+  const activeFont = Math.max(26, Math.round(diameter * 0.19));
+  const restFont = Math.max(13, Math.round(diameter * 0.09));
 
-  const commitOffset = (rawOffset: number, snap: boolean) => {
-    const index = Math.max(0, Math.min(items.length - 1, Math.round(rawOffset / ITEM_H)));
-    if (snap && Math.abs(rawOffset - index * ITEM_H) > 0.5) {
-      listRef.current?.scrollToOffset({ offset: index * ITEM_H, animated: true });
-    }
-    if (index !== indexRef.current) {
-      indexRef.current = index;
-      onChange(items[index].value);
-    }
-  };
-
-  const scheduleCommit = (offset: number, delay = 140) => {
-    clearTimer();
-    timer.current = setTimeout(() => commitOffset(offset, true), delay);
-  };
-
-  const onScroll = (event: NativeSyntheticEvent<NativeScrollEvent>) => {
-    const offset = event.nativeEvent.contentOffset.y;
-    // Web has no reliable drag lifecycle, so debounce every scroll event.
-    if (Platform.OS === 'web' || !dragging.current) scheduleCommit(offset);
-  };
-
-  const onScrollBeginDrag = () => {
-    dragging.current = true;
-    clearTimer();
-  };
-
-  const onScrollEndDrag = (event: NativeSyntheticEvent<NativeScrollEvent>) => {
-    dragging.current = false;
-    // If momentum or snapping continues it resets this timer; if the wheel
-    // simply rests under the finger, settle on the nearest row.
-    scheduleCommit(event.nativeEvent.contentOffset.y, 160);
-  };
-
-  const jumpTo = (index: number) => {
-    clearTimer();
-    indexRef.current = index;
-    listRef.current?.scrollToOffset({ offset: index * ITEM_H, animated: true });
-    if (items[index].value !== value) onChange(items[index].value);
-  };
-
-  const renderItem: ListRenderItem<RollItem> = ({ item, index }) => {
-    const active = item.value === value;
-    return (
-      <Pressable
-        accessibilityRole="button"
-        accessibilityLabel={`${label} ${item.label}`}
-        onPress={() => jumpTo(index)}
-        style={styles.wheelItem}>
-        <AppText
-          numberOfLines={1}
-          adjustsFontSizeToFit
-          minimumFontScale={0.72}
-          style={[
-            variant === 'number' ? styles.wheelNumber : styles.wheelDate,
-            {
-              color: active ? t.alertInk : t.panelMuted,
-              fontFamily:
-                variant === 'number'
-                  ? active
-                    ? FONTS.monoBold
-                    : FONTS.mono
-                  : active
-                    ? FONTS.bold
-                    : FONTS.medium,
-              fontWeight: active ? '700' : '500',
-              fontSize: variant === 'number' ? (active ? 24 : 19) : active ? 14.5 : 13,
-              opacity: active ? 1 : 0.82,
-            },
-          ]}>
-          {item.label}
-        </AppText>
-      </Pressable>
-    );
-  };
+  const slots = [];
+  for (let offset = -DIAL_RADIUS; offset <= DIAL_RADIUS; offset++) {
+    const index = wrapIndex(selectedIndex + offset, items.length);
+    const item = items[index];
+    const active = offset === 0;
+    const angle = dialAngle(side, offset);
+    const x = center + Math.cos(angle) * radiusPx;
+    const y = center + Math.sin(angle) * radiusPx;
+    const height = active ? Math.round(diameter * 0.24) : Math.round(diameter * 0.17);
+    const opacity = active ? 1 : Math.abs(offset) === 1 ? 0.68 : Math.abs(offset) === 2 ? 0.46 : 0.34;
+    slots.push({
+      key: `${item.value}-${offset}`,
+      item,
+      active,
+      left: x - itemWidth / 2,
+      top: y - height / 2,
+      height,
+      opacity,
+      zIndex: active ? 7 : 1,
+    });
+  }
+  // Paint the selected value last so it always sits on top.
+  slots.sort((a, b) => a.zIndex - b.zIndex);
 
   return (
-    <View style={{ flex, height: WHEEL_H, overflow: 'hidden' }}>
-      <FlatList
-        ref={listRef}
-        data={items}
-        extraData={value}
-        keyExtractor={(item) => item.value}
-        renderItem={renderItem}
-        contentContainerStyle={styles.wheelContent}
-        getItemLayout={(_, index) => ({ length: ITEM_H, offset: ITEM_H * index, index })}
-        initialScrollIndex={selectedIndex}
-        showsVerticalScrollIndicator={false}
-        snapToInterval={ITEM_H}
-        snapToAlignment="start"
-        decelerationRate="fast"
-        onScrollBeginDrag={onScrollBeginDrag}
-        onScrollEndDrag={onScrollEndDrag}
-        onScroll={onScroll}
-        scrollEventThrottle={16}
-        keyboardShouldPersistTaps="handled"
-        removeClippedSubviews={false}
-        accessibilityLabel={`${label} wheel`}
-      />
+    <View style={styles.dialColumn}>
+      <View
+        ref={dialRef}
+        {...responder.panHandlers}
+        accessibilityLabel={`${label} dial`}
+        style={[
+          styles.dial,
+          {
+            width: diameter,
+            height: diameter,
+            borderRadius: diameter / 2,
+            backgroundColor: t.panelInk,
+          },
+        ]}>
+        {slots.map((slot) => (
+          <Pressable
+            key={slot.key}
+            accessibilityRole="button"
+            accessibilityLabel={`${label} ${slot.item.label}`}
+            accessibilityState={{ selected: slot.active }}
+            onPress={() => {
+              if (slot.active) return;
+              tapHaptic(vibration);
+              onChange(slot.item.value);
+            }}
+            style={{
+              position: 'absolute',
+              left: slot.left,
+              top: slot.top,
+              width: itemWidth,
+              height: slot.height,
+              alignItems: 'center',
+              justifyContent: 'center',
+              zIndex: slot.zIndex,
+            }}>
+            <AppText
+              numberOfLines={1}
+              style={{
+                color: t.panel,
+                opacity: slot.opacity,
+                fontFamily: slot.active ? FONTS.monoBold : FONTS.mono,
+                fontWeight: slot.active ? '700' : '400',
+                fontSize: slot.active ? activeFont : restFont,
+                lineHeight: slot.active ? Math.round(activeFont * 1.05) : Math.round(restFont * 1.1),
+                letterSpacing: slot.active ? -1 : -0.2,
+                textAlign: 'center',
+                fontVariant: ['tabular-nums'],
+                includeFontPadding: false,
+              }}>
+              {slot.item.label}
+            </AppText>
+          </Pressable>
+        ))}
+      </View>
+      <AppText variant="micro" color={t.panelMuted} style={styles.dialLabel}>
+        {label}
+      </AppText>
     </View>
   );
 }
 
 /**
- * The single date + time setter for an alarm: three rolling columns and a
- * period wheel in the app's dark olive sheet, with quick date chips on top.
+ * The single date + time setter for an alarm. Time is chosen on two circular
+ * dials that mirror each other (hour left, minute right) with an AM/PM toggle;
+ * dates stay on quick chips plus a horizontal date ribbon in the dark sheet.
  */
 export function WhenSheet({
   visible,
@@ -204,11 +274,13 @@ export function WhenSheet({
 }) {
   const t = useTheme();
   const insets = useSafeAreaInsets();
+  const { width, height } = useWindowDimensions();
   const vibration = useStore((s) => s.settings.vibration);
   const today = todayStr();
   // Build the roll once from the date the editor opened on so scrolling never
   // rebuilds hundreds of rows.
   const [dateItems] = useState(() => buildDateRoll(date, today));
+  const ribbonRef = useRef<FlatListInstance | null>(null);
 
   const { hour, minute, period } = splitTime(time);
   const quickDates = [
@@ -217,6 +289,11 @@ export function WhenSheet({
     { label: 'In a week', value: addDays(today, 7) },
   ];
 
+  const diameter = Math.max(
+    112,
+    Math.floor(Math.min(176, (width - 32 - 14) / 2, height * 0.205)),
+  );
+
   const pickDate = (next: string) => {
     tapHaptic(vibration);
     onChange({ date: next, time });
@@ -224,6 +301,35 @@ export function WhenSheet({
 
   const setTime = (nextHour: string, nextMinute: string, nextPeriod: string) => {
     onChange({ date, time: joinTime(nextHour, nextMinute, nextPeriod) });
+  };
+
+  const renderDate: ListRenderItem<RollItem> = ({ item }) => {
+    const active = item.value === date;
+    return (
+      <Pressable
+        accessibilityRole="button"
+        accessibilityLabel={`Choose date ${item.label}`}
+        accessibilityState={{ selected: active }}
+        onPress={() => pickDate(item.value)}
+        style={({ pressed }) => [
+          styles.dateChip,
+          {
+            borderColor: active ? t.alert : t.panelMuted,
+            backgroundColor: active ? t.alert : 'transparent',
+            opacity: pressed ? 0.75 : 1,
+          },
+        ]}>
+        <AppText
+          variant="micro"
+          color={active ? t.alertInk : t.panelInk}
+          numberOfLines={1}
+          adjustsFontSizeToFit
+          minimumFontScale={0.75}
+          style={styles.dateChipText}>
+          {shortDateLabel(item.value, today)}
+        </AppText>
+      </Pressable>
+    );
   };
 
   return (
@@ -288,6 +394,7 @@ export function WhenSheet({
                   accessibilityRole="button"
                   accessibilityLabel={`Set date to ${item.label}`}
                   accessibilityState={{ selected: active }}
+                  aria-selected={active}
                   onPress={() => pickDate(item.value)}
                   style={({ pressed }) => [
                     styles.quick,
@@ -308,70 +415,76 @@ export function WhenSheet({
             })}
           </View>
 
-          <View style={styles.wheelHeads}>
-            <AppText
-              variant="micro"
-              color={t.panelMuted}
-              style={[styles.wheelHead, { flex: DATE_FLEX }]}>
-              Date
-            </AppText>
-            <AppText
-              variant="micro"
-              color={t.panelMuted}
-              style={[styles.wheelHead, { flex: HOUR_FLEX }]}>
-              Hour
-            </AppText>
-            <AppText
-              variant="micro"
-              color={t.panelMuted}
-              style={[styles.wheelHead, { flex: MINUTE_FLEX }]}>
-              Min
-            </AppText>
-            <AppText
-              variant="micro"
-              color={t.panelMuted}
-              style={[styles.wheelHead, { flex: PERIOD_FLEX }]}>
-              AM/PM
-            </AppText>
+          <View style={styles.dateStripWrap}>
+            <FlatList
+              ref={ribbonRef}
+              horizontal
+              data={dateItems}
+              extraData={date}
+              keyExtractor={(item) => item.value}
+              renderItem={renderDate}
+              showsHorizontalScrollIndicator={false}
+              snapToInterval={DATE_STEP}
+              snapToAlignment="start"
+              decelerationRate="fast"
+              getItemLayout={(_, index) => ({
+                length: DATE_STEP,
+                offset: DATE_STEP * index,
+                index,
+              })}
+              initialNumToRender={10}
+              removeClippedSubviews={false}
+              accessibilityLabel="Date ribbon"
+            />
           </View>
 
-          <View style={styles.wheelStage}>
-            <View
-              pointerEvents="none"
-              style={[styles.band, { backgroundColor: t.alert }]}
-            />
-            <WheelColumn
-              items={dateItems}
-              value={date}
-              onChange={(next) => onChange({ date: next, time })}
-              label="Date"
-              flex={DATE_FLEX}
-              variant="date"
-            />
-            <WheelColumn
+          <View style={styles.dialRow}>
+            <DialWheel
               items={HOUR_ITEMS}
               value={hour}
               onChange={(next) => setTime(next, minute, period)}
               label="Hour"
-              flex={HOUR_FLEX}
-              variant="number"
+              side="left"
+              diameter={diameter}
             />
-            <WheelColumn
+            <DialWheel
               items={MINUTE_ITEMS}
               value={minute}
               onChange={(next) => setTime(hour, next, period)}
               label="Minute"
-              flex={MINUTE_FLEX}
-              variant="number"
+              side="right"
+              diameter={diameter}
             />
-            <WheelColumn
-              items={PERIOD_ITEMS}
-              value={period}
-              onChange={(next) => setTime(hour, minute, next)}
-              label="Period"
-              flex={PERIOD_FLEX}
-              variant="number"
-            />
+          </View>
+
+          <View style={styles.periodRow}>
+            {PERIOD_ITEMS.map((item) => {
+              const active = item.value === period;
+              return (
+                <Pressable
+                  key={item.value}
+                  accessibilityRole="button"
+                  accessibilityLabel={item.value}
+                  accessibilityState={{ selected: active }}
+                  aria-selected={active}
+                  onPress={() => {
+                    tapHaptic(vibration);
+                    setTime(hour, minute, item.value);
+                  }}
+                  style={({ pressed }) => [
+                    styles.period,
+                    {
+                      borderColor: active ? t.alert : t.panelMuted,
+                      backgroundColor: active ? t.alert : 'transparent',
+                      opacity: pressed ? 0.75 : 1,
+                    },
+                  ]}>
+                  <AppText variant="label" color={active ? t.alertInk : t.panelMuted}>
+                    {item.value}
+                  </AppText>
+                </Pressable>
+              );
+            })}
           </View>
 
           <Pressable
@@ -458,31 +571,51 @@ const styles = StyleSheet.create({
     justifyContent: 'center',
     paddingHorizontal: 6,
   },
-  wheelHeads: {
-    flexDirection: 'row',
-    alignItems: 'center',
-    paddingHorizontal: 0,
-    paddingBottom: 6,
+  dateStripWrap: {
+    paddingHorizontal: 16,
+    marginBottom: 14,
   },
-  wheelHead: { textAlign: 'center', fontSize: 9 },
-  wheelStage: { height: WHEEL_H, position: 'relative', flexDirection: 'row' },
-  band: {
-    position: 'absolute',
-    top: ITEM_H * Math.floor(VISIBLE / 2),
-    left: 0,
-    right: 0,
-    height: ITEM_H,
-    zIndex: 0,
-  },
-  wheelItem: {
-    height: ITEM_H,
+  dateChip: {
+    width: DATE_CHIP_W,
+    height: 34,
+    marginRight: DATE_GAP,
+    borderWidth: 1,
     alignItems: 'center',
     justifyContent: 'center',
-    paddingHorizontal: 2,
+    paddingHorizontal: 4,
   },
-  wheelContent: { paddingVertical: WHEEL_PAD },
-  wheelNumber: { textAlign: 'center', letterSpacing: -0.4, fontVariant: ['tabular-nums'] },
-  wheelDate: { textAlign: 'center' },
+  dateChipText: { fontSize: 9, letterSpacing: 0.5 },
+  dialRow: {
+    flexDirection: 'row',
+    alignItems: 'center',
+    justifyContent: 'center',
+    gap: 14,
+  },
+  dialColumn: { alignItems: 'center' },
+  dial: {
+    overflow: 'hidden',
+    position: 'relative',
+  },
+  dialLabel: {
+    marginTop: 7,
+    fontSize: 8.5,
+    letterSpacing: 1.2,
+  },
+  periodRow: {
+    flexDirection: 'row',
+    alignItems: 'center',
+    justifyContent: 'center',
+    gap: 8,
+    marginTop: 12,
+  },
+  period: {
+    minWidth: 58,
+    minHeight: 36,
+    borderWidth: 1,
+    alignItems: 'center',
+    justifyContent: 'center',
+    paddingHorizontal: 12,
+  },
   done: {
     marginHorizontal: 16,
     marginTop: 16,

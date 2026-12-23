@@ -5,17 +5,17 @@ import { useSafeAreaInsets } from 'react-native-safe-area-context';
 
 import { useTheme } from '@/hooks/useTheme';
 import { tapHaptic } from '@/lib/haptics';
-import { goToOrbit } from '@/lib/orbit';
+import { goToNav } from '@/lib/nav';
 import { useStore } from '@/store/useStore';
 
-import { OrbitMenu } from './OrbitMenu';
+import { NavMenu } from './NavMenu';
 import { Icon } from './ui/Icon';
 
 /**
  * Secondary tabs keep a small version of the same add/navigation trigger. The
- * old bottom bar is gone; this dock is the way back to the spiral menu.
+ * old bottom bar is gone; this dock reopens the stack menu.
  */
-export function OrbitDock() {
+export function NavDock() {
   const t = useTheme();
   const insets = useSafeAreaInsets();
   const pathname = usePathname();
@@ -45,12 +45,12 @@ export function OrbitDock() {
         </View>
       </Pressable>
 
-      <OrbitMenu
+      <NavMenu
         visible={open}
         onClose={() => setOpen(false)}
         onSelect={(option) => {
           setOpen(false);
-          goToOrbit(option);
+          goToNav(option);
         }}
       />
     </View>

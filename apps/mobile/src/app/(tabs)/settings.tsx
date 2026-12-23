@@ -300,7 +300,7 @@ export default function SettingsScreen() {
 
   const liveTasks = tasks.filter((task) => !task.deletedAt).length;
   const liveNotes = notes.filter((note) => !note.deletedAt).length;
-  const version = Constants.expoConfig?.version || '1.9.0';
+  const version = Constants.expoConfig?.version || '1.10.0';
   const versionHead = version.slice(0, -1);
   const versionTail = version.slice(-1);
 

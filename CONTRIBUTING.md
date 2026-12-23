@@ -72,7 +72,7 @@ npm start       # Expo dev server
   the primitives in `apps/mobile/src/components/ui/`.
 - **Routing** — Expo Router routes live in `apps/mobile/src/app/`; keep
   components, hooks and utilities outside `src/app/`. There is no bottom tab
-  bar: navigation lives in `OrbitMenu` / `OrbitDock`, and the alarm workspace
+  bar: navigation lives in `NavMenu` / `NavDock`, and the alarm workspace
   (`/alarms`) combines the inline alarm form, search and alarm list.
 - **Pure logic in `src/lib/`** — keep it free of native imports so Vitest can
   run it under Node, and add tests for new behavior.

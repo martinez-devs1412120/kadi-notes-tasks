@@ -1,13 +1,12 @@
 import { router } from 'expo-router';
 
-export type OrbitOption = 'home' | 'alarm' | 'note' | 'monitor' | 'settings';
+export type NavOption = 'alarm' | 'home' | 'note' | 'monitor' | 'settings';
 
 /**
- * One destination table for the spiral menu. The menu is the only navigation
- * surface now, so every entry point (home and the secondary-screen dock) uses
- * the same routes.
+ * One destination table for the stack menu. Every entry point (Home's orange
+ * add band and the secondary-screen dock) shares these routes.
  */
-export function goToOrbit(option: OrbitOption): void {
+export function goToNav(option: NavOption): void {
   switch (option) {
     case 'home':
       router.navigate('/');

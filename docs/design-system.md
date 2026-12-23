@@ -66,7 +66,7 @@ meaning.
 
 - Spacing scale: `4 / 8 / 12 / 16 / 22 / 32`.
 - Radii are nearly square: `2 / 3 / 4 / 6`. Full pills are reserved for avatars,
-  checkmarks, the Orbit menu circle/hub and the circular arrow button.
+  checkmarks, the circular arrow button and the two circular **When** dials.
 - `shadow` and `shadowLg` are both elevation 0. Depth comes from rules and hatch,
   not from drop shadows. Controls and tiles sit flat on the canvas with no offset
   shadow layer, backing frame or raised container behind them.
@@ -82,14 +82,14 @@ meaning.
   tile and the Kadi wordmark, with an optional square action on the right
   (Monitor uses it for the calendar/list popup). There is no Settings shortcut
   or dot-matrix icon.
-- Home, Add alarm, Add note, Monitor and Settings share flat full-bleed bands
+- Home, Alarm, Note, Monitor and Settings share flat full-bleed bands
   and straight rules. Controls are square: list buttons, close buttons, fields,
-  toggles and calendar cells; circles are reserved for the Orbit menu hub and
-  the summary arrow.
+  toggles and calendar cells; circles are reserved for the two **When** dials
+  and the summary arrow.
 - Home is three equal edge-to-edge bands: brand and clock, orange **+**, and the
   dark date band. The clock tucks top-right below the brand, the **+** opens the
-  dark circular Orbit menu, and Notes, Monitor and Settings keep a small square
-  **+** dock that opens the same menu. The task list and search live in the
+  stacked color-band navigation menu, and Notes, Monitor and Settings keep a
+  small square **+** dock that opens the same menu. The task list and search live in the
   alarm workspace; the note list and search live behind the note editor's list
   icon.
 
@@ -105,11 +105,11 @@ meaning.
 | `TopBar` | `ui/Screen.tsx` | Centred title bar with equal side slots for close and list buttons |
 | `Screen` | `ui/Screen.tsx` | Safe area, scroll container, responsive width cap |
 | `IconButton` | `ui/IconButton.tsx` | Square icon, close-chevron and `ListIconButton` (list icon with zero-padded count) |
-| `OrbitMenu` | `OrbitMenu.tsx` | Dark circular spiral menu: Add alarm, Add note, Monitor, Settings plus a Home hub |
-| `OrbitDock` | `OrbitDock.tsx` | Square **+** dock on Notes, Monitor and Settings that reopens the menu |
+| `NavMenu` | `NavMenu.tsx` | Full-width stacked color-band menu: Alarm, Home, Note, Monitor, Settings, sliding in from the right |
+| `NavDock` | `NavDock.tsx` | Square **+** dock on Notes, Monitor and Settings that reopens the menu |
 | `AlarmComposer` | `AlarmComposer.tsx` | Inline new-alarm form used by the alarm workspace |
 | `MonthCalendar` | `MonthCalendar.tsx` | Monday-first month grid, status fills and shared `StatusLegend` |
-| `WhenSheet` | `components/WhenSheet.tsx` | Rolling date + time sheet for the alarm editor |
+| `WhenSheet` | `components/WhenSheet.tsx` | Two-dial date + time sheet for the alarm editor |
 
 Supporting controls (`Button`, `Field`, `SearchBar`, `Segmented`, `SwitchRow`,
 `EmptyState`, `ProgressRing`, `TaskRow`, `ToastHost`, `AlarmHost`) all consume
@@ -120,15 +120,17 @@ the same tokens.
 - **Home:** three equal full-bleed bands. The top band holds the square `BrandBar`
   and the live 12-hour clock tucked top-right below the brand (last minute digit
   in `ink3`, AM/PM beside it). The middle band is the full-width orange **+**
-  button with no side margins or corner marks; tapping it opens the Orbit menu.
-  The bottom dark band anchors the date bottom-left as weekday, day numeral,
-  month and year, with no border. There is no meta line, rule, masthead, notes
-  shortcut, task list, search or bottom navigation.
-- **Orbit menu:** full-screen dark circle. Tiles for **Add alarm** (orange),
-  **Add note** (cream) and outlined **Monitor** / **Settings** unwind along a
-  dotted spiral with staggered rotation, inside a slowly rotating dashed ring.
-  The center hub is **Home**. Each tile shows only an icon and its name, on a
-  flat fill or hairline border with no offset shadow layer.
+  button with no side margins or corner marks; tapping it opens the stacked
+  navigation menu. The bottom dark band anchors the date bottom-left as
+  weekday, day numeral, month and year, with no border. There is no meta line,
+  rule, masthead, notes shortcut, task list, search or bottom navigation.
+- **Navigation menu:** five full-width edge-to-edge color bands stacked over the
+  whole screen, each with the destination name on the left in display type and
+  a single Feather icon on the right. From top to bottom: **Alarm** (signal
+  orange, bell), **Home** (dark panel, home), **Note** (cream, edit), **Monitor**
+  (muted sage, activity) and **Settings** (olive, settings). Each band slides in
+  from the right edge with a short stagger, leaving no spiral, ring or hub.
+  There is no offset shadow layer.
 - **Alarm workspace:** the alarm form opens by default inside a top bar with a
   close chevron, the **Alarms** title and a top-right `ListIconButton` holding a
   zero-padded alarm count. The form keeps the clock trigger, **Task**,
@@ -165,11 +167,12 @@ the same tokens.
   underline fields, color swatches, alarm and repeat switches, then delete.
   There are no "Alarm setup"/"Alarm time" headings, priority chips, separate
   date/time boxes, preview block or reminder lead-time chips. Tapping the clock
-  opens the single `WhenSheet`: quick date chips (Today, Tomorrow, In a week)
-  and four rolling columns (date, hour, minute, AM/PM) in the dark sheet with an
-  orange selection band and a Done action. The editor keeps `priority` and
-  `remindBefore` on saved records for backup compatibility (`remindBefore` is
-  stored as `0`).
+  opens the single `WhenSheet`: quick date chips (Today, Tomorrow, In a week), a
+  horizontal date ribbon and two circular rotatable dials in the dark sheet. The
+  left hour dial and right minute dial mirror each other, each showing seven
+  values around the selected one at its inner edge, with `AM/PM` below and a
+  Done action. The editor keeps `priority` and `remindBefore` on saved records
+  for backup compatibility (`remindBefore` is stored as `0`).
 
 ## Icons and splash
 

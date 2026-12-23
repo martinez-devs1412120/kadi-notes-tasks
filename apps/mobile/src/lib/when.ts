@@ -22,6 +22,50 @@ export const PERIOD_ITEMS: RollItem[] = [
   { value: 'PM', label: 'PM' },
 ];
 
+/** Seven positions ring each dial: the selected value plus three neighbours either side. */
+export const DIAL_RADIUS = 3;
+export const DIAL_STEP_RADIANS = (Math.PI * 2) / (DIAL_RADIUS * 2 + 1);
+
+/** Wrap any integer index into 0..count-1. */
+export function wrapIndex(index: number, count: number): number {
+  if (count <= 0) return 0;
+  return ((index % count) + count) % count;
+}
+
+/** Wrap an angle delta in radians to (-PI, PI] for shortest rotation. */
+export function normalizeAngleDelta(delta: number): number {
+  let next = delta;
+  while (next > Math.PI) next -= Math.PI * 2;
+  while (next < -Math.PI) next += Math.PI * 2;
+  return next;
+}
+
+/**
+ * Angle (radians, 3 o'clock = 0, clockwise positive) for a value `offset`
+ * around a dial. The selected value (offset 0) sits at the inner edge of each
+ * ring: 3 o'clock on the left hour dial and 9 o'clock on the right minute dial.
+ * Values increase upward on both dials so the two rings mirror each other.
+ */
+export function dialAngle(side: 'left' | 'right', offset: number, step = DIAL_STEP_RADIANS): number {
+  if (side === 'left') return 0 - offset * step;
+  return Math.PI + offset * step;
+}
+
+/** Rotation direction for drag gestures: left dial counter-clockwise, right clockwise. */
+export function dialDragDirection(side: 'left' | 'right'): -1 | 1 {
+  return side === 'left' ? -1 : 1;
+}
+
+/** Values currently visible around the selected item, nearest first. */
+export function dialNeighbours(items: RollItem[], index: number, radius = DIAL_RADIUS): RollItem[] {
+  if (items.length === 0) return [];
+  const out: RollItem[] = [];
+  for (let offset = -radius; offset <= radius; offset++) {
+    out.push(items[wrapIndex(index + offset, items.length)]);
+  }
+  return out;
+}
+
 const WEEKDAYS = ['Sun', 'Mon', 'Tue', 'Wed', 'Thu', 'Fri', 'Sat'];
 
 /** Split "HH:MM" into the 12-hour roller values. */
@@ -52,6 +96,15 @@ function rollLabel(date: string, today: string): string {
   const weekday = WEEKDAYS[new Date(y, m - 1, d).getDay()];
   const sameYear = date.slice(0, 4) === today.slice(0, 4);
   return `${weekday} · ${fmtDateShort(date)}${sameYear ? '' : ` ${y}`}`;
+}
+
+/** Short label for the horizontal date ribbon: Today, Tomorrow or Thu · Dec 25. */
+export function shortDateLabel(date: string, today: string): string {
+  if (date === today) return 'Today';
+  if (date === addDays(today, 1)) return 'Tomorrow';
+  const [y, m, d] = date.split('-').map(Number);
+  const weekday = WEEKDAYS[new Date(y, m - 1, d).getDay()];
+  return `${weekday} · ${fmtDateShort(date)}`;
 }
 
 /**

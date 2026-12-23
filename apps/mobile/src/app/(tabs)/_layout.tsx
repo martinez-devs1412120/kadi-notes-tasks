@@ -1,6 +1,6 @@
 import { Stack } from 'expo-router';
 
-import { OrbitDock } from '@/components/OrbitDock';
+import { NavDock } from '@/components/NavDock';
 import { useTheme } from '@/hooks/useTheme';
 
 export default function TabsLayout() {
@@ -18,7 +18,7 @@ export default function TabsLayout() {
         <Stack.Screen name="monitor" />
         <Stack.Screen name="settings" />
       </Stack>
-      <OrbitDock />
+      <NavDock />
     </>
   );
 }

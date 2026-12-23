@@ -2,14 +2,14 @@ import { useState } from 'react';
 import { Pressable, StyleSheet, Text, useWindowDimensions, View } from 'react-native';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
 
-import { OrbitMenu } from '@/components/OrbitMenu';
+import { NavMenu } from '@/components/NavMenu';
 import { BrandBar } from '@/components/ui/Screen';
 import { AppText } from '@/components/ui/Text';
 import { useNow } from '@/hooks/useNow';
 import { useTheme } from '@/hooks/useTheme';
 import { pad } from '@/lib/datetime';
 import { tapHaptic } from '@/lib/haptics';
-import { goToOrbit } from '@/lib/orbit';
+import { goToNav } from '@/lib/nav';
 import { FONTS } from '@/lib/theme';
 import { useStore } from '@/store/useStore';
 
@@ -108,12 +108,12 @@ export default function HomeScreen() {
         </View>
       </View>
 
-      <OrbitMenu
+      <NavMenu
         visible={menuOpen}
         onClose={() => setMenuOpen(false)}
         onSelect={(option) => {
           setMenuOpen(false);
-          goToOrbit(option);
+          goToNav(option);
         }}
       />
     </View>
