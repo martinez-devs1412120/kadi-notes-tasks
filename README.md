@@ -36,7 +36,7 @@ and shared editorial primitives are documented in
   a top-right popup. Settings shows the current version in a short full-width
   band.
 
-**Android download:** [Kadi 1.10.0 APK](https://github.com/martinez-devs1412120/kadi-notes-tasks/releases/latest).
+**Android download:** [Latest Kadi APK](https://github.com/martinez-devs1412120/kadi-notes-tasks/releases/latest).
 Install it over an older Kadi build to update in place and keep local data. The
 [release notes](https://github.com/martinez-devs1412120/kadi-notes-tasks/releases/latest)
 include install steps, alarm behavior, and a quick test checklist.
